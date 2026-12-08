@@ -13,6 +13,8 @@ int probeSequence = 0
 int probeReadOffset = 0
 string probeReadSnapshot = ""
 int probeSnapshotSlot = 0
+string familySession = ""
+int familySequence = 0
 Actor chronicleActor
 string chronicleLabel = ""
 
@@ -25,6 +27,10 @@ Event OnPlayerLoadGame()
 EndEvent
 
 Function Setup()
+    familySession = ""
+    familySequence = 0
+    LP_FamilyBridge.Reset()
+    LP_FamilyState.Reconcile()
     probeSession = ""
     probePrepared = False
     probeSequence = 0
@@ -96,6 +102,10 @@ EndFunction
 
 Event OnLivingPastEvent(string eventName, string frame, float numArg, Form sender)
     If numArg as int != viewId || StringUtil.GetLength(frame) < 31
+        Return
+    EndIf
+    If StringUtil.Substring(frame, 0, 2) == "5|"
+        FamilyEvent(frame)
         Return
     EndIf
     If StringUtil.Substring(frame, 0, 2) == "4|"
@@ -764,6 +774,9 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
     If numArg as int != viewId
         Return
     EndIf
+    familySession = ""
+    familySequence = 0
+    LP_FamilyBridge.Reset()
     probeSession = ""
     probePrepared = False
     probeText = ""
@@ -777,3 +790,59 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
         Magelight.ShowView(viewId, False)
     EndIf
 EndEvent
+
+Function FamilyEvent(string frame)
+    If !Magelight.IsVisible(viewId) || StringUtil.GetLength(frame) < 32
+        Return
+    EndIf
+    string id = StringUtil.Substring(frame, 2, 20)
+    string op = StringUtil.Substring(frame, 23, 1)
+    int i = 0
+    While i < 20
+        string c = StringUtil.Substring(id, i, 1)
+        If (i < 16 && StringUtil.Find("0123456789abcdef", c) < 0) || (i >= 16 && StringUtil.Find("0123456789", c) < 0)
+            Return
+        EndIf
+        i += 1
+    EndWhile
+    string digits = StringUtil.Substring(frame, 27, 4)
+    i = 0
+    While i < 4
+        If StringUtil.Find("0123456789", StringUtil.Substring(digits, i, 1)) < 0
+            Return
+        EndIf
+        i += 1
+    EndWhile
+    int count = digits as int
+    If StringUtil.Substring(frame, 22, 1) != "|" || StringUtil.Substring(frame, 24, 3) != "|Q|" || StringUtil.Substring(frame, 31, 1) != "|" || count > 160 || StringUtil.GetLength(frame) != 32 + count
+        Return
+    EndIf
+    string session = StringUtil.Substring(id, 0, 16)
+    int sequence = StringUtil.Substring(id, 16, 4) as int
+    If op == "O" && sequence == 1
+        familySession = session
+        familySequence = 1
+    ElseIf session == familySession && sequence == familySequence + 1
+        familySequence = sequence
+    Else
+        Return
+    EndIf
+    string response = LP_FamilyBridge.Run(op, StringUtil.Substring(frame, 32))
+    string status = StringUtil.Substring(response, 0, 1)
+    string value = StringUtil.Substring(response, 2)
+    int size = StringUtil.GetLength(value)
+    If size > 4096
+        status = "E"
+        value = "Response exceeds limit"
+        size = StringUtil.GetLength(value)
+    EndIf
+    string n = size as string
+    If size < 10
+        n = "000" + n
+    ElseIf size < 100
+        n = "00" + n
+    ElseIf size < 1000
+        n = "0" + n
+    EndIf
+    Magelight.Call(viewId, "lpReceive", "5|" + id + "|" + op + "|" + status + "|" + n + "|" + value)
+EndFunction

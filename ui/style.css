@@ -41,3 +41,10 @@ summary { cursor: pointer; }
 .chronicle .card { margin: 0; border: 0; }
 .ink { color: #765539; }
 @media (max-width: 760px) { .chronicle { grid-template-columns: 1fr; } .people { border-right: 0; border-bottom: 1px solid #c0b29b; } }
+
+.confirmation[hidden] { display: none; }
+.confirmation { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(25, 22, 18, .72); }
+.confirmation-card { width: min(100%, 440px); padding: 32px; background: #e8dfcd; border-top: 3px solid #a98c64; }
+select { width: 100%; padding: 12px; border: 1px solid #a99a82; background: #f5f0e6; color: #29231d; font: inherit; }
+select:focus { outline: 2px solid #765539; outline-offset: 3px; }
+#family-members { padding-left: 20px; line-height: 1.7; }

@@ -12,12 +12,13 @@ class Element {
   value = ''; textContent = ''; hidden = false; disabled = false; children = []; listeners = {};
   addEventListener(type, listener) { this.listeners[type] = listener; }
   setAttribute() {}
+  focus() {}
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   fire(type) { this.listeners[type]?.(); }
 }
 function setup({ pendingLoad = false } = {}) {
-  const elements = Object.fromEntries(['people', 'status', 'feedback', 'editor', 'empty', 'name', 'label', 'description', 'count', 'apply', 'close'].map(id => [id, new Element()]));
+  const elements = Object.fromEntries(['people', 'status', 'feedback', 'editor', 'empty', 'name', 'label', 'description', 'count', 'apply', 'close', 'discard-confirmation', 'discard-cancel', 'discard-accept', 'family-open', 'personal-open'].map(id => [id, new Element()]));
   const document = { visibilityState: 'visible', listeners: {}, querySelector: selector => elements[selector.slice(1)], createElement: () => new Element(), addEventListener(type, listener) { this.listeners[type] = listener; } };
   const clients = [];
   let rejectLoad;
@@ -33,10 +34,11 @@ function setup({ pendingLoad = false } = {}) {
     async activate(label, text) { this.activations.push({ label, text }); }
     receive() {}
   }
+  class FamilyView { close() {} receive() {} open() {} }
   const window = { magelight: { send() {} } };
   const source = readFileSync(new URL('../ui/main.ts', import.meta.url), 'utf8');
   const js = stripTypeScriptTypes(source.replace(/^import .*;\r?\n/gm, ''));
-  runInNewContext(js, { ChronicleClient: Client, validateLabel, bytes, splitNarrative, window, document, crypto: { getRandomValues: array => array.fill(1) }, confirm: () => true, Error });
+  runInNewContext(js, { FamilyView, ChronicleClient: Client, validateLabel, bytes, splitNarrative, window, document, crypto: { getRandomValues: array => array.fill(1) }, confirm: () => true, Error });
   return { elements, document, window, clients, failLoad: () => rejectLoad(new Error('Load interrupted')) };
 }
 async function edit(view) {
@@ -82,5 +84,17 @@ test('an interrupted load cannot reconnect after the view is hidden', async () =
   view.failLoad(); await tick();
   assert.equal(view.clients.length, count);
   assert.equal(view.elements.editor.hidden, true);
+  assert.equal(view.elements.description.value, '');
+});
+
+
+test('discard confirmation preserves the draft until accepted', async () => {
+  const view = setup(); await edit(view);
+  view.elements.close.fire('click');
+  assert.equal(view.elements['discard-confirmation'].hidden, false);
+  view.elements['discard-cancel'].fire('click');
+  assert.equal(view.elements.description.value, 'Draft from save A');
+  view.elements.close.fire('click');
+  view.elements['discard-accept'].fire('click');
   assert.equal(view.elements.description.value, '');
 });

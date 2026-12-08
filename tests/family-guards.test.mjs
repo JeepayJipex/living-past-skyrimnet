@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const prompt = readFileSync(new URL('../content/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt', import.meta.url), 'utf8');
+const packs = readFileSync(new URL('../Source/Scripts/LP_FamilyPacks.psc', import.meta.url), 'utf8');
+const state = readFileSync(new URL('../Source/Scripts/LP_FamilyState.psc', import.meta.url), 'utf8');
+
+test('family projection is guarded by direct visible dialogue and the active player revision', () => {
+  assert.match(prompt, /render_mode == "full"/);
+  assert.match(prompt, /not exists\("stealthHiddenPlayer"\)/);
+  assert.match(prompt, /is_player\(responseTarget\.UUID\)/);
+  assert.match(prompt, /memberRevision == familyRevision/);
+  assert.match(prompt, /familyRevision == papyrus_util\("GetIntValue", player\.UUID/);
+  assert.doesNotMatch(prompt, /LivingPast\.Personal\.History/);
+});
+test('placed actors and optional keys must match the declared records', () => {
+  assert.match(packs, /!expected \|\| !placed \|\| placed\.GetActorBase\(\) != expected/);
+  assert.match(packs, /!houseKey \|\| !entrance \|\| entrance\.GetKey\(\) != houseKey/);
+});
+test('family publication stages the inactive slot before advancing the player revision', () => {
+  const start = state.indexOf('Bool Function Activate(');
+  const end = state.indexOf('Bool Function Deactivate(', start);
+  const body = state.slice(start, end);
+  assert.ok(body.indexOf('ClearStagedMembers(player, target)') < body.indexOf('SetIntValue(player, "LivingPast.Family.Revision"'));
+  assert.ok(body.indexOf('StorageUtil.SetIntValue(member, marker, nextRevision)') < body.indexOf('SetIntValue(player, "LivingPast.Family.Revision"'));
+  assert.match(body, /Revision\(\) != expectedRevision/);
+  assert.match(state, /ClearStagedMembers\(player, Slot\(revision\)\)/);
+});

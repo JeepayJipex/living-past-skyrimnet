@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.battle-born",
+  "name": "Battle-Born",
+  "description": "A prominent Whiterun clan with ties to the Imperial cause.",
+  "location": "Whiterun",
+  "home": {
+    "name": "House of Clan Battle-Born",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 604940
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91719
+    }
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Olfrid Battle-Born",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80820
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108167
+      }
+    },
+    {
+      "name": "Bergritte Battle-Born",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80819
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108168
+      }
+    },
+    {
+      "name": "Idolaf Battle-Born",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80818
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108169
+      }
+    },
+    {
+      "name": "Jon Battle-Born",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80817
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108170
+      }
+    },
+    {
+      "name": "Alfhild Battle-Born",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80816
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108171
+      }
+    },
+    {
+      "name": "Lars Battle-Born",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80815
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108172
+      }
+    }
+  ]
+}

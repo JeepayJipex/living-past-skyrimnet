@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JeepayJipex/living-past-skyrimnet/family-pack-v1.schema.json",
+  "title": "Living Past Family Pack v1",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "description", "location", "requiredPlugins", "home", "members"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*\\.[a-z0-9][a-z0-9._-]*$", "maxLength": 96},
+    "name": {"type": "string", "minLength": 1, "maxLength": 96},
+    "description": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "location": {"type": "string", "minLength": 1, "maxLength": 128},
+    "requiredPlugins": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/plugin"}},
+    "home": {
+      "type": "object", "required": ["name"],
+      "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 128}, "key": {"$ref": "#/$defs/form"}, "door": {"$ref": "#/$defs/form"}},
+      "dependentRequired": {"key": ["door"], "door": ["key"]}
+    },
+    "members": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"type": "object", "required": ["name", "base", "reference"], "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 96}, "base": {"$ref": "#/$defs/form"}, "reference": {"$ref": "#/$defs/form"}}}}
+  },
+  "$defs": {
+    "plugin": {"type": "string", "minLength": 5, "maxLength": 128, "pattern": "^[^\\\\/:*?\"<>|]+\\.(esm|esp|esl|ESM|ESP|ESL)$"},
+    "form": {"type": "object", "required": ["plugin", "formId"], "properties": {"plugin": {"$ref": "#/$defs/plugin"}, "formId": {"type": "integer", "minimum": 1, "maximum": 16777215}}}
+  },
+  "$comment": "String length limits are UTF-8 bytes at runtime. Use validate-families.mjs for byte limits, controls and cross-file duplicate checks."
+}

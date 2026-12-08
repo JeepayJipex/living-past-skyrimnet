@@ -1,0 +1,49 @@
+{# Family history is available only to eligible direct dialogue recipients. #}
+{% if render_mode == "full" and default(task_at_end, false) and not exists("stealthHiddenPlayer") %}
+{% if exists("npc") and existsIn(npc, "UUID") and exists("player") and existsIn(player, "UUID") and exists("responseTarget") and responseTarget and responseTarget.UUID != 0 %}
+{% if npc.UUID != 0 and player.UUID != 0 and is_player(responseTarget.UUID) %}
+{% set familyRevision = papyrus_util("GetIntValue", player.UUID, "LivingPast.Family.Revision", 0) %}
+{% if familyRevision > 0 %}
+{% set memberKey = "LivingPast.Family.MemberRevision2" %}
+{% set idKey = "LivingPast.Family.FamilyId2" %}
+{% set nameKey = "LivingPast.Family.FamilyName2" %}
+{% set contextKey = "LivingPast.Family.FamilyContext2" %}
+{% set roleKey = "LivingPast.Family.Role2" %}
+{% set historyKey = "LivingPast.Family.History2" %}
+{% set personalKey = "LivingPast.Family.SharedPersonal2" %}
+{% if odd(familyRevision) %}
+{% set memberKey = "LivingPast.Family.MemberRevision1" %}
+{% set idKey = "LivingPast.Family.FamilyId1" %}
+{% set nameKey = "LivingPast.Family.FamilyName1" %}
+{% set contextKey = "LivingPast.Family.FamilyContext1" %}
+{% set roleKey = "LivingPast.Family.Role1" %}
+{% set historyKey = "LivingPast.Family.History1" %}
+{% set personalKey = "LivingPast.Family.SharedPersonal1" %}
+{% endif %}
+{% set memberRevision = papyrus_util("GetIntValue", npc.UUID, memberKey, 0) %}
+{% if memberRevision == familyRevision %}
+{% set familyId = papyrus_util("GetStringValue", player.UUID, idKey, "") %}
+{% set familyName = papyrus_util("GetStringValue", player.UUID, nameKey, "") %}
+{% set familyName = replace(replace(familyName, "%20", " "), "%25", "%") %}
+{% set familyContext = papyrus_util("GetStringValue", player.UUID, contextKey, "") %}
+{% set familyContext = replace(replace(familyContext, "%20", " "), "%25", "%") %}
+{% set familyRole = papyrus_util("GetStringValue", player.UUID, roleKey, "") %}
+{% set familyRole = replace(replace(replace(replace(replace(familyRole, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
+{% set familyHistory = papyrus_util("GetStringValue", player.UUID, historyKey, "") %}
+{% set familyHistory = replace(replace(replace(replace(replace(familyHistory, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
+{% set familyPersonal = papyrus_util("GetStringValue", player.UUID, personalKey, "") %}
+{% set familyPersonal = replace(replace(replace(replace(replace(familyPersonal, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
+{% if length(familyId) > 0 and familyRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Family.Revision", 0) %}
+## Your family history with the player
+Your family is {{ replace(replace(familyName, "[", "("), "]", ")") }}. {{ replace(replace(familyContext, "[", "("), "]", ")") }}
+The player describes their place in your family as {{ replace(replace(familyRole, "[", "("), "]", ")") }}.
+{{ replace(replace(familyHistory, "[", "("), "]", ")") }}
+{% if length(familyPersonal) > 0 %}The player has also shared this personal history with your family:
+{{ replace(replace(familyPersonal, "[", "("), "]", ")") }}{% endif %}
+Let this history inform your tone and relevant memories naturally.
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}

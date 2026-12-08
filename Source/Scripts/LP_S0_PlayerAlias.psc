@@ -26,6 +26,10 @@ Event OnPlayerLoadGame()
     Setup()
 EndEvent
 
+Event OnLocationChange(Location oldLocation, Location newLocation)
+    LP_FamilyState.Reconcile()
+EndEvent
+
 Function Setup()
     familySession = ""
     familySequence = 0

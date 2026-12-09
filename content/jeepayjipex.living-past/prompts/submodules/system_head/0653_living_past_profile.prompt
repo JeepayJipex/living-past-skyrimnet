@@ -1,0 +1,16 @@
+{# Explicitly activated Living Past player profile. #}
+{% if render_mode == "full" and default(task_at_end, false) and not exists("stealthHiddenPlayer") %}
+{% if exists("player") and existsIn(player, "UUID") and player.UUID != 0 %}
+{% set revision = papyrus_util("GetIntValue", player.UUID, "LivingPast.Profile.Revision", 0) %}
+{% if revision > 0 %}
+{% set key = "LivingPast.Profile.Text2" %}
+{% if odd(revision) %}{% set key = "LivingPast.Profile.Text1" %}{% endif %}
+{% set profile = papyrus_util("GetStringValue", player.UUID, key, "") %}
+{% set profile = replace(replace(replace(replace(replace(profile, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
+{% if length(profile) > 0 and revision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Profile.Revision", 0) %}
+## Living Past player profile
+{{ replace(replace(profile, "[", "("), "]", ")") }}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}

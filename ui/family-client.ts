@@ -23,17 +23,17 @@ export class FamilyClient {
     }
   }
   request(op: string, value = ''): Promise<string> {
-    if (this.closed || this.pending || !/^[OFGMRBDKXPY]$/.test(op) || bytes(value) > 160 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
+    if (this.closed || this.pending || !/^[OFGMRBDKXPUYN]$/.test(op) || bytes(value) > 160 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
     const id = this.session + String(++this.sequence).padStart(4, '0');
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, 5000);
+      const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, op === 'N' ? 120000 : 5000);
       this.pending = {id, op, resolve, reject, timer};
       try { this.send(`5|${id}|${op}|Q|${String(bytes(value)).padStart(4, '0')}|${value}`); }
       catch { this.close(); }
     });
   }
   receive(frame: string): void {
-    const match = /^5\|([0-9a-f]{16}[0-9]{4})\|([OFGMRBDKXPY])\|([SE])\|(\d{4})\|/.exec(frame);
+    const match = /^5\|([0-9a-f]{16}[0-9]{4})\|([OFGMRBDKXPUYN])\|([SE])\|(\d{4})\|/.exec(frame);
     const pending = this.pending;
     if (!match || !pending || match[1] !== pending.id || match[2] !== pending.op) return;
     const value = frame.slice(match[0].length);
@@ -43,7 +43,7 @@ export class FamilyClient {
     if (match[3] === 'E') pending.reject(new Error(value || 'Game rejected the request'));
     else pending.resolve(value);
   }
-  async read(field: 'FamilyId' | 'Role' | 'History' | 'SharedPersonal' | 'Personal', revision: number): Promise<string> {
+  async read(field: 'FamilyId' | 'Role' | 'History' | 'SharedPersonal' | 'Personal' | 'Profile', revision: number): Promise<string> {
     let value = '';
     for (;;) {
       const part = await this.request('R', field + '|' + bytes(value) + '|' + revision);
@@ -52,7 +52,36 @@ export class FamilyClient {
       value += part;
     }
   }
-  async write(field: 'Role' | 'History' | 'SharedPersonal' | 'Personal', value: string): Promise<void> {
+  cancelWriting(): void {
+    if (this.pending?.op !== 'N') return;
+    const pending = this.pending; this.pending = undefined;
+    clearTimeout(pending.timer); pending.reject(new Error('Writing cancelled.'));
+  }
+  async requestWriting(context: object, signal?: AbortSignal): Promise<string> {
+    const check = () => { if (signal?.aborted) throw new Error('Writing cancelled.'); };
+    check();
+    const json = JSON.stringify(context);
+    if (bytes(json) > 12000) throw new Error('Writing context exceeds the supported size.');
+    await this.request('B', 'AIContext');
+    check();
+    let chunk = '';
+    for (const character of json) {
+      if (bytes(chunk + character) > 128) {
+        const payload = 'AIContext|' + chunk;
+        if (await this.request('D', payload) !== payload) throw new Error('Writing context transfer failed.');
+        check();
+        chunk = '';
+      }
+      chunk += character;
+    }
+    if (chunk) {
+      const payload = 'AIContext|' + chunk;
+      if (await this.request('D', payload) !== payload) throw new Error('Writing context transfer failed.');
+    }
+    check();
+    return this.request('N');
+  }
+  async write(field: 'Role' | 'History' | 'SharedPersonal' | 'Personal' | 'Profile', value: string): Promise<void> {
     const chunks = value ? splitNarrative(value) : [];
     if (field === 'Role' && bytes(value) > 96) throw new Error('Keep the relationship to 96 UTF-8 bytes or fewer.');
     await this.request('B', field);

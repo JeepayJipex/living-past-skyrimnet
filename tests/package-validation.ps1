@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $testDir = Join-Path ([IO.Path]::GetTempPath()) ('livingpast-test-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $testDir | Out-Null
@@ -16,6 +17,9 @@ function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent 
             'Scripts/LP_FamilyPacks.pex' = 'fixture'
             'Scripts/LP_FamilyState.pex' = 'fixture'
             'Scripts/LP_FamilyBridge.pex' = 'fixture'
+            'Scripts/LP_WritingQuest.pex' = 'fixture'
+            'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/living_past_writing.prompt' = 'fixture'
+            'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0653_living_past_profile.prompt' = 'fixture'
             'Magelight/LivingPast/manifest.json' = '{}'
             'Magelight/LivingPast/views/spike/index.html' = '<script src="./assets/app.js"></script><link href="./assets/app.css">'
             'Magelight/LivingPast/views/spike/assets/app.css' = 'fixture'

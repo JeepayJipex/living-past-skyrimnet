@@ -32,10 +32,10 @@ window.lpBridgeReady = () => {
 };
 window.lpGameLoaded = () => { ready = false; dirty = false; dismiss(); view.close(); waitForBridge(); };
 for (const [id, target] of [['family-open', 'families'], ['personal-open', 'personal']] as const) {
-  document.querySelector<HTMLButtonElement>('#' + id)!.addEventListener('click', () => confirmDiscard(() => {
-    mode = target; dirty = false;
+  document.querySelector<HTMLButtonElement>('#' + id)!.addEventListener('click', () => {
+    mode = target;
     if (ready) void view.open(mode);
-  }));
+  });
 }
 document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', () => confirmDiscard(() => {
   dirty = false; view.close(); window.magelight?.send('lpClose', 'close');

@@ -23,6 +23,7 @@ Function Setup()
     RegisterForModEvent("Magelight_ViewDomReady", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_JS_lpEvent", "OnLivingPastEvent")
     RegisterForModEvent("Magelight_JS_lpClose", "OnLivingPastClose")
+    RegisterForModEvent("LivingPast_WritingResponse", "OnWritingResponse")
     LP_FamilyBridge.Reset()
     If viewId != 0
         Magelight.Call(viewId, "lpGameLoaded", "")
@@ -73,6 +74,10 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
     EndIf
     familySession = ""
     familySequence = 0
+    LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
+    If writer
+        writer.CancelRequest()
+    EndIf
     LP_FamilyBridge.Reset()
     If Magelight.GetUIModeView() == viewId
         Magelight.ReleaseUIMode("LivingPast")
@@ -118,9 +123,34 @@ Function FamilyEvent(string frame)
     Else
         Return
     EndIf
+    If op == "N"
+        LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
+        string writingContext = LP_FamilyBridge.GetWork("AIContext")
+        StorageUtil.UnsetStringValue(Game.GetPlayer(), LP_FamilyBridge.Temp("AIContext"))
+        If writer && writer.StartRequest(id, writingContext)
+            Return
+        EndIf
+        SendFamilyResponse(id, op, "E", "Writing assistant is unavailable or still finishing a request.")
+        Return
+    EndIf
     string response = LP_FamilyBridge.Run(op, StringUtil.Substring(frame, 32))
     string status = StringUtil.Substring(response, 0, 1)
     string value = StringUtil.Substring(response, 2)
+    SendFamilyResponse(id, op, status, value)
+EndFunction
+
+Event OnWritingResponse(string requestId, string response, int success)
+    If StringUtil.Substring(requestId, 0, 16) != familySession || !Magelight.IsVisible(viewId)
+        Return
+    EndIf
+    If success == 1
+        SendFamilyResponse(requestId, "N", "S", response)
+    Else
+        SendFamilyResponse(requestId, "N", "E", response)
+    EndIf
+EndEvent
+
+Function SendFamilyResponse(string id, string op, string status, string value)
     int size = StringUtil.GetLength(value)
     If size > 4096
         status = "E"

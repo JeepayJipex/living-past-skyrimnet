@@ -51,3 +51,16 @@ test('rejects a changed revision while reading a history', async () => {
   await assert.rejects(client.read('History', 3), /Saved data changed/);
   client.close();
 });
+
+test('cancelling an active writing request ignores its late callback and keeps the bridge usable', async () => {
+  const frames = [];
+  const client = new FamilyClient('0123456789abcdef', frame => frames.push(frame));
+  const pending = client.request('N');
+  client.cancelWriting();
+  await assert.rejects(pending, /cancelled/);
+  const next = client.request('O');
+  client.receive('5|0123456789abcdef0001|N|S|0004|late');
+  client.receive('5|0123456789abcdef0002|O|S|0001|0');
+  assert.equal(await next, '0');
+  client.close();
+});

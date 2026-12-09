@@ -218,3 +218,30 @@ Bool Function SavePersonal(String history, Int expectedRevision) Global
     StorageUtil.SetIntValue(player, "LivingPast.Personal.Revision", nextRevision)
     Return PersonalRevision() == nextRevision
 EndFunction
+Int Function ProfileRevision() Global
+    Return StorageUtil.GetIntValue(Game.GetPlayer(), "LivingPast.Profile.Revision", 0)
+EndFunction
+
+String Function ReadProfile() Global
+    Int active = Slot(ProfileRevision())
+    If active == 0
+        Return ""
+    EndIf
+    Return Decode(StorageUtil.GetStringValue(Game.GetPlayer(), "LivingPast.Profile.Text" + active, ""))
+EndFunction
+
+Bool Function SaveProfile(String profile, Int expectedRevision) Global
+    Actor player = Game.GetPlayer()
+    Int previous = ProfileRevision()
+    If !player || previous != expectedRevision || previous >= 2147483646 || StringUtil.GetLength(profile) > 2048
+        Return False
+    EndIf
+    Int nextRevision = previous + 1
+    String field = "LivingPast.Profile.Text" + Slot(nextRevision)
+    StorageUtil.SetStringValue(player, field, Encode(profile))
+    If !ExactText(Decode(StorageUtil.GetStringValue(player, field, "")), profile) || ProfileRevision() != previous
+        Return False
+    EndIf
+    StorageUtil.SetIntValue(player, "LivingPast.Profile.Revision", nextRevision)
+    Return ProfileRevision() == nextRevision
+EndFunction

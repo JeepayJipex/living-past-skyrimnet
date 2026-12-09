@@ -48,3 +48,31 @@ summary { cursor: pointer; }
 select { width: 100%; padding: 12px; border: 1px solid #a99a82; background: #f5f0e6; color: #29231d; font: inherit; }
 select:focus { outline: 2px solid #765539; outline-offset: 3px; }
 #family-members { padding-left: 20px; line-height: 1.7; }
+/* Journal layout */
+body { color: #33291e; }
+.shell { padding: clamp(24px, 4vw, 64px); background: radial-gradient(ellipse at 50% 0%, #3b3429 0%, #211f1b 62%); }
+.topbar, .chronicle { max-width: 1160px; }
+.topbar { padding: 0 8px 26px; align-items: center; }
+.topbar h1 { font-size: clamp(30px, 3.2vw, 45px); letter-spacing: -.025em; }
+.chronicle { min-height: 560px; grid-template-columns: 220px minmax(0, 1fr); border: 1px solid #ad9470; box-shadow: 0 18px 55px #100e0bb3; background: #e8dfcb; }
+.people { padding: 38px 22px; background: #ddd1b9; border-right: 1px solid #b8a486; }
+.people h2 { font-size: 19px; margin-bottom: 30px; letter-spacing: .03em; }
+.person { padding: 17px 12px; border-bottom: 1px solid #b9a98e; transition: background .15s ease; }
+.person span { font-size: 19px; }
+.person small { font-size: 12px; }
+.chronicle .card { width: 100%; max-width: none; padding: clamp(30px, 4vw, 52px); background: linear-gradient(150deg, #f1e9d8, #e6dbc5); }
+#families { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 18px; margin-top: 30px; }
+#families .person { min-height: 120px; padding: 20px; border: 1px solid #b5a080; background: #f4eddd; box-shadow: inset 0 0 0 3px #e9dec8; }
+#families .person:hover { border-color: #786042; background: #e3d4b8; }
+h2 { font-size: 30px; }
+h3 { font-weight: normal; font-size: 23px; margin: 32px 0 12px; }
+input, textarea, select { background: #faf4e9; border: 1px solid #b6a387; }
+textarea { min-height: 120px; }
+button { border-radius: 2px; }
+.writing-trigger { margin-top: 8px; padding: 6px 0; color: #755536; background: transparent; border: 0; border-bottom: 1px solid #b39a78; font: 13px Arial, sans-serif; }
+.writing-trigger:hover { color: #3b291a; background: transparent; }
+.confirmation { z-index: 20; }
+.confirmation-card { max-height: min(90vh, 900px); overflow: auto; box-shadow: 0 16px 50px #100d0aaa; }
+.writing-card { width: min(100%, 680px); }
+.writing-card textarea { min-height: 80px; }
+@media (max-width: 760px) { .chronicle { grid-template-columns: 1fr; } .people { border-right: 0; border-bottom: 1px solid #b8a486; padding: 22px; } .people h2 { margin-bottom: 12px; } }

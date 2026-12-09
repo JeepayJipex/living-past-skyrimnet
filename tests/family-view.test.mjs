@@ -19,15 +19,15 @@ class Element {
 function setup(initial = {}) {
   const elements = {};
   const document = { querySelector(selector) { return elements[selector] ??= new Element(); }, createElement() { return new Element(); } };
-  const state = {revision: 0, personalRevision: 0, active: '', role: '', history: '', shared: '', personal: '', ...initial};
+  const state = {revision: 0, personalRevision: 0, active: '', role: '', history: '', shared: '', personal: '', profile: '', profileRevision: 0, ...initial};
   class Client {
     work = {}; selected = -1; closed = false;
     close() { this.closed = true; }
     receive() {}
-    async read(field) { return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal})[field]; }
+    async read(field) { return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
     async write(field, value) { this.work[field] = value; }
     async request(op, arg) {
-      if (op === 'O') return `1|${state.revision}|${state.personalRevision}`;
+      if (op === 'O') return `1|${state.revision}|${state.personalRevision}|${state.profileRevision}`;
       if (op === 'F') { this.selected = Number(arg); return 'test.family'; }
       if (op === 'G') return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1'})[arg];
       if (op === 'M') return '1|Relative';
@@ -37,6 +37,7 @@ function setup(initial = {}) {
         return String(++state.revision);
       }
       if (op === 'P') { state.personal = this.work.Personal; return String(++state.personalRevision); }
+      if (op === 'U') { if (Number(arg) !== state.profileRevision) throw Error('Profile revision changed'); state.profile = this.work.Profile; return String(++state.profileRevision); }
       if (op === 'X') { state.active = ''; return String(++state.revision); }
       if (op === 'Y') return 'House key received';
       throw Error('Unknown request');
@@ -44,7 +45,8 @@ function setup(initial = {}) {
   }
   const source = readFileSync(new URL('../ui/family-view.ts', import.meta.url), 'utf8');
   const js = stripTypeScriptTypes(source.replace(/^import .*;\r?\n/gm, '').replace('export class FamilyView', 'class FamilyView') + '\nglobalThis.View = FamilyView;');
-  const context = {FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
+  class WritingAssistant { open() {} close() {} }
+  const context = {WritingAssistant, FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
   runInNewContext(js, context);
   let dirty = false;
   const view = new context.View(action => action(), value => { dirty = value; });
@@ -75,4 +77,33 @@ test('personal backstory survives reopening separately from family history', asy
   v.el('personal-save').fire('click'); await tick();
   v.view.close(); await v.view.open('personal');
   assert.equal(v.el('personal-history').value, 'A private past'); assert.equal(v.state.shared, '');
+});
+
+
+test('profile is saved separately and preserves unsaved personal edits', async () => {
+  const view = setup(); await view.view.open('personal');
+  view.el('personal-history').value = 'Unpublished private draft'; view.el('personal-history').fire('input');
+  view.el('profile-history').value = 'Public profile'; view.el('profile-history').fire('input');
+  view.el('profile-save').fire('click'); await tick();
+  assert.equal(view.state.profile, 'Public profile');
+  assert.equal(view.state.personal, ''); assert.equal(view.dirty, true);
+  view.view.close(); await view.view.open('personal');
+  assert.equal(view.el('profile-history').value, 'Public profile');
+  assert.equal(view.el('personal-history').value, '');
+});
+
+test('navigation preserves drafts and closing clears them for save isolation', async () => {
+  const v = setup(); await v.view.open('personal');
+  v.el('personal-history').value = 'Personal draft'; v.el('personal-history').fire('input');
+  await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
+  v.el('family-history').value = 'Family draft'; v.el('family-history').fire('input');
+  v.el('family-back').fire('click'); v.el('families').children[0].fire('click'); await tick();
+  assert.equal(v.el('family-history').value, 'Family draft');
+  await v.view.open('personal'); assert.equal(v.el('personal-history').value, 'Personal draft');
+  v.el('profile-history').value = 'Profile'; v.el('profile-history').fire('input');
+  v.el('profile-save').fire('click'); await tick(); assert.equal(v.dirty, true);
+  v.view.close(); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, ''); assert.equal(v.dirty, false);
+  await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
+  assert.equal(v.el('family-history').value, '');
 });

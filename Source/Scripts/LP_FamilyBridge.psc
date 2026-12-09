@@ -38,7 +38,7 @@ String Function Run(String op, String arg) Global
         If count > 32
             Return "E|Too many family packs (maximum 32)"
         EndIf
-        Return "S|" + count + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision()
+        Return "S|" + count + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision()
     ElseIf op == "F"
         String[] files = LP_FamilyPacks.Discover()
         Int index = arg as Int
@@ -103,7 +103,7 @@ String Function Run(String op, String arg) Global
         If (offset as String) != offsetText || (expected as String) != revisionText || offset < 0
             Return "E|Invalid read offset or revision"
         EndIf
-        If field != "FamilyId" && field != "Role" && field != "History" && field != "SharedPersonal" && field != "Personal"
+        If field != "FamilyId" && field != "Role" && field != "History" && field != "SharedPersonal" && field != "Personal" && field != "Profile"
             Return "E|Unknown saved field"
         EndIf
         Int revision = LP_FamilyState.Revision()
@@ -111,6 +111,10 @@ String Function Run(String op, String arg) Global
         If field == "Personal"
             revision = LP_FamilyState.PersonalRevision()
             value = LP_FamilyState.ReadPersonal()
+        EndIf
+        If field == "Profile"
+            revision = LP_FamilyState.ProfileRevision()
+            value = LP_FamilyState.ReadProfile()
         EndIf
         If revision != expected || offset > StringUtil.GetLength(value)
             Return "E|Saved data changed; reopen the journal"
@@ -133,7 +137,7 @@ String Function Run(String op, String arg) Global
         EndIf
         Return "S|" + StringUtil.Substring(value, offset, take)
     ElseIf op == "B"
-        If arg != "Role" && arg != "History" && arg != "SharedPersonal" && arg != "Personal"
+        If arg != "Role" && arg != "History" && arg != "SharedPersonal" && arg != "Personal" && arg != "Profile" && arg != "AIContext"
             Return "E|Unknown draft field"
         EndIf
         PutWork(arg, "")
@@ -144,11 +148,11 @@ String Function Run(String op, String arg) Global
             Return "E|Invalid draft chunk"
         EndIf
         String field = StringUtil.Substring(arg, 0, separator)
-        If field != "Role" && field != "History" && field != "SharedPersonal" && field != "Personal"
+        If field != "Role" && field != "History" && field != "SharedPersonal" && field != "Personal" && field != "Profile" && field != "AIContext"
             Return "E|Unknown draft field"
         EndIf
         String value = GetWork(field) + StringUtil.Substring(arg, separator + 1)
-        If StringUtil.GetLength(value) > 2048 || (field == "Role" && StringUtil.GetLength(value) > 96)
+        If (field != "AIContext" && StringUtil.GetLength(value) > 2048) || (field == "AIContext" && StringUtil.GetLength(value) > 12000) || (field == "Role" && StringUtil.GetLength(value) > 96)
             Return "E|Draft exceeds its limit"
         EndIf
         PutWork(field, value)
@@ -173,6 +177,11 @@ String Function Run(String op, String arg) Global
             Return "E|Personal history changed; reopen to check its state"
         EndIf
         Return "S|" + LP_FamilyState.PersonalRevision()
+    ElseIf op == "U"
+        If (arg as Int) as String != arg || !LP_FamilyState.SaveProfile(GetWork("Profile"), arg as Int)
+            Return "E|Player profile changed; reopen to check its state"
+        EndIf
+        Return "S|" + LP_FamilyState.ProfileRevision()
     ElseIf op == "Y"
         String file = SelectedFile()
         If file == "" || LP_FamilyState.Read("FamilyId") != JsonUtil.GetPathStringValue(file, "........id", "")

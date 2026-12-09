@@ -40,11 +40,12 @@ Bool Function ValidId(String value) Global
     Int index = 0
     Int dot = -1
     While index < size
-        String character = StringUtil.GetNthChar(value, index)
-        If StringUtil.Find("abcdefghijklmnopqrstuvwxyz0123456789._-", character) < 0
+        Int code = StringUtil.AsOrd(StringUtil.GetNthChar(value, index))
+        If !((code >= 97 && code <= 122) || (code >= 48 && code <= 57) || code == 46 || code == 95 || code == 45)
+            Debug.Trace("[LivingPast] Family ID rejected at byte " + index + ": " + code + ", value=" + value)
             Return False
         EndIf
-        If character == "." && dot < 0
+        If code == 46 && dot < 0
             dot = index
         EndIf
         index += 1
@@ -99,7 +100,8 @@ String Function Error(String filename) Global
     EndIf
     String id = JsonUtil.GetPathStringValue(file, ".id", "")
     If !ValidId(id)
-        Return "Invalid family ID"
+        Debug.Trace("[LivingPast] Invalid family ID in " + file + ", value=" + id + ", bytes=" + StringUtil.GetLength(id))
+        Return "Invalid family ID in " + filename
     EndIf
     If !ValidText(JsonUtil.GetPathStringValue(file, ".name", ""), 96) || !ValidText(JsonUtil.GetPathStringValue(file, ".description", ""), 1024) || !ValidText(JsonUtil.GetPathStringValue(file, ".location", ""), 128) || !ValidText(JsonUtil.GetPathStringValue(file, ".home.name", ""), 128)
         Return "Invalid family description"

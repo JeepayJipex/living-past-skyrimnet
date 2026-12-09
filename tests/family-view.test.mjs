@@ -57,6 +57,7 @@ function setup(initial = {}) {
 test('browses, activates, reopens and deactivates an origin', async () => {
   const v = setup(); await v.view.open('families');
   assert.equal(v.el('families').children.length, 1);
+  assert.equal(v.el('family-feedback').textContent, '');
   v.el('families').children[0].fire('click'); await tick();
   assert.equal(v.el('family-name').textContent, 'Test family');
   v.el('family-role').value = 'custom'; v.el('family-role').fire('change');

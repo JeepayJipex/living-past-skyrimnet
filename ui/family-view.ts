@@ -174,6 +174,7 @@ export class FamilyView {
         }
         if (turn !== this.generation) return;
         this.renderFamilies();
+        this.feedback.textContent = '';
         if (problems.length) this.feedback.textContent = problems.join(' · ');
         else if (!this.families.length) this.feedback.textContent = 'No family packs were found.';
       }

@@ -109,3 +109,13 @@ test('navigation preserves drafts and closing clears them for save isolation', a
   await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
   assert.equal(v.el('family-history').value, '');
 });
+
+
+test('returning to the chronicle preserves a draft until the journal closes', async () => {
+  const v = setup(); await v.view.open('personal');
+  v.el('personal-history').value = 'Unfinished memory'; v.el('personal-history').fire('input');
+  v.view.close(true); await v.view.open('families'); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, 'Unfinished memory');
+  v.view.close(); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, '');
+});

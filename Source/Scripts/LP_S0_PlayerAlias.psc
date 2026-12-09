@@ -31,12 +31,15 @@ Function Setup()
     LP_FamilyState.Reconcile()
 EndFunction
 
-Function Connect()
+Function Connect(int readyView = 0)
     If !Magelight.IsReady() || !Magelight.RegisterMod("LivingPast", "Living Past")
         Debug.Trace("[LivingPast] Magelight registration unavailable")
         Return
     EndIf
-    int foundView = Magelight.FindView("LivingPast", "spike")
+    int foundView = readyView
+    If foundView == 0
+        foundView = Magelight.FindView("LivingPast", "spike")
+    EndIf
     If foundView == 0
         Debug.Trace("[LivingPast] View unavailable: " + Magelight.GetLastError("LivingPast"))
         Return
@@ -54,7 +57,7 @@ EndFunction
 
 Event OnLivingPastDomReady(string eventName, string strArg, float numArg, Form sender)
     If strArg == "LivingPast"
-        Connect()
+        Connect(numArg as int)
     EndIf
 EndEvent
 

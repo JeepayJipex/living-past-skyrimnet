@@ -104,6 +104,7 @@ export class FamilyView {
         if (turn !== this.generation) return;
         this.renderFamilies();
         if (problems.length) this.feedback.textContent = problems.join(' · ');
+        else if (!this.families.length) this.feedback.textContent = 'No family packs were found.';
       }
       this.clean();
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }

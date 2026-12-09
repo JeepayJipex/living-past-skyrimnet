@@ -10,7 +10,6 @@ function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent 
         $entries = @{
             'LivingPastStage0.esp' = 'fixture only'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/manifest.json' = '{}'
-            'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0651_living_past_probe.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt' = 'fixture'
             'SKSE/Plugins/StorageUtilData/LivingPast/Families/gray-mane.json' = '{}'
             'SKSE/Plugins/StorageUtilData/LivingPast/Families/battle-born.json' = '{}'
@@ -46,7 +45,7 @@ try {
     if (-not $rejected) { throw 'A package without a referenced asset was accepted.' }
     foreach ($missing in @(
         'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/manifest.json',
-        'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0651_living_past_probe.prompt'
+        'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt'
     )) {
         Remove-Item -LiteralPath $archive
         Make-Fixture $true $true $missing

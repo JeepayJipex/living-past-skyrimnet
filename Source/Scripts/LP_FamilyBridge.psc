@@ -51,16 +51,26 @@ String Function Run(String op, String arg) Global
         EndIf
         String file = LP_FamilyPacks.FilePath(files[index])
         PutWork("File", file)
-        Return "S|" + JsonUtil.GetPathStringValue(file, ".id", "")
+        Return "S|" + JsonUtil.GetPathStringValue(file, "........id", "")
     ElseIf op == "G"
         String file = SelectedFile()
         If file == ""
             Return "E|Select a family first"
         EndIf
         If arg == "name" || arg == "location" || arg == "description" || arg == "home.name"
-            Return "S|" + JsonUtil.GetPathStringValue(file, "." + arg, "")
+            String fieldPath = ""
+            If arg == "name"
+                fieldPath = "........name"
+            ElseIf arg == "location"
+                fieldPath = "........location"
+            ElseIf arg == "description"
+                fieldPath = "........description"
+            Else
+                fieldPath = "........home.name"
+            EndIf
+            Return "S|" + JsonUtil.GetPathStringValue(file, fieldPath, "")
         ElseIf arg == "members"
-            Return "S|" + JsonUtil.PathCount(file, ".members")
+            Return "S|" + JsonUtil.PathCount(file, "........members")
         ElseIf arg == "key"
             If LP_FamilyPacks.VerifiedKey(file)
                 Return "S|1"
@@ -71,14 +81,14 @@ String Function Run(String op, String arg) Global
     ElseIf op == "M"
         String file = SelectedFile()
         Int index = arg as Int
-        If file == "" || index < 0 || index >= JsonUtil.PathCount(file, ".members") || (index as String) != arg
+        If file == "" || index < 0 || index >= JsonUtil.PathCount(file, "........members") || (index as String) != arg
             Return "E|Invalid member"
         EndIf
         String available = "0"
         If LP_FamilyPacks.ResolveMember(file, index)
             available = "1"
         EndIf
-        Return "S|" + available + "|" + JsonUtil.GetPathStringValue(file, ".members[" + index + "].name", "")
+        Return "S|" + available + "|" + JsonUtil.GetPathStringValue(file, "........members[" + index + "]........name", "")
     ElseIf op == "R"
         Int first = StringUtil.Find(arg, "|")
         Int second = StringUtil.Find(arg, "|", first + 1)
@@ -148,7 +158,7 @@ String Function Run(String op, String arg) Global
         Return "S|" + arg
     ElseIf op == "K"
         String file = SelectedFile()
-        String familyId = JsonUtil.GetPathStringValue(file, ".id", "")
+        String familyId = JsonUtil.GetPathStringValue(file, "........id", "")
         If (arg as Int) as String != arg || file == "" || !LP_FamilyState.Activate(file, familyId, GetWork("Role"), GetWork("History"), GetWork("SharedPersonal"), arg as Int)
             Return "E|Origin was not activated; reopen to check its state"
         EndIf
@@ -165,7 +175,7 @@ String Function Run(String op, String arg) Global
         Return "S|" + LP_FamilyState.PersonalRevision()
     ElseIf op == "Y"
         String file = SelectedFile()
-        If file == "" || LP_FamilyState.Read("FamilyId") != JsonUtil.GetPathStringValue(file, ".id", "")
+        If file == "" || LP_FamilyState.Read("FamilyId") != JsonUtil.GetPathStringValue(file, "........id", "")
             Return "E|Activate this family first"
         EndIf
         Key houseKey = LP_FamilyPacks.VerifiedKey(file)

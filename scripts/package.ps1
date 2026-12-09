@@ -33,7 +33,7 @@ Copy-Item -Path (Join-Path $PSScriptRoot '../families/*.json') -Destination $fam
 Copy-Item -LiteralPath $Plugin -Destination (Join-Path $stage 'LivingPastStage0.esp') -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $stage "SKSE/Plugins/SkyrimNet/external") | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "../content/jeepayjipex.living-past") -Destination (Join-Path $stage "SKSE/Plugins/SkyrimNet/external") -Recurse
-$output = Join-Path $PSScriptRoot '../dist/LivingPast-Family-Origins-v0.2.2-packs.zip'
+$output = Join-Path $PSScriptRoot '../dist/LivingPast-Family-Origins-v0.2.3-json.zip'
 New-Item -ItemType Directory -Force -Path (Split-Path $output) | Out-Null
 Compress-Archive -Path (Join-Path $stage 'Magelight'), (Join-Path $stage 'Scripts'), (Join-Path $stage 'LivingPastStage0.esp'), (Join-Path $stage 'SKSE') -DestinationPath $output -Force
 & (Join-Path $PSScriptRoot 'validate-package.ps1') -Archive $output

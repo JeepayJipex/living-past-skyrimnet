@@ -105,10 +105,10 @@ Bool Function Activate(String file, String familyId, String role, String history
     Int nextRevision = previous + 1
     Int target = Slot(nextRevision)
     ClearStagedMembers(player, target)
-    If !StageText(player, "FamilyId", target, familyId) || !StageText(player, "FamilyName", target, JsonUtil.GetPathStringValue(file, ".name", "")) || !StageText(player, "FamilyContext", target, JsonUtil.GetPathStringValue(file, ".description", "")) || !StageText(player, "Role", target, role) || !StageText(player, "History", target, history) || !StageText(player, "SharedPersonal", target, sharedPersonal)
+    If !StageText(player, "FamilyId", target, familyId) || !StageText(player, "FamilyName", target, JsonUtil.GetPathStringValue(file, "........name", "")) || !StageText(player, "FamilyContext", target, JsonUtil.GetPathStringValue(file, "........description", "")) || !StageText(player, "Role", target, role) || !StageText(player, "History", target, history) || !StageText(player, "SharedPersonal", target, sharedPersonal)
         Return False
     EndIf
-    Int count = JsonUtil.PathCount(file, ".members")
+    Int count = JsonUtil.PathCount(file, "........members")
     If count < 1 || count > 16
         Return False
     EndIf
@@ -165,7 +165,7 @@ Function Reconcile() Global
     String selected = ""
     Int index = 0
     While index < files.Length
-        If LP_FamilyPacks.DiscoveryError(files, index) == "" && JsonUtil.GetPathStringValue(LP_FamilyPacks.FilePath(files[index]), ".id", "") == familyId
+        If LP_FamilyPacks.DiscoveryError(files, index) == "" && JsonUtil.GetPathStringValue(LP_FamilyPacks.FilePath(files[index]), "........id", "") == familyId
             selected = LP_FamilyPacks.FilePath(files[index])
         EndIf
         index += 1
@@ -176,7 +176,7 @@ Function Reconcile() Global
     EndIf
     Int active = Slot(revision)
     ClearStagedMembers(player, active)
-    Int count = JsonUtil.PathCount(selected, ".members")
+    Int count = JsonUtil.PathCount(selected, "........members")
     String marker = SlotKey("MemberRevision", active)
     index = 0
     While index < count && Revision() == revision

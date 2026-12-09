@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { stripTypeScriptTypes } from 'node:module';
 class Element {
-  hidden = false; textContent = ''; listeners = {};
+  hidden = false; textContent = ''; listeners = {}; classList = { toggle() {} };
   addEventListener(name, callback) { this.listeners[name] = callback; }
   focus() {}
   fire(name) { this.listeners[name]?.(); }
 }
 function setup() {
   const elements = Object.fromEntries(['status','discard-confirmation','discard-cancel','discard-accept','family-open','personal-open','close'].map(id => [id, new Element()]));
-  const document = {visibilityState: 'visible', listeners: {}, querySelector: id => elements[id.slice(1)], addEventListener(name, callback) { this.listeners[name] = callback; }};
+  const document = {visibilityState: 'visible', listeners: {}, querySelectorAll: () => [], querySelector: id => elements[id.slice(1)], addEventListener(name, callback) { this.listeners[name] = callback; }};
   const calls = []; let markDirty;
   class FamilyView { constructor(discard, mark) { markDirty = mark; } open(mode) { calls.push(['open',mode]); } close() { calls.push(['close']); } receive(frame) { calls.push(['receive',frame]); } }
   const window = {magelight: {send(...args) { calls.push(['send',...args]); }}};

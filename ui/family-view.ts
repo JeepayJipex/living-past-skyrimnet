@@ -12,7 +12,7 @@ const randomSession = (): string => {
   return Array.from(random, value => value.toString(16).padStart(2, '0')).join('');
 };
 
-type Family = { index: number; id: string; name: string; location: string };
+type Family = { index: number; id: string; name: string; location: string; description: string };
 export class FamilyView {
   private client?: FamilyClient;
   private generation = 0;
@@ -70,8 +70,15 @@ export class FamilyView {
       ['relationship', this.custom], ['family', this.history], ['shared', this.shared],
       ['personal', this.personalHistory], ['profile', this.profile]
     ];
-    for (const [target, editor] of editors) element('write-' + target).addEventListener('click', () => this.writing.open(target, editor));
-    this.role.addEventListener('change', () => { this.custom.hidden = this.role.value !== 'custom'; element('write-relationship').hidden = this.custom.hidden; this.change(); });
+    for (const [target, editor] of editors) {
+      element('write-' + target).addEventListener('click', () => this.writing.open(target, editor, 'generate'));
+      const toolbar = element('ai-' + target);
+      toolbar.addEventListener('click', event => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-writing-action]');
+        if (button) this.writing.open(target, editor, button.dataset.writingAction as WritingAction);
+      });
+    }
+    this.role.addEventListener('change', () => { this.custom.hidden = this.role.value !== 'custom'; element('ai-relationship').hidden = this.custom.hidden; this.change(); });
     for (const input of [this.custom, this.history, this.shared, this.personalHistory, this.profile]) input.addEventListener('input', () => this.change());
     element('family-save').addEventListener('click', () => {
       if (this.activeId && this.selected?.id !== this.activeId) element('family-replace-confirm').hidden = false;
@@ -118,7 +125,7 @@ export class FamilyView {
   async open(mode: 'families' | 'personal'): Promise<void> {
     this.captureDraft(); this.close(true); this.mode = mode; const turn = ++this.generation;
     this.panel.hidden = false; this.browse.hidden = mode !== 'families'; this.editor.hidden = true; this.personal.hidden = mode !== 'personal';
-    this.feedback.textContent = ''; this.setBusy(true);
+    this.feedback.textContent = 'Loading your journal…'; this.setBusy(true);
     if (!window.magelight) { this.feedback.textContent = 'Available in Skyrim.'; this.setBusy(false); return; }
     const client = new FamilyClient(randomSession(), frame => window.magelight!.send('lpEvent', frame));
     this.client = client;
@@ -161,7 +168,8 @@ export class FamilyView {
             const id = await client.request('F', String(index));
             const name = await client.request('G', 'name');
             const location = await client.request('G', 'location');
-            this.families.push({index, id, name, location});
+            const description = await client.request('G', 'description');
+            this.families.push({index, id, name, location, description});
           } catch (error) { problems.push(String(error)); }
         }
         if (turn !== this.generation) return;
@@ -169,6 +177,7 @@ export class FamilyView {
         if (problems.length) this.feedback.textContent = problems.join(' · ');
         else if (!this.families.length) this.feedback.textContent = 'No family packs were found.';
       }
+      if (mode === 'personal') this.feedback.textContent = '';
       this.dirty = mode === 'personal' && !!this.personalDraft; this.updateDirty();
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) this.setBusy(false);
@@ -179,8 +188,11 @@ export class FamilyView {
     container.replaceChildren(...this.families.map(family => {
       const button = document.createElement('button'); button.className = 'person'; button.type = 'button';
       const title = document.createElement('span'); title.textContent = family.name;
-      const detail = document.createElement('small'); detail.textContent = family.location + (family.id === this.activeId ? ' · Active' : '');
-      button.append(title, detail); button.addEventListener('click', () => { this.captureDraft(); void this.choose(family); });
+      const detail = document.createElement('small'); detail.textContent = family.location + (family.id === this.activeId ? ' · ACTIVE ORIGIN' : ' · AVAILABLE');
+      const description = document.createElement('p'); description.textContent = family.description;
+      const emblem = document.createElement('i'); emblem.className = 'family-emblem'; emblem.textContent = '✦';
+      if (family.id === this.activeId) button.className += ' active-family';
+      button.append(emblem, title, detail, description); button.addEventListener('click', () => { this.captureDraft(); void this.choose(family); });
       return button;
     }));
   }
@@ -214,10 +226,10 @@ export class FamilyView {
       element('family-members').replaceChildren(...members.map(name => { const li = document.createElement('li'); li.textContent = name; return li; }));
       const predefined = ['Adopted child', 'Brother or sister', 'Cousin', 'Raised by the family'];
       this.role.value = predefined.includes(role) ? role : role ? 'custom' : predefined[0];
-      this.custom.hidden = this.role.value !== 'custom'; element('write-relationship').hidden = this.custom.hidden; this.custom.value = this.role.value === 'custom' ? role : '';
+      this.custom.hidden = this.role.value !== 'custom'; element('ai-relationship').hidden = this.custom.hidden; this.custom.value = this.role.value === 'custom' ? role : '';
       this.history.value = history; this.shared.value = shared;
       const draft = this.familyDrafts.get(family.id);
-      if (draft) { this.role.value = draft.role; this.custom.value = draft.custom; this.custom.hidden = draft.role !== 'custom'; element('write-relationship').hidden = this.custom.hidden; this.history.value = draft.history; this.shared.value = draft.shared; }
+      if (draft) { this.role.value = draft.role; this.custom.value = draft.custom; this.custom.hidden = draft.role !== 'custom'; element('ai-relationship').hidden = this.custom.hidden; this.history.value = draft.history; this.shared.value = draft.shared; }
       this.key.hidden = !hasKey || family.id !== this.activeId;
       this.deactivate.hidden = family.id !== this.activeId;
       element('family-count').textContent = `${bytes(this.history.value)} / 2048 bytes`;

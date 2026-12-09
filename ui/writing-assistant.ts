@@ -26,10 +26,15 @@ export class WritingAssistant {
     this.acceptButton.addEventListener('click', () => this.accept());
     document.querySelector<HTMLButtonElement>('#writing-cancel')!.addEventListener('click', () => this.close());
   }
-  open(target: WritingTarget, editor: Editor): void {
-    this.close(); this.target = target; this.editor = editor;
+  open(target: WritingTarget, editor: Editor, action: WritingAction = 'generate'): void {
+    this.close(); this.target = target; this.editor = editor; this.action.value = action;
     this.guidance.value = ''; this.proposal.value = ''; this.status.textContent = '';
-    this.acceptButton.disabled = true; this.generateButton.disabled = false; this.modal.hidden = false;
+    const labels: Record<WritingTarget, string> = { relationship: 'Family relationship', family: 'Shared family history', shared: 'Family knowledge', personal: 'Personal history', profile: 'Player profile' };
+    const title = document.querySelector<HTMLElement>('#writing-title');
+    if (title) title.textContent = labels[target];
+    const source = document.querySelector<HTMLElement>('#writing-source');
+    if (source) source.textContent = editor.value ? 'Current draft: ' + editor.value : 'Start with a few notes below.';
+    this.acceptButton.disabled = true; this.generateButton.disabled = false; this.generateButton.textContent = 'Generate proposal'; this.modal.hidden = false;
     this.session = new WritingSession(context => this.request(context));
   }
   close(): void {
@@ -46,7 +51,7 @@ export class WritingAssistant {
       const sections = this.target === 'relationship' ? 1 : 2;
       const text = await this.session.generate({ ...context, sectionCount: sections }, limit, sections);
       if (token !== this.token) return;
-      this.proposal.value = text; this.acceptButton.disabled = false; this.status.textContent = 'Review and edit the proposal before using it.';
+      this.proposal.value = text; this.acceptButton.disabled = false; this.generateButton.textContent = 'Regenerate'; this.status.textContent = 'Review and edit the proposal before using it.';
     } catch (error) { if (token === this.token) this.status.textContent = String(error); }
     finally { if (token === this.token) this.generateButton.disabled = false; }
   }

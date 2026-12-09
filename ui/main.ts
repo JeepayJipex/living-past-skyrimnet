@@ -21,7 +21,10 @@ function confirmDiscard(action: () => void): void {
   if (!dirty) { action(); return; }
   pending = action; confirmation.hidden = false; cancel.focus();
 }
-const view = new FamilyView(confirmDiscard, value => { dirty = value; });
+const view = new FamilyView(confirmDiscard, value => {
+  dirty = value;
+  if (ready) status.textContent = dirty ? 'Unsaved changes' : 'Your journal';
+});
 cancel.addEventListener('click', dismiss);
 accept.addEventListener('click', () => { const action = pending; dismiss(); action?.(); });
 window.lpReceive = frame => view.receive(frame);
@@ -34,6 +37,8 @@ window.lpGameLoaded = () => { ready = false; dirty = false; dismiss(); view.clos
 for (const [id, target] of [['family-open', 'families'], ['personal-open', 'personal']] as const) {
   document.querySelector<HTMLButtonElement>('#' + id)!.addEventListener('click', () => {
     mode = target;
+    document.querySelector('#family-open')?.classList.toggle('active', target === 'families');
+    document.querySelector('#personal-open')?.classList.toggle('active', target === 'personal');
     if (ready) void view.open(mode);
   });
 }
@@ -46,3 +51,13 @@ document.addEventListener('visibilitychange', () => {
   else waitForBridge();
 });
 if (window.magelight) waitForBridge(); else status.textContent = 'Available in Skyrim';
+
+for (const familyTabs of document.querySelectorAll<HTMLElement>('.section-tabs')) familyTabs.addEventListener('click', event => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-section]');
+  if (!button) return;
+  for (const tab of familyTabs.querySelectorAll<HTMLButtonElement>('button[data-section]')) {
+    const selected = tab === button;
+    tab.classList.toggle('active', selected);
+    document.getElementById(tab.dataset.section!)!.hidden = !selected;
+  }
+});

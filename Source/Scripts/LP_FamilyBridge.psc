@@ -57,7 +57,7 @@ String Function Run(String op, String arg) Global
         If file == ""
             Return "E|Select a family first"
         EndIf
-        If arg == "name" || arg == "location" || arg == "description" || arg == "home.name"
+        If arg == "name" || arg == "location" || arg == "description" || arg == "home.name" || arg == "visual.emblem" || arg == "visual.accent"
             String fieldPath = ""
             If arg == "name"
                 fieldPath = "........name"
@@ -65,6 +65,10 @@ String Function Run(String op, String arg) Global
                 fieldPath = "........location"
             ElseIf arg == "description"
                 fieldPath = "........description"
+            ElseIf arg == "visual.emblem"
+                fieldPath = "........visual.emblem"
+            ElseIf arg == "visual.accent"
+                fieldPath = "........visual.accent"
             Else
                 fieldPath = "........home.name"
             EndIf

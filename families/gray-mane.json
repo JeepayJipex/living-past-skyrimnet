@@ -85,5 +85,9 @@
         "formId": 108193
       }
     }
-  ]
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "silver"
+  }
 }

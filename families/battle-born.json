@@ -85,5 +85,9 @@
         "formId": 108172
       }
     }
-  ]
+  ],
+  "visual": {
+    "emblem": "sun",
+    "accent": "gold"
+  }
 }

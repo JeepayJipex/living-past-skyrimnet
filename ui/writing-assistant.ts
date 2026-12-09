@@ -20,14 +20,21 @@ export class WritingAssistant {
   private readonly acceptButton = document.querySelector<HTMLButtonElement>('#writing-accept')!;
   private target: WritingTarget = 'personal';
   private token = 0;
+  private returnFocus?: HTMLElement;
 
   constructor(private readonly request: (context: object) => Promise<string>, private readonly provideContext: ContextProvider, private readonly cancelRequest: () => void) {
+    this.modal.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); this.close(); }
+    });
     this.generateButton.addEventListener('click', () => void this.generate());
+    for (const button of this.modal.querySelectorAll<HTMLButtonElement>('[data-intent]')) {
+      button.addEventListener('click', () => this.selectIntention(button.dataset.intent as WritingAction));
+    }
     this.acceptButton.addEventListener('click', () => this.accept());
     document.querySelector<HTMLButtonElement>('#writing-cancel')!.addEventListener('click', () => this.close());
   }
   open(target: WritingTarget, editor: Editor, action: WritingAction = 'generate'): void {
-    this.close(); this.target = target; this.editor = editor; this.action.value = action;
+    this.close(); this.returnFocus = document.activeElement as HTMLElement | undefined; this.target = target; this.editor = editor; this.selectIntention(action);
     this.guidance.value = ''; this.proposal.value = ''; this.status.textContent = '';
     const labels: Record<WritingTarget, string> = { relationship: 'Family relationship', family: 'Shared family history', shared: 'Family knowledge', personal: 'Personal history', profile: 'Player profile' };
     const title = document.querySelector<HTMLElement>('#writing-title');
@@ -36,10 +43,20 @@ export class WritingAssistant {
     if (source) source.textContent = editor.value ? 'Current draft: ' + editor.value : 'Start with a few notes below.';
     this.acceptButton.disabled = true; this.generateButton.disabled = false; this.generateButton.textContent = 'Generate proposal'; this.modal.hidden = false;
     this.session = new WritingSession(context => this.request(context));
+    this.guidance.focus?.();
+  }
+  private selectIntention(action: WritingAction): void {
+    this.action.value = action;
+    for (const button of this.modal.querySelectorAll<HTMLButtonElement>('[data-intent]')) {
+      const selected = button.dataset.intent === action;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    }
   }
   close(): void {
     this.token += 1; this.session?.cancel(); this.cancelRequest(); this.session = undefined;
     this.editor = undefined; this.context = undefined; this.modal.hidden = true;
+    this.returnFocus?.focus?.(); this.returnFocus = undefined;
   }
   private async generate(): Promise<void> {
     if (!this.editor || !this.session) return;

@@ -429,3 +429,37 @@ textarea {
 #family-description {
   margin: 8px 0;
 }
+/* Echoes of a Life */
+:root { --bg:#101416; --surface:#1d2528; --control:#242e30; --selected:#303738; --line:#46504e; --text:#e3d8c1; --muted:#acaea5; --gold:#b99a62; --bright:#e3c991; }
+.chronicle { background:var(--bg); border-color:#76694d; border-radius:14px; }
+.topbar { background:#101416; border-color:#3a4240; }
+.brand { cursor:pointer; color:var(--gold); font-family:Georgia,serif; letter-spacing:.15em; }
+.brand-mark { font-size:30px; color:var(--gold); }
+h1,h2,h3,.chapter strong { font-family:Georgia,'Times New Roman',serif; font-weight:normal; }
+#journal-home h1 { font-size:32px; color:var(--text); margin:4px 0; }
+.home-intro { color:var(--muted); font-style:italic; margin:0 0 20px; }
+.chapter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.chapter { overflow:hidden; padding:0; text-align:left; background:var(--surface); border:1px solid #5b584a; border-radius:7px; color:var(--text); }
+.chapter:hover { background:#293335; border-color:var(--gold); }
+.chapter-art { display:block; height:170px; background-size:cover; background-position:center; border-bottom:1px solid #706247; }
+.wanderer { background-image:url('./art/wanderer-illustration.png'); }
+.hearth { background-image:url('./art/hearth-illustration.png'); }
+.chapter-copy { display:flex; flex-direction:column; gap:8px; padding:16px 18px; }
+.chapter-copy small { color:var(--gold); letter-spacing:.12em; font-size:10px; }
+.chapter-copy strong { font-size:23px; color:var(--text); }
+.chapter-copy > span { min-height:42px; color:#bdbfb5; font-size:13px; }
+.chapter-copy em { border-top:1px solid #454c48; padding-top:12px; color:var(--gold); font-style:normal; font-size:13px; }
+.chapter-copy b { float:right; }
+.home-footer { margin:18px 0 0; color:var(--muted); font-size:12px; }
+@media(max-width:700px){.chapter-grid{grid-template-columns:1fr}.chapter-art{height:110px}}
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+.scribe-intro { color:var(--muted); font-style:italic; font-size:13px; }
+.scribe-intentions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.scribe-intentions button { display:flex; flex-direction:column; gap:3px; align-items:flex-start; text-align:left; background:#222d2f; color:var(--text); border:1px solid #48514e; padding:9px 12px; }
+.scribe-intentions button span { color:var(--gold); font-size:17px; line-height:1; }.scribe-intentions button strong { font-size:13px; }.scribe-intentions button small { color:var(--muted); font-size:11px; }.scribe-intentions button.selected,.scribe-intentions button:hover { border-color:var(--gold); background:#343936; }
+.writing-card { background:#1d2528; border-color:#76694d; }.writing-card label { color:var(--gold); }.writing-card #writing-guidance { background:#141c1d; }
+.family-emblem{position:relative;background:#282c29;border:1px solid #827356;transform:rotate(45deg);border-radius:1px;width:40px;height:40px;margin:6px}.family-emblem:before,.family-emblem:after{content:'';position:absolute;inset:7px;border:1px solid var(--gold)}.family-emblem:after{inset:12px;transform:rotate(45deg)}.emblem-sun:after{border-radius:50%;box-shadow:0 0 0 3px #8e785255}.emblem-forge:before{inset:8px 13px;border-width:2px}.emblem-forge:after{inset:17px 5px;transform:none}.accent-silver{--gold:#b7c0b9}.accent-red{--gold:#b87b6c}
+.writing-card{max-height:calc(100vh - 40px);padding:14px 20px}.writing-card .scribe-intro{margin:4px 0}.scribe-intentions{gap:5px;margin:6px 0}.scribe-intentions button{padding:5px 10px}.scribe-intentions button span{font-size:13px}.scribe-intentions button small{font-size:10px}.writing-card #writing-guidance{height:48px;min-height:48px}.writing-card #writing-proposal{height:65px;min-height:65px}.writing-card h2{margin-bottom:3px}.writing-card .actions{margin-top:5px}.writing-card .actions button{padding:7px 12px}
+.brand{padding:0;border:0;background:#101416;text-align:left}.brand:hover{background:#101416;color:var(--bright)}
+body.home-active #family-panel { display:none !important; }
+.chapter-copy small[id] { color:#bcb8a9; letter-spacing:0; font-size:12px; }

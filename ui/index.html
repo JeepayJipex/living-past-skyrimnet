@@ -9,20 +9,20 @@
     <main class="shell">
       <div class="chronicle">
         <header class="topbar">
-          <div class="brand">
-            <span class="brand-mark">✦</span>
-            <div><strong>LIVING PAST</strong><small>YOUR CHRONICLE</small></div>
-          </div>
+          <button class="brand" id="journal-home-button" type="button" aria-label="Return to chronicle home">
+            <span class="brand-mark">◇</span>
+            <div><strong>LIVING PAST</strong><small>ECHOES OF A LIFE</small></div>
+          </button>
           <nav class="navigation" aria-label="Journal sections">
             <button id="personal-open" type="button">My Character</button
-            ><button id="family-open" class="active" type="button">
+            ><button id="family-open" type="button">
               My Family
             </button>
           </nav>
           <span id="status" class="status" role="status">Opening chronicle</span
           ><button id="close" class="secondary" type="button">Close</button>
         </header>
-        <section class="card">
+        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
           <div id="family-panel" hidden>
             <div id="family-browse">
               <h2>My Family</h2>
@@ -293,17 +293,17 @@
         aria-labelledby="writing-title"
       >
         <div class="confirmation-card writing-card">
-          <p class="eyebrow">AI WRITING ASSISTANT</p>
+          <p class="eyebrow">THE SCRIBE · YOUR WRITING COMPANION</p>
           <h2 id="writing-title">Writing assistant</h2>
           <p id="writing-source" class="hint"></p>
-          <label for="writing-action">How can it help?</label
-          ><select id="writing-action">
+          <p class="scribe-intro">Give shape to the memories of your past.</p><div class="scribe-intentions" role="group" aria-label="Writing intention"><button type="button" data-intent="generate"><span>◇</span><strong>Inspire me</strong><small>Create a story from a few ideas.</small></button><button type="button" data-intent="improve"><span>⌁</span><strong>Refine my words</strong><small>Polish what I have written.</small></button><button type="button" data-intent="expand"><span>▱</span><strong>Tell me more</strong><small>Give my story greater depth.</small></button><button type="button" data-intent="alternative"><span>⌘</span><strong>Another path</strong><small>Imagine a different version.</small></button></div><label class="visually-hidden" for="writing-action">How can it help?</label
+          ><select id="writing-action" class="visually-hidden">
             <option value="generate">Generate from notes</option>
             <option value="improve">Improve this draft</option>
             <option value="expand">Expand this draft</option>
             <option value="alternative">Create an alternative</option></select
-          ><label for="writing-guidance">Notes and tone</label
-          ><textarea id="writing-guidance" rows="3"></textarea>
+          ><label for="writing-guidance">What should the story remember?</label
+          ><textarea id="writing-guidance" rows="3" placeholder="A place, a person, a regret, an ambition…"></textarea>
           <div class="actions">
             <button id="writing-generate" type="button">
               Generate proposal

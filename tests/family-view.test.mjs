@@ -14,6 +14,7 @@ class Element {
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   querySelectorAll() { return []; }
+  setAttribute() {}
   fire(type) { this.listeners[type]?.(); }
 }
 function setup(initial = {}) {
@@ -29,7 +30,7 @@ function setup(initial = {}) {
     async request(op, arg) {
       if (op === 'O') return `1|${state.revision}|${state.personalRevision}|${state.profileRevision}`;
       if (op === 'F') { this.selected = Number(arg); return 'test.family'; }
-      if (op === 'G') return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1'})[arg];
+      if (op === 'G') return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1', 'visual.emblem': 'sun', 'visual.accent': 'gold'})[arg];
       if (op === 'M') return '1|Relative';
       if (op === 'K') {
         if (Number(arg) !== state.revision) throw Error('Revision changed');

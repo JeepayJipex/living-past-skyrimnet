@@ -11,6 +11,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 class Element {
   value = ''; hidden = false; disabled = false; textContent = ''; listeners = {};
   addEventListener(name, callback) { this.listeners[name] = callback; }
+  querySelectorAll() { return []; }
   fire(name) { if (!this.disabled) this.listeners[name]?.(); }
   dispatchEvent() { this.changed = true; }
 }

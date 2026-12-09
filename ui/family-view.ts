@@ -12,7 +12,7 @@ const randomSession = (): string => {
   return Array.from(random, value => value.toString(16).padStart(2, '0')).join('');
 };
 
-type Family = { index: number; id: string; name: string; location: string; description: string };
+type Family = { index: number; id: string; name: string; location: string; description: string; emblem: string; accent: string };
 export class FamilyView {
   private client?: FamilyClient;
   private generation = 0;
@@ -52,9 +52,11 @@ export class FamilyView {
   private confirmation = element<HTMLElement>('family-deactivate-confirm');
   private readonly requestDiscard: (action: () => void) => void;
   private readonly markDirty: (dirty: boolean) => void;
-  constructor(requestDiscard: (action: () => void) => void, markDirty: (dirty: boolean) => void) {
+  private readonly reportSummary: (personal: boolean, family: string) => void;
+  constructor(requestDiscard: (action: () => void) => void, markDirty: (dirty: boolean) => void, reportSummary: (personal: boolean, family: string) => void = () => {}) {
     this.requestDiscard = requestDiscard;
     this.markDirty = markDirty;
+    this.reportSummary = reportSummary;
     this.writing = new WritingAssistant(context => {
       if (!this.client) return Promise.reject(new Error('Journal is unavailable.'));
       this.writingAbort = new AbortController();
@@ -103,6 +105,7 @@ export class FamilyView {
   }
   private updateDirty(): void { this.markDirty(this.dirty || !!this.personalDraft || this.familyDrafts.size > 0); }
   close(preserveDrafts = false): void {
+    if (preserveDrafts) this.captureDraft();
     ++this.generation; this.writing.close(); this.client?.close(); this.client = undefined;
     this.panel.hidden = true; this.editor.hidden = true; this.personal.hidden = true;
     this.confirmation.hidden = true; element('family-replace-confirm').hidden = true; this.history.value = ''; this.shared.value = '';
@@ -169,11 +172,14 @@ export class FamilyView {
             const name = await client.request('G', 'name');
             const location = await client.request('G', 'location');
             const description = await client.request('G', 'description');
-            this.families.push({index, id, name, location, description});
+            const emblem = await client.request('G', 'visual.emblem');
+            const accent = await client.request('G', 'visual.accent');
+            this.families.push({index, id, name, location, description, emblem, accent});
           } catch (error) { problems.push(String(error)); }
         }
         if (turn !== this.generation) return;
         this.renderFamilies();
+        this.reportSummary(!!this.knownPersonal, this.families.find(family => family.id === this.activeId)?.name ?? (this.activeId ? 'Saved origin unavailable' : ''));
         this.feedback.textContent = '';
         if (problems.length) this.feedback.textContent = problems.join(' · ');
         else if (!this.families.length) this.feedback.textContent = 'No family packs were found.';
@@ -191,7 +197,11 @@ export class FamilyView {
       const title = document.createElement('span'); title.textContent = family.name;
       const detail = document.createElement('small'); detail.textContent = family.location + (family.id === this.activeId ? ' · ACTIVE ORIGIN' : ' · AVAILABLE');
       const description = document.createElement('p'); description.textContent = family.description;
-      const emblem = document.createElement('i'); emblem.className = 'family-emblem'; emblem.textContent = '✦';
+      const emblem = document.createElement('i');
+      const motif = ['sun', 'forge', 'knot'].includes(family.emblem) ? family.emblem : 'knot';
+      const accent = ['gold', 'silver', 'red'].includes(family.accent) ? family.accent : 'gold';
+      emblem.className = 'family-emblem emblem-' + motif + ' accent-' + accent;
+      emblem.setAttribute('aria-hidden', 'true');
       if (family.id === this.activeId) button.className += ' active-family';
       button.append(emblem, title, detail, description); button.addEventListener('click', () => { this.captureDraft(); void this.choose(family); });
       return button;

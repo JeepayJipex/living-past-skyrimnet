@@ -20,14 +20,17 @@ class Element {
 function setup(initial = {}) {
   const elements = {};
   const document = { querySelector(selector) { return elements[selector] ??= new Element(); }, createElement() { return new Element(); } };
-  const state = {revision: 0, personalRevision: 0, active: '', role: '', history: '', shared: '', personal: '', profile: '', profileRevision: 0, ...initial};
+  const state = {calls: [], revision: 0, personalRevision: 0, active: '', role: '', history: '', shared: '', personal: '', profile: '', profileRevision: 0, ...initial};
   class Client {
     work = {}; selected = -1; closed = false;
     close() { this.closed = true; }
     receive() {}
-    async read(field) { return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
+    async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
+    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:'test.family', description:'A family', home:'House', hasKey:true, members:['Relative']}; }
+    async familySummary(index) { state.calls.push('summary'); this.selected = index; return ['test.family', 'Test family', 'Whiterun', 'A family', 'sun', 'gold']; }
     async write(field, value) { this.work[field] = value; }
     async request(op, arg) {
+      state.calls.push(op);
       if (op === 'O') return `1|${state.revision}|${state.personalRevision}|${state.profileRevision}`;
       if (op === 'F') { this.selected = Number(arg); return 'test.family'; }
       if (op === 'G') return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1', 'visual.emblem': 'sun', 'visual.accent': 'gold'})[arg];
@@ -41,6 +44,7 @@ function setup(initial = {}) {
       if (op === 'U') { if (Number(arg) !== state.profileRevision) throw Error('Profile revision changed'); state.profile = this.work.Profile; return String(++state.profileRevision); }
       if (op === 'X') { state.active = ''; return String(++state.revision); }
       if (op === 'Y') return 'House key received';
+      if (op === 'T') { state.projectionDisabled = true; return 'disabled'; }
       throw Error('Unknown request');
     }
   }
@@ -118,4 +122,24 @@ test('returning to the chronicle preserves a draft until the journal closes', as
   assert.equal(v.el('personal-history').value, 'Unfinished memory');
   v.view.close(); await v.view.open('personal');
   assert.equal(v.el('personal-history').value, '');
+});
+
+test('cached family list and character are reused until journal closes', async () => {
+  const v = setup(); await v.view.open('families'); await v.view.open('personal');
+  const before = v.state.calls.length;
+  await v.view.open('families'); await v.view.open('personal');
+  assert.equal(v.state.calls.length, before);
+  v.view.close(); await v.view.open('families');
+  assert.ok(v.state.calls.length > before);
+});
+
+test('stopping legacy projection requires confirmation and preserves profile', async () => {
+  const v = setup({profile: 'Existing profile'}); await v.view.open('personal');
+  v.el('profile-stop').fire('click');
+  assert.equal(v.state.projectionDisabled, undefined);
+  v.el('profile-stop-cancel').fire('click');
+  assert.equal(v.state.projectionDisabled, undefined);
+  v.el('profile-stop').fire('click'); v.el('profile-stop-accept').fire('click'); await tick();
+  assert.equal(v.state.projectionDisabled, true);
+  assert.equal(v.state.profile, 'Existing profile');
 });

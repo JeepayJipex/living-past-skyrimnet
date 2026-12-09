@@ -17,10 +17,15 @@ Function Reset() Global
     Actor player = Game.GetPlayer()
     StorageUtil.ClearObjStringValuePrefix(player, "LivingPast.Family.Work.")
     StorageUtil.ClearObjIntValuePrefix(player, "LivingPast.Family.Work.")
+    StorageUtil.ClearObjStringListPrefix(player, "LivingPast.Family.Work.")
 EndFunction
 
 String Function SelectedFile() Global
     Return GetWork("File")
+EndFunction
+
+String Function FrameField(String value) Global
+    Return StringUtil.GetLength(value) + ":" + value
 EndFunction
 
 String Function Run(String op, String arg) Global
@@ -38,20 +43,68 @@ String Function Run(String op, String arg) Global
         If count > 32
             Return "E|Too many family packs (maximum 32)"
         EndIf
+        If count > 0 && !StorageUtil.StringListCopy(player, Temp("Files"), files)
+            Return "E|Could not index family packs"
+        EndIf
         Return "S|" + count + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision()
     ElseIf op == "F"
-        String[] files = LP_FamilyPacks.Discover()
+        String[] files = StorageUtil.StringListToArray(player, Temp("Files"))
         Int index = arg as Int
         If !files || index < 0 || index >= files.Length || files.Length > 32 || (index as String) != arg
             Return "E|Invalid family selection"
         EndIf
-        String problem = LP_FamilyPacks.DiscoveryError(files, index)
+        String validationKey = Temp("Validated." + index)
+        String problem = GetWork("Problem." + index)
+        If StorageUtil.GetIntValue(player, validationKey, 0) == 0
+            problem = LP_FamilyPacks.DiscoveryError(files, index)
+            PutWork("Problem." + index, problem)
+            StorageUtil.SetIntValue(player, validationKey, 1)
+        EndIf
         If problem != ""
             Return "E|" + problem
         EndIf
         String file = LP_FamilyPacks.FilePath(files[index])
         PutWork("File", file)
         Return "S|" + JsonUtil.GetPathStringValue(file, "........id", "")
+    ElseIf op == "Q"
+        String chosen = Run("F", arg)
+        If StringUtil.Substring(chosen, 0, 2) != "S|"
+            Return chosen
+        EndIf
+        String file = SelectedFile()
+        String result = FrameField(StringUtil.Substring(chosen, 2))
+        result += FrameField(JsonUtil.GetPathStringValue(file, "........name", ""))
+        result += FrameField(JsonUtil.GetPathStringValue(file, "........location", ""))
+        result += FrameField(JsonUtil.GetPathStringValue(file, "........description", ""))
+        result += FrameField(JsonUtil.GetPathStringValue(file, "........visual.emblem", ""))
+        result += FrameField(JsonUtil.GetPathStringValue(file, "........visual.accent", ""))
+        Return "S|" + result
+    ElseIf op == "V"
+        String chosen = Run("F", arg)
+        If StringUtil.Substring(chosen, 0, 2) != "S|"
+            Return chosen
+        EndIf
+        String file = SelectedFile()
+        Int count = JsonUtil.PathCount(file, "........members")
+        String keyStatus = "0"
+        If LP_FamilyPacks.VerifiedKey(file)
+            keyStatus = "1"
+        EndIf
+        String result = FrameField(StringUtil.Substring(chosen, 2))
+        result += FrameField(JsonUtil.GetPathStringValue(file, "........description", ""))
+        result += FrameField(JsonUtil.GetPathStringValue(file, "........home.name", ""))
+        result += FrameField(keyStatus)
+        result += FrameField(count as String)
+        Int i = 0
+        While i < count
+            String available = "0"
+            If LP_FamilyPacks.ResolveMember(file, i)
+                available = "1"
+            EndIf
+            result += FrameField(available + "|" + JsonUtil.GetPathStringValue(file, "........members[" + i + "]........name", ""))
+            i += 1
+        EndWhile
+        Return "S|" + result
     ElseIf op == "G"
         String file = SelectedFile()
         If file == ""
@@ -93,6 +146,34 @@ String Function Run(String op, String arg) Global
             available = "1"
         EndIf
         Return "S|" + available + "|" + JsonUtil.GetPathStringValue(file, "........members[" + index + "]........name", "")
+    ElseIf op == "L"
+        Int separator = StringUtil.Find(arg, "|")
+        If separator < 1
+            Return "E|Invalid read request"
+        EndIf
+        String field = StringUtil.Substring(arg, 0, separator)
+        String expectedText = StringUtil.Substring(arg, separator + 1)
+        Int expected = expectedText as Int
+        If (expected as String) != expectedText
+            Return "E|Invalid revision"
+        EndIf
+        Int revision = LP_FamilyState.Revision()
+        String value = ""
+        If field == "Personal"
+            revision = LP_FamilyState.PersonalRevision()
+            value = LP_FamilyState.ReadPersonal()
+        ElseIf field == "Profile"
+            revision = LP_FamilyState.ProfileRevision()
+            value = LP_FamilyState.ReadProfile()
+        ElseIf field == "FamilyId" || field == "Role" || field == "History" || field == "SharedPersonal"
+            value = LP_FamilyState.Read(field)
+        Else
+            Return "E|Unknown saved field"
+        EndIf
+        If revision != expected || StringUtil.GetLength(value) > 2048
+            Return "E|Saved data changed; reopen the journal"
+        EndIf
+        Return "S|" + StringUtil.GetLength(value) + "|" + value
     ElseIf op == "R"
         Int first = StringUtil.Find(arg, "|")
         Int second = StringUtil.Find(arg, "|", first + 1)
@@ -185,7 +266,17 @@ String Function Run(String op, String arg) Global
         If (arg as Int) as String != arg || !LP_FamilyState.SaveProfile(GetWork("Profile"), arg as Int)
             Return "E|Player profile changed; reopen to check its state"
         EndIf
+        StorageUtil.SetIntValue(player, "LivingPast.Profile.ProjectionDisabled", 0)
         Return "S|" + LP_FamilyState.ProfileRevision()
+    ElseIf op == "T"
+        If arg != "disable"
+            Return "E|Invalid profile action"
+        EndIf
+        StorageUtil.SetIntValue(player, "LivingPast.Profile.ProjectionDisabled", 1)
+        If StorageUtil.GetIntValue(player, "LivingPast.Profile.ProjectionDisabled", 0) != 1
+            Return "E|Could not update profile projection"
+        EndIf
+        Return "S|disabled"
     ElseIf op == "Y"
         String file = SelectedFile()
         If file == "" || LP_FamilyState.Read("FamilyId") != JsonUtil.GetPathStringValue(file, "........id", "")

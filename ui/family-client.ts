@@ -1,7 +1,7 @@
 import { bytes } from './protocol.ts';
 import { splitNarrative } from './narrative.ts';
 
-type Pending = { id: string; op: string; resolve: (value: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> };
+type Pending = { id: string; op: string; resolve: (value: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout>; started: number; requestBytes: number };
 
 export class FamilyClient {
   private sequence = 0;
@@ -23,34 +23,73 @@ export class FamilyClient {
     }
   }
   request(op: string, value = ''): Promise<string> {
-    if (this.closed || this.pending || !/^[OFGMRBDKXPUYN]$/.test(op) || bytes(value) > 160 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
+    if (this.closed || this.pending || !/^[OFGMLRBDKXPUYNQTV]$/.test(op) || bytes(value) > 1200 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
     const id = this.session + String(++this.sequence).padStart(4, '0');
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, op === 'N' ? 120000 : 5000);
-      this.pending = {id, op, resolve, reject, timer};
+      this.pending = {id, op, resolve, reject, timer, started: Date.now(), requestBytes: bytes(value)};
       try { this.send(`5|${id}|${op}|Q|${String(bytes(value)).padStart(4, '0')}|${value}`); }
       catch { this.close(); }
     });
   }
   receive(frame: string): void {
-    const match = /^5\|([0-9a-f]{16}[0-9]{4})\|([OFGMRBDKXPUYN])\|([SE])\|(\d{4})\|/.exec(frame);
+    const match = /^5\|([0-9a-f]{16}[0-9]{4})\|([OFGMLRBDKXPUYNQTV])\|([SE])\|(\d{4})\|/.exec(frame);
     const pending = this.pending;
     if (!match || !pending || match[1] !== pending.id || match[2] !== pending.op) return;
     const value = frame.slice(match[0].length);
     if (bytes(value) !== Number(match[4]) || bytes(value) > 4096) return;
     this.pending = undefined;
     clearTimeout(pending.timer);
+    console.debug(`[LivingPast performance] op=${pending.op} elapsed_ms=${Date.now() - pending.started} request_bytes=${pending.requestBytes} response_bytes=${bytes(value)} status=${match[3]}`);
     if (match[3] === 'E') pending.reject(new Error(value || 'Game rejected the request'));
     else pending.resolve(value);
   }
   async read(field: 'FamilyId' | 'Role' | 'History' | 'SharedPersonal' | 'Personal' | 'Profile', revision: number): Promise<string> {
-    let value = '';
-    for (;;) {
-      const part = await this.request('R', field + '|' + bytes(value) + '|' + revision);
-      if (!part) return value;
-      if (bytes(part) > 128 || bytes(value + part) > 2048) throw new Error('Invalid saved data response');
-      value += part;
+    const response = await this.request('L', field + '|' + revision);
+    const separator = response.indexOf('|');
+    if (separator < 1 || !/^\d+$/.test(response.slice(0, separator))) throw new Error('Invalid saved data response');
+    const length = Number(response.slice(0, separator));
+    const value = response.slice(separator + 1);
+    if (length > 2048 || bytes(value) !== length) throw new Error('Invalid saved data response');
+    return value;
+  }
+  async familySummary(index: number): Promise<string[]> {
+    const response = await this.request('Q', String(index));
+    return this.decodeFields(response, 6);
+  }
+  private decodeFields(response: string, maximum: number): string[] {
+    const data = new TextEncoder().encode(response);
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    const fields: string[] = [];
+    let offset = 0;
+    while (offset < data.length && fields.length < maximum) {
+      const colon = data.indexOf(58, offset);
+      if (colon < 0) throw new Error('Invalid family summary');
+      const header = decoder.decode(data.slice(offset, colon));
+      if (!/^(0|[1-9]\d*)$/.test(header)) throw new Error('Invalid family summary');
+      const end = colon + 1 + Number(header);
+      if (end > data.length) throw new Error('Incomplete family summary');
+      fields.push(decoder.decode(data.slice(colon + 1, end)));
+      offset = end;
     }
+    if (fields.length !== maximum || offset !== data.length) throw new Error('Incomplete family summary');
+    return fields;
+  }
+  async familyDetails(index: number): Promise<{id:string; description:string; home:string; hasKey:boolean; members:string[]}> {
+    const response = await this.request('V', String(index));
+    const data = new TextEncoder().encode(response);
+    let offset = 0; let fields = 0;
+    while (offset < data.length) {
+      const colon = data.indexOf(58, offset);
+      if (colon < 0) throw new Error('Invalid family details');
+      const header = new TextDecoder().decode(data.slice(offset, colon));
+      if (!/^(0|[1-9]\d*)$/.test(header)) throw new Error('Invalid family details');
+      offset = colon + 1 + Number(header); fields++;
+      if (offset > data.length || fields > 21) throw new Error('Invalid family details');
+    }
+    const [id, description, home, key, count, ...members] = this.decodeFields(response, fields);
+    if (!id || !/^[01]$/.test(key) || !/^(?:[1-9]|1[0-6])$/.test(count) || Number(count) !== members.length || members.some(value => !/^[01]\|/.test(value))) throw new Error('Invalid family details');
+    return {id, description, home, hasKey:key === '1', members:members.map(value => value.slice(2) + (value.startsWith('1|') ? '' : ' · unavailable'))};
   }
   cancelWriting(): void {
     if (this.pending?.op !== 'N') return;
@@ -60,13 +99,15 @@ export class FamilyClient {
   async requestWriting(context: object, signal?: AbortSignal): Promise<string> {
     const check = () => { if (signal?.aborted) throw new Error('Writing cancelled.'); };
     check();
+    const preparationStarted = Date.now();
+    const initialSequence = this.sequence;
     const json = JSON.stringify(context);
     if (bytes(json) > 12000) throw new Error('Writing context exceeds the supported size.');
     await this.request('B', 'AIContext');
     check();
     let chunk = '';
     for (const character of json) {
-      if (bytes(chunk + character) > 128) {
+      if (bytes(chunk + character) > 1024) {
         const payload = 'AIContext|' + chunk;
         if (await this.request('D', payload) !== payload) throw new Error('Writing context transfer failed.');
         check();
@@ -79,10 +120,11 @@ export class FamilyClient {
       if (await this.request('D', payload) !== payload) throw new Error('Writing context transfer failed.');
     }
     check();
+    console.debug(`[LivingPast performance] ai_prepare_ms=${Date.now() - preparationStarted} messages=${this.sequence - initialSequence} bytes=${bytes(json)}`);
     return this.request('N');
   }
   async write(field: 'Role' | 'History' | 'SharedPersonal' | 'Personal' | 'Profile', value: string): Promise<void> {
-    const chunks = value ? splitNarrative(value) : [];
+    const chunks = value ? splitNarrative(value, 1024) : [];
     if (field === 'Role' && bytes(value) > 96) throw new Error('Keep the relationship to 96 UTF-8 bytes or fewer.');
     await this.request('B', field);
     for (const chunk of chunks) {

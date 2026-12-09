@@ -25,28 +25,23 @@ test('sends bounded Unicode chunks and requires the game to echo each one', asyn
   client.close();
 });
 
-test('reads long UTF-8 histories in revision-bound chunks', async () => {
+test('reads a complete UTF-8 history in one revision-bound reply', async () => {
   const content = 'é'.repeat(200) + '\nLast line';
-  const received = [];
+  const frames = [];
   const client = new FamilyClient('0123456789abcdef', frame => {
-    const match = /^5\|([^|]+)\|R\|Q\|\d{4}\|History\|(\d+)\|(\d+)$/.exec(frame);
-    assert.ok(match); received.push(Number(match[2])); assert.equal(match[3], '7');
-    const tail = Buffer.from(content).subarray(Number(match[2]));
-    let end = Math.min(128, tail.length);
-    while (end < tail.length && (tail[end] & 0xc0) === 0x80) end--;
-    const part = tail.subarray(0, end).toString('utf8');
-    queueMicrotask(() => client.receive(`5|${match[1]}|R|S|${String(Buffer.byteLength(part)).padStart(4, '0')}|${part}`));
+    frames.push(frame); const id = frame.split('|')[1];
+    const value = Buffer.byteLength(content) + '|' + content;
+    queueMicrotask(() => client.receive(`5|${id}|L|S|${String(Buffer.byteLength(value)).padStart(4, '0')}|${value}`));
   });
   assert.equal(await client.read('History', 7), content);
-  assert.deepEqual(received, [0, 128, 256, 384, Buffer.byteLength(content)]);
-  client.close();
+  assert.equal(frames.length, 1); assert.match(frames[0], /\|L\|Q\|0009\|History\|7$/);
 });
 
 test('rejects a changed revision while reading a history', async () => {
   const client = new FamilyClient('0123456789abcdef', frame => {
     const id = frame.split('|')[1];
     const message = 'Saved data changed';
-    queueMicrotask(() => client.receive(`5|${id}|R|E|${String(message.length).padStart(4, '0')}|${message}`));
+    queueMicrotask(() => client.receive(`5|${id}|L|E|${String(message.length).padStart(4, '0')}|${message}`));
   });
   await assert.rejects(client.read('History', 3), /Saved data changed/);
   client.close();
@@ -63,4 +58,32 @@ test('cancelling an active writing request ignores its late callback and keeps t
   client.receive('5|0123456789abcdef0002|O|S|0001|0');
   assert.equal(await next, '0');
   client.close();
+});
+
+
+test('family summary preserves Unicode and delimiters and rejects truncation', async () => {
+  const values = ['author.house', 'Famille é', 'Vallée', 'A | B: home', '', 'gold'];
+  const payload = values.map(value => Buffer.byteLength(value) + ':' + value).join('');
+  const client = new FamilyClient('0123456789abcdef', frame => {
+    const id = frame.split('|')[1];
+    queueMicrotask(() => client.receive(`5|${id}|Q|S|${String(Buffer.byteLength(payload)).padStart(4,'0')}|${payload}`));
+  });
+  assert.deepEqual(await client.familySummary(0), values);
+});
+
+test('large narrative reply rejects truncated payload even when the frame length matches', async () => {
+  const client = new FamilyClient('0123456789abcdef', frame => {
+    const id = frame.split('|')[1]; const value = '7|short';
+    queueMicrotask(() => client.receive(`5|${id}|L|S|${String(Buffer.byteLength(value)).padStart(4,'0')}|${value}`));
+  });
+  await assert.rejects(client.read('History', 1), /Invalid saved data response/);
+});
+
+test('summary rejects a field cut off at a Unicode boundary', async () => {
+  const value = '3:é';
+  const client = new FamilyClient('0123456789abcdef', frame => {
+    const id = frame.split('|')[1];
+    queueMicrotask(() => client.receive(`5|${id}|Q|S|${String(Buffer.byteLength(value)).padStart(4,'0')}|${value}`));
+  });
+  await assert.rejects(client.familySummary(0), /Incomplete family summary/);
 });

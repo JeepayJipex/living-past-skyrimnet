@@ -110,7 +110,7 @@ Function FamilyEvent(string frame)
         i += 1
     EndWhile
     int count = digits as int
-    If StringUtil.Substring(frame, 22, 1) != "|" || StringUtil.Substring(frame, 24, 3) != "|Q|" || StringUtil.Substring(frame, 31, 1) != "|" || count > 160 || StringUtil.GetLength(frame) != 32 + count
+    If StringUtil.Substring(frame, 22, 1) != "|" || StringUtil.Substring(frame, 24, 3) != "|Q|" || StringUtil.Substring(frame, 31, 1) != "|" || count > 1200 || StringUtil.GetLength(frame) != 32 + count
         Return
     EndIf
     string session = StringUtil.Substring(id, 0, 16)
@@ -133,7 +133,9 @@ Function FamilyEvent(string frame)
         SendFamilyResponse(id, op, "E", "Writing assistant is unavailable or still finishing a request.")
         Return
     EndIf
+    float operationStart = Utility.GetCurrentRealTime()
     string response = LP_FamilyBridge.Run(op, StringUtil.Substring(frame, 32))
+    Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count)
     string status = StringUtil.Substring(response, 0, 1)
     string value = StringUtil.Substring(response, 2)
     SendFamilyResponse(id, op, status, value)

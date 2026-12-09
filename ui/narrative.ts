@@ -4,7 +4,7 @@ export const MAX_NARRATIVE_BYTES = 2048;
 export const MAX_CHUNK_BYTES = 128;
 
 /** Split text without splitting a UTF-8 encoded Unicode code point. */
-export function splitNarrative(text: string): string[] {
+export function splitNarrative(text: string, chunkLimit = MAX_CHUNK_BYTES): string[] {
   const length = encoder.encode(text).length;
   if (!text.trim() || length > MAX_NARRATIVE_BYTES || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(text)) {
     throw new Error('Invalid narrative');
@@ -18,7 +18,7 @@ export function splitNarrative(text: string): string[] {
   let chunkBytes = 0;
   for (const character of text) {
     const size = encoder.encode(character).length;
-    if (chunkBytes + size > MAX_CHUNK_BYTES) {
+    if (chunkBytes + size > chunkLimit) {
       chunks.push(chunk);
       chunk = '';
       chunkBytes = 0;

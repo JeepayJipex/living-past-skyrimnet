@@ -15,35 +15,59 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   querySelectorAll() { return []; }
   setAttribute() {}
+  focus() {}
   fire(type) { this.listeners[type]?.(); }
 }
 function setup(initial = {}) {
   const elements = {};
   const document = { querySelector(selector) { return elements[selector] ??= new Element(); }, createElement() { return new Element(); } };
   const state = {calls: [], revision: 0, personalRevision: 0, active: '', role: '', history: '', shared: '', personal: '', profile: '', profileRevision: 0, ...initial};
+  const familyIds = state.familyIds ?? ['test.family'];
   class Client {
     work = {}; selected = -1; closed = false;
     close() { this.closed = true; }
     receive() {}
     async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
-    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:'test.family', description:'A family', home:'House', hasKey:true, members:['Relative']}; }
-    async familySummary(index) { state.calls.push('summary'); this.selected = index; return ['test.family', 'Test family', 'Whiterun', 'A family', 'sun', 'gold']; }
+    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:familyIds[index], description:'A family', home:'House', keyStatus:state.hasKey ? '2' : '1', members:['Relative']}; }
+    async familySummary(index) { state.calls.push('summary'); this.selected = index; return [familyIds[index], 'Test family', 'Whiterun', 'A family', 'sun', 'gold']; }
     async write(field, value) { this.work[field] = value; if (state.holdWrite) await state.holdWrite; }
     async request(op, arg) {
       state.calls.push(op);
-      if (op === 'O') return `1|${state.revision}|${state.personalRevision}|${state.profileRevision}`;
-      if (op === 'F') { this.selected = Number(arg); return 'test.family'; }
-      if (op === 'G') return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1', 'visual.emblem': 'sun', 'visual.accent': 'gold'})[arg];
+      if (op === 'O') return `${familyIds.length}|${state.revision}|${state.personalRevision}|${state.profileRevision}${state.recorded ? '|' + state.recorded : ''}`;
+      if (op === 'F') { this.selected = Number(arg); return familyIds[this.selected]; }
+      if (op === 'G') {
+        if (arg === 'key' && state.keyStatusError) throw Error('House key unavailable');
+        return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1', 'visual.emblem': 'sun', 'visual.accent': 'gold'})[arg];
+      }
       if (op === 'M') return '1|Relative';
       if (op === 'K') {
         if (Number(arg) !== state.revision) throw Error('Revision changed');
-        Object.assign(state, {active: 'test.family', role: this.work.Role, history: this.work.History, shared: this.work.SharedPersonal});
-        return String(++state.revision);
+        const next = familyIds[this.selected];
+        if (state.active !== next && state.recorded === state.active) state.recorded = '';
+        Object.assign(state, {active: next, role: this.work.Role, history: this.work.History, shared: this.work.SharedPersonal});
+        return String(++state.revision) + (state.originCleanup ? '|' + state.originCleanup : '');
       }
       if (op === 'P') { state.personal = this.work.Personal; return String(++state.personalRevision); }
       if (op === 'U') { if (Number(arg) !== state.profileRevision) throw Error('Profile revision changed'); state.profile = this.work.Profile; return String(++state.profileRevision); }
       if (op === 'X') { state.active = ''; return String(++state.revision); }
-      if (op === 'Y') return 'House key received';
+      if (op === 'Y') { state.hasKey = true; return 'House key received'; }
+      if (op === 'H') {
+        if (arg === 'status') return state.rightsStatus ?? 'available';
+        state.rightsRequests ??= [];
+        state.rightsRequests.push(arg);
+        const [action, revision, familyId] = arg.split('|');
+        assert.equal(Number(revision), state.revision);
+        if (action === 'claim') {
+          state.recorded = familyId;
+          state.rightsStatus = state.claimStatus ?? 'active';
+          return state.claimReply ?? state.rightsStatus;
+        }
+        assert.equal(familyId, state.recorded);
+        if (state.releaseResult === 'partial') return 'partial';
+        state.recorded = '';
+        state.rightsStatus = 'available';
+        return state.releaseResult ?? 'released';
+      }
       if (op === 'T') { state.projectionDisabled = true; return 'disabled'; }
       throw Error('Unknown request');
     }
@@ -75,6 +99,93 @@ test('browses, activates, reopens and deactivates an origin', async () => {
   assert.equal(v.el('family-custom').value, 'Younger cousin'); assert.equal(v.el('family-history').value, 'A shared story');
   v.el('family-deactivate').fire('click'); assert.equal(v.el('family-deactivate-confirm').hidden, false);
   v.el('family-deactivate-accept').fire('click'); await tick(); assert.equal(v.state.active, '');
+});
+
+test('household rights are explicit, independent of the key, and release preserves external changes', async () => {
+  const v = setup({active: 'test.family', revision: 3});
+  await v.view.open('families');
+  v.el('families').children[0].fire('click');
+  await tick();
+  assert.equal(v.el('household-status').textContent, 'Available');
+  v.el('family-key').fire('click');
+  await tick();
+  assert.equal(v.el('family-key-received').hidden, false);
+  assert.equal(v.el('family-key').hidden, true);
+  assert.equal(v.state.rightsRequests, undefined);
+  v.el('household-action').fire('click');
+  assert.equal(v.state.rightsRequests, undefined);
+  v.el('household-accept').fire('click');
+  await tick();
+  assert.deepEqual(v.state.rightsRequests, ['claim|3|test.family']);
+  assert.equal(v.el('household-status').textContent, 'Active');
+  v.state.rightsStatus = 'changed';
+  v.state.releaseResult = 'preserved';
+  v.view.close();
+  await v.view.open('families');
+  v.el('families').children[0].fire('click');
+  await tick();
+  assert.equal(v.el('household-action').textContent, 'Relinquish household rights');
+  assert.equal(v.el('family-key-received').hidden, false);
+  v.el('household-action').fire('click');
+  v.el('household-accept').fire('click');
+  await tick();
+  assert.match(v.el('household-feedback').textContent, /membership was preserved/);
+  assert.deepEqual(v.state.rightsRequests, ['claim|3|test.family', 'release|3|test.family']);
+});
+
+test('switches households with an empty new history and keeps the original key', async () => {
+  const v = setup({familyIds: ['test.family', 'test.second'], active: 'test.family', revision: 3, recorded: 'test.family', history: 'Old story', hasKey: true, originCleanup: 'Preserved'});
+  await v.view.open('families');
+  v.el('families').children[1].fire('click');
+  await tick();
+  assert.equal(v.el('family-history').value, '');
+  v.el('family-save').fire('click');
+  v.el('family-replace-accept').fire('click');
+  await tick();
+  assert.equal(v.state.active, 'test.second');
+  assert.equal(v.state.history, '');
+  assert.equal(v.state.recorded, '');
+  assert.equal(v.state.hasKey, true);
+  assert.match(v.el('family-feedback').textContent, /origin is active/);
+});
+
+test('reports the verified active rank when claim readback initially returns partial', async () => {
+  const v = setup({active: 'test.family', revision: 3, claimReply: 'Partial', claimStatus: 'Active'});
+  await v.view.open('families');
+  v.el('families').children[0].fire('click');
+  await tick();
+  v.el('household-action').fire('click');
+  v.el('household-accept').fire('click');
+  await tick();
+  assert.equal(v.el('household-status').textContent, 'Active');
+  assert.equal(v.el('household-action').textContent, 'Relinquish household rights');
+  assert.equal(v.el('household-feedback').textContent, 'Household rights claimed.');
+});
+
+test('a failed key status read does not mask a confirmed origin save', async () => {
+  const v = setup({keyStatusError: true});
+  await v.view.open('families');
+  v.el('families').children[0].fire('click');
+  await tick();
+  v.el('family-save').fire('click');
+  await tick();
+  assert.equal(v.state.active, 'test.family');
+  assert.match(v.el('family-feedback').textContent, /origin is active/);
+  assert.equal(v.el('family-key-row').hidden, true);
+});
+
+test('an orphaned rights record remains actionable when cleanup fails', async () => {
+  const v = setup({recorded: 'missing.family', revision: 6, releaseResult: 'partial'});
+  await v.view.open('families');
+  assert.equal(v.el('household-recovery').hidden, false);
+  v.el('household-recover').fire('click');
+  await tick();
+  assert.match(v.el('family-feedback').textContent, /record was retained/);
+  assert.equal(v.el('household-recovery').hidden, false);
+  v.state.releaseResult = 'released';
+  v.el('household-recover').fire('click');
+  await tick();
+  assert.equal(v.el('household-recovery').hidden, true);
 });
 
 test('personal backstory survives reopening separately from family history', async () => {

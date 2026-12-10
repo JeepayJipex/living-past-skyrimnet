@@ -13,6 +13,24 @@ test('family projection is guarded by direct visible dialogue and the active pla
   assert.match(prompt, /familyRevision == papyrus_util\("GetIntValue", player\.UUID/);
   assert.doesNotMatch(prompt, /LivingPast\.Personal\.History/);
 });
+
+test('minimal family origins establish membership without sharing it with nonmembers', () => {
+  const scopes = [];
+  let membership = '';
+  for (const token of prompt.split(/({%[\s\S]*?%}|{#[\s\S]*?#})/)) {
+    if (token.startsWith('{% if ')) scopes.push(token.slice(6, -3));
+    else if (token === '{% endif %}') scopes.pop();
+    else if (token.trim() && !token.startsWith('{%') && !token.startsWith('{#')) {
+      assert.ok(scopes.includes('memberRevision == familyRevision'), 'all rendered family context requires a current recipient membership');
+      if (token.includes('You know the player as a member of your family.')) {
+        assert.ok(!scopes.some(scope => scope.includes('length(familyHistory)') || scope.includes('length(familyPersonal)')));
+        membership = token;
+      }
+    }
+  }
+  assert.match(membership, /Their established role in the family is: {{ [^\n]*familyRole/);
+  assert.match(membership, /Treat this saved family origin as authoritative for membership when your general biography omits it\./);
+});
 test('placed actors and optional keys must match the declared records', () => {
   assert.match(packs, /!expected \|\| !placed \|\| placed\.GetActorBase\(\) != expected/);
   assert.match(packs, /!houseKey \|\| !entrance \|\| entrance\.GetKey\(\) != houseKey/);

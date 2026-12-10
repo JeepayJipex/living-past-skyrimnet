@@ -12,6 +12,22 @@ test('shipped families satisfy the author format', async () => {
   assert.equal(results.length, 2);
   assert.deepEqual(results.flatMap(result => result.errors), []);
 });
+test('version 1 accepts old packs and validates optional household rights', () => {
+  const legacy = structuredClone(sample);
+  delete legacy.home.rights;
+  assert.deepEqual(validatePack(legacy), []);
+  const rights = sample.home.rights;
+  for (const invalid of [
+    null, [], {...rights, rank: -1}, {...rights, rank: 1}, {...rights, rank: '0'},
+    {...rights, faction: {...rights.faction, formId: 0}},
+    {...rights, cell: {...rights.cell, formId: 0x1000000}},
+    {...rights, witness: {...rights.witness, plugin: '../Skyrim.esm'}},
+    {...rights, witness: undefined}, {...rights, extra: true},
+  ]) {
+    legacy.home.rights = invalid;
+    assert.ok(validatePack(legacy).some(error => error.includes('home.rights')));
+  }
+});
 test('rejects invalid qualified forms and excessive member counts', () => {
   const invalid = structuredClone(sample);
   invalid.members[0].reference.plugin = '../bad.esp';

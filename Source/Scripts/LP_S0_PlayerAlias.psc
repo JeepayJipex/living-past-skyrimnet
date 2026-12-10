@@ -4,6 +4,7 @@ Scriptname LP_S0_PlayerAlias extends ReferenceAlias
 int viewId
 string familySession = ""
 int familySequence = 0
+bool familyOperationBusy
 
 Event OnInit()
     Setup()
@@ -20,6 +21,7 @@ EndEvent
 Function Setup()
     familySession = ""
     familySequence = 0
+    familyOperationBusy = False
     RegisterForModEvent("Magelight_ViewDomReady", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_JS_lpEvent", "OnLivingPastEvent")
     RegisterForModEvent("Magelight_JS_lpClose", "OnLivingPastClose")
@@ -88,7 +90,7 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
 EndEvent
 
 Function FamilyEvent(string frame)
-    If !Magelight.IsVisible(viewId) || StringUtil.GetLength(frame) < 32
+    If familyOperationBusy || !Magelight.IsVisible(viewId) || StringUtil.GetLength(frame) < 32
         Return
     EndIf
     string id = StringUtil.Substring(frame, 2, 20)
@@ -138,10 +140,17 @@ Function FamilyEvent(string frame)
         Return
     EndIf
     float operationStart = Utility.GetCurrentRealTime()
+    familyOperationBusy = True
     string response = LP_FamilyBridge.Run(op, StringUtil.Substring(frame, 32))
-    Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count)
+    familyOperationBusy = False
     string status = StringUtil.Substring(response, 0, 1)
     string value = StringUtil.Substring(response, 2)
+    string outcome = " response_status=" + status
+    ; These replies contain only fixed outcomes and revisions.
+    If op == "H" || op == "K" || op == "X"
+        outcome += " outcome=" + value
+    EndIf
+    Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count + outcome)
     SendFamilyResponse(id, op, status, value)
 EndFunction
 

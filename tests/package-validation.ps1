@@ -17,6 +17,7 @@ function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent 
             'Scripts/LP_FamilyPacks.pex' = 'fixture'
             'Scripts/LP_FamilyState.pex' = 'fixture'
             'Scripts/LP_FamilyBridge.pex' = 'fixture'
+            'Scripts/LP_HouseholdRights.pex' = 'fixture'
             'Scripts/LP_WritingQuest.pex' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/living_past_writing.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0653_living_past_profile.prompt' = 'fixture'

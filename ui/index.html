@@ -39,6 +39,12 @@
                   Deactivate saved origin
                 </button>
               </div>
+              <div id="household-recovery" hidden>
+                <p class="hint">A previous household rights change still needs attention.</p>
+                <button id="household-recover" class="secondary" type="button">
+                  Retry relinquishing rights
+                </button>
+              </div>
             </div>
             <div id="family-editor" hidden>
               <p id="family-location" class="eyebrow ink"></p>
@@ -99,7 +105,7 @@
                     Expand
                   </button>
                 </div>
-                <label for="family-history">Your shared family history</label
+                <label for="family-history">Your shared family history (optional)</label
                 ><textarea id="family-history" rows="8"></textarea>
                 <div class="ai-actions" id="ai-family">
                   <span>✦ Write with AI</span
@@ -168,13 +174,37 @@
                 </p>
               </div>
               <div id="family-home-section" hidden>
+                <h3 id="family-home"></h3>
+                <div id="family-key-row" class="family-key-row" hidden>
+                  <div>
+                    <strong>House key</strong>
+                    <p class="hint">Access to the family home.</p>
+                  </div>
+                  <button id="family-key" class="secondary" type="button">
+                    Request house key
+                  </button>
+                  <span id="family-key-received" role="status" hidden>✓ Received</span>
+                </div>
+                <section class="household-rights" aria-labelledby="household-heading">
+                  <div class="household-rights-heading">
+                    <h4 id="household-heading">Household rights</h4>
+                    <p id="household-status" class="hint" role="status"></p>
+                  </div>
+                  <p>Live in your family home, subject to Skyrim's ownership rules.</p>
+                  <p class="hint">Some objects and beds are individually reserved.</p>
+                  <button id="household-action" class="secondary" type="button" hidden></button>
+                  <div id="household-confirm" hidden>
+                    <p id="household-confirm-text" class="hint"></p>
+                    <div class="actions">
+                      <button id="household-accept" type="button">Confirm</button>
+                      <button id="household-cancel" class="secondary" type="button">Cancel</button>
+                    </div>
+                  </div>
+                  <p id="household-feedback" class="hint" role="status"></p>
+                  <p id="household-save-reminder" class="hint" hidden>Save your game to keep this change.</p>
+                </section>
                 <h3>Family members</h3>
                 <ul id="family-members"></ul>
-                <h3>Family home</h3>
-                <p id="family-home" class="hint"></p>
-                <button id="family-key" class="secondary" type="button">
-                  Request house key
-                </button>
               </div>
               <div class="actions sticky-actions">
                 <button id="family-save" type="button">Save and activate</button
@@ -331,6 +361,7 @@
         <div class="confirmation-card">
           <h2 id="replace-title">Replace your active origin?</h2>
           <p>Your current family history will be replaced by this origin.</p>
+          <p>Living Past will try to relinquish any household rights it recorded for this origin. You keep any house key already in your inventory.</p>
           <div class="actions">
             <button id="family-replace-cancel" class="secondary" type="button">
               Keep editing</button
@@ -351,6 +382,7 @@
         <div class="confirmation-card">
           <h2 id="deactivate-title">Deactivate this origin?</h2>
           <p>Your family will no longer receive this history.</p>
+          <p>Living Past will try to relinquish any household rights it recorded for this origin. You keep any house key already in your inventory.</p>
           <div class="actions">
             <button
               id="family-deactivate-cancel"

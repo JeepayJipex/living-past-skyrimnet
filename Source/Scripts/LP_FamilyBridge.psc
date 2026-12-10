@@ -28,6 +28,58 @@ String Function FrameField(String value) Global
     Return StringUtil.GetLength(value) + ":" + value
 EndFunction
 
+String Function KeyStatus(Actor player, String file) Global
+    Key houseKey = LP_FamilyPacks.VerifiedKey(file)
+    If !houseKey
+        Return "0"
+    ElseIf player.GetItemCount(houseKey) > 0
+        Return "2"
+    EndIf
+    Return "1"
+EndFunction
+
+String Function RightsOperation(Actor player, String arg) Global
+    String file = SelectedFile()
+    String selected = ""
+    If file != ""
+        selected = JsonUtil.GetPathStringValue(file, "........id", "")
+    EndIf
+    If arg == "status"
+        If selected == "" || LP_FamilyState.Read("FamilyId") != selected
+            Return "S|unavailable"
+        EndIf
+        Return "S|" + LP_HouseholdRights.Status(player, file, selected)
+    EndIf
+    Int actionEnd = StringUtil.Find(arg, "|")
+    Int revisionEnd = StringUtil.Find(arg, "|", actionEnd + 1)
+    If actionEnd < 1 || revisionEnd <= actionEnd + 1
+        Return "E|Invalid household rights request"
+    EndIf
+    String command = StringUtil.Substring(arg, 0, actionEnd)
+    String expected = StringUtil.Substring(arg, actionEnd + 1, revisionEnd - actionEnd - 1)
+    String familyId = StringUtil.Substring(arg, revisionEnd + 1)
+    If expected != LP_FamilyState.Revision() as String || !LP_FamilyPacks.ValidId(familyId)
+        Return "E|Origin changed. Reopen the journal."
+    EndIf
+    If command == "claim" && selected == familyId
+        Return "S|" + LP_HouseholdRights.Claim(player, file, familyId)
+    ElseIf command == "release" && LP_HouseholdRights.RecordedFamily(player) == familyId
+        Return "S|" + LP_HouseholdRights.Release(player, familyId)
+    EndIf
+    Return "E|Household rights changed. Reopen the journal."
+EndFunction
+
+String Function OriginResult(Actor player, String previousFamily, String nextFamily) Global
+    String result = "S|" + LP_FamilyState.Revision()
+    If previousFamily != nextFamily
+        String cleanup = LP_HouseholdRights.Release(player, previousFamily)
+        If cleanup == "partial" || cleanup == "preserved"
+            Return result + "|" + cleanup
+        EndIf
+    EndIf
+    Return result
+EndFunction
+
 String Function Run(String op, String arg) Global
     Actor player = Game.GetPlayer()
     If !player
@@ -46,7 +98,12 @@ String Function Run(String op, String arg) Global
         If count > 0 && !StorageUtil.StringListCopy(player, Temp("Files"), files)
             Return "E|Could not index family packs"
         EndIf
-        Return "S|" + count + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision()
+        String header = "S|" + count + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision()
+        String recordedFamily = LP_HouseholdRights.RecordedFamily(player)
+        If recordedFamily != ""
+            Return header + "|" + recordedFamily
+        EndIf
+        Return header
     ElseIf op == "F"
         String[] files = StorageUtil.StringListToArray(player, Temp("Files"))
         Int index = arg as Int
@@ -86,14 +143,10 @@ String Function Run(String op, String arg) Global
         EndIf
         String file = SelectedFile()
         Int count = JsonUtil.PathCount(file, "........members")
-        String keyStatus = "0"
-        If LP_FamilyPacks.VerifiedKey(file)
-            keyStatus = "1"
-        EndIf
         String result = FrameField(StringUtil.Substring(chosen, 2))
         result += FrameField(JsonUtil.GetPathStringValue(file, "........description", ""))
         result += FrameField(JsonUtil.GetPathStringValue(file, "........home.name", ""))
-        result += FrameField(keyStatus)
+        result += FrameField(KeyStatus(player, file))
         result += FrameField(count as String)
         Int i = 0
         While i < count
@@ -129,10 +182,7 @@ String Function Run(String op, String arg) Global
         ElseIf arg == "members"
             Return "S|" + JsonUtil.PathCount(file, "........members")
         ElseIf arg == "key"
-            If LP_FamilyPacks.VerifiedKey(file)
-                Return "S|1"
-            EndIf
-            Return "S|0"
+            Return "S|" + KeyStatus(player, file)
         EndIf
         Return "E|Unknown family field"
     ElseIf op == "M"
@@ -248,15 +298,17 @@ String Function Run(String op, String arg) Global
     ElseIf op == "K"
         String file = SelectedFile()
         String familyId = JsonUtil.GetPathStringValue(file, "........id", "")
+        String previousFamily = LP_FamilyState.Read("FamilyId")
         If (arg as Int) as String != arg || file == "" || !LP_FamilyState.Activate(file, familyId, GetWork("Role"), GetWork("History"), GetWork("SharedPersonal"), arg as Int)
             Return "E|Origin was not activated; reopen to check its state"
         EndIf
-        Return "S|" + LP_FamilyState.Revision()
+        Return OriginResult(player, previousFamily, familyId)
     ElseIf op == "X"
+        String previousFamily = LP_FamilyState.Read("FamilyId")
         If (arg as Int) as String != arg || !LP_FamilyState.Deactivate(arg as Int)
             Return "E|Origin changed; reopen to check its state"
         EndIf
-        Return "S|" + LP_FamilyState.Revision()
+        Return OriginResult(player, previousFamily, "")
     ElseIf op == "P"
         If (arg as Int) as String != arg || !LP_FamilyState.SavePersonal(GetWork("Personal"), arg as Int)
             Return "E|Personal history changed; reopen to check its state"
@@ -277,6 +329,8 @@ String Function Run(String op, String arg) Global
             Return "E|Could not update profile projection"
         EndIf
         Return "S|disabled"
+    ElseIf op == "H"
+        Return RightsOperation(player, arg)
     ElseIf op == "Y"
         String file = SelectedFile()
         If file == "" || LP_FamilyState.Read("FamilyId") != JsonUtil.GetPathStringValue(file, "........id", "")

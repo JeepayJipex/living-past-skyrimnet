@@ -12,7 +12,7 @@ foreach ($required in @('StorageUtil.psc', 'PapyrusUtil.psc', 'JsonUtil.psc', 'S
     $found = @($imports | Where-Object { Test-Path -LiteralPath (Join-Path $_ $required) -PathType Leaf })
     if ($found.Count -eq 0) { throw "Papyrus import missing: $required" }
 }
-foreach ($script in @('LP_FamilyPacks', 'LP_FamilyState', 'LP_FamilyBridge', 'LP_WritingQuest', 'LP_S0_PlayerAlias')) {
+foreach ($script in @('LP_FamilyPacks', 'LP_FamilyState', 'LP_HouseholdRights', 'LP_FamilyBridge', 'LP_WritingQuest', 'LP_S0_PlayerAlias')) {
     $source = Join-Path $sourceDirectory "$script.psc"
     & $Compiler $source "-f=$Flags" "-i=$($imports -join ';')" "-o=$OutputDirectory"
     if ($LASTEXITCODE -ne 0) { throw "Papyrus compilation failed: $script" }

@@ -24,7 +24,7 @@ export class FamilyClient {
     }
   }
   request(op: string, value = ''): Promise<string> {
-    if (this.closed || this.pending || !/^[OFGMLRBDKXPUYNQTV]$/.test(op) || bytes(value) > 1200 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
+    if (this.closed || this.pending || !/^[OFGMLRBDKXPUYNQTVH]$/.test(op) || bytes(value) > 1200 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
     const id = this.session + String(++this.sequence).padStart(4, '0');
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, op === 'N' ? 120000 : 5000);
@@ -34,7 +34,7 @@ export class FamilyClient {
     });
   }
   receive(frame: string): void {
-    const match = /^5\|([0-9a-f]{16}[0-9]{4})\|([OFGMLRBDKXPUYNQTV])\|([SE])\|(\d{4})\|/.exec(frame);
+    const match = /^5\|([0-9a-f]{16}[0-9]{4})\|([OFGMLRBDKXPUYNQTVH])\|([SE])\|(\d{4})\|/.exec(frame);
     const pending = this.pending;
     if (!match || !pending || match[1] !== pending.id || match[2] !== pending.op) return;
     const value = frame.slice(match[0].length);

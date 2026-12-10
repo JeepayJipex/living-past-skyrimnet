@@ -11,3 +11,7 @@ Run `npm ci`, `npm test`, `npm run build`, and `pwsh -NoProfile -File tests/pack
 Open Living Past in game to choose an installed family, write a shared history and maintain a separate personal backstory. The bundled Gray-Mane and Battle-Born packs use Skyrim.esm records. Family members receive the origin in direct player dialogue through SkyrimNet. Save the game after activating an origin or changing your backstory.
 
 Install the MO2 archive with SKSE, PapyrusUtil, Magelight 1.8.0 and SkyrimNet 1.1.1. See [family pack author guide](docs/FAMILY_PACKS.md), [pack schema](docs/family-pack-v1.schema.json) and [manual validation](docs/FAMILY_ORIGINS_VALIDATION.md).
+
+## Roots of Skyrim
+
+With an active Battle-Born or Gray-Mane origin, open **My Family → Members & home** to claim household rights separately from the house key. Skyrim applies the household faction's ownership rules. Save the game after claiming or relinquishing rights. For record evidence, compatibility limits and in-game checks, see [Household rights](docs/HOUSEHOLD_RIGHTS.md).

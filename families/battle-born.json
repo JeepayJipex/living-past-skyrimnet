@@ -13,6 +13,21 @@
     "door": {
       "plugin": "Skyrim.esm",
       "formId": 91719
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 604955
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 91567
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 91719
+      },
+      "rank": 0
     }
   },
   "requiredPlugins": [

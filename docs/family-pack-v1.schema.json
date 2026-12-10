@@ -13,12 +13,23 @@
     "requiredPlugins": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/plugin"}},
     "home": {
       "type": "object", "required": ["name"],
-      "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 128}, "key": {"$ref": "#/$defs/form"}, "door": {"$ref": "#/$defs/form"}},
+      "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 128}, "key": {"$ref": "#/$defs/form"}, "door": {"$ref": "#/$defs/form"}, "rights": {"$ref": "#/$defs/rights"}},
       "dependentRequired": {"key": ["door"], "door": ["key"]}
     },
     "members": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"type": "object", "required": ["name", "base", "reference"], "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 96}, "base": {"$ref": "#/$defs/form"}, "reference": {"$ref": "#/$defs/form"}}}}
   },
   "$defs": {
+    "rights": {
+      "type": "object",
+      "required": ["faction", "cell", "witness", "rank"],
+      "additionalProperties": false,
+      "properties": {
+        "faction": {"$ref": "#/$defs/form"},
+        "cell": {"$ref": "#/$defs/form"},
+        "witness": {"$ref": "#/$defs/form"},
+        "rank": {"const": 0}
+      }
+    },
     "plugin": {"type": "string", "minLength": 5, "maxLength": 128, "pattern": "^[^\\\\/:*?\"<>|]+\\.(esm|esp|esl|ESM|ESP|ESL)$"},
     "form": {"type": "object", "required": ["plugin", "formId"], "properties": {"plugin": {"$ref": "#/$defs/plugin"}, "formId": {"type": "integer", "minimum": 1, "maximum": 16777215}}}
   },

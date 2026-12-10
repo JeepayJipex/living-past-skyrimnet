@@ -13,6 +13,16 @@ const randomSession = (): string => {
 };
 
 type Family = { index: number; id: string; name: string; location: string; description: string; emblem: string; accent: string };
+const rightsLabels: Readonly<Record<string, string>> = {
+  available: 'Available',
+  active: 'Active',
+  existing: 'Active · existing membership',
+  unavailable: 'Unavailable',
+  blocked: 'Unavailable · relinquish rights from the previous household first',
+  changed: 'Changed outside Living Past',
+  partial: 'Needs attention · the saved change could not be verified',
+  error: 'Could not verify household rights',
+};
 export class FamilyView {
   private client?: FamilyClient;
   private generation = 0;
@@ -20,6 +30,8 @@ export class FamilyView {
   private personalRevision = 0;
   private profileRevision = 0;
   private activeId = '';
+  private recordedRightsFamily = '';
+  private rightsAction?: 'claim' | 'release';
   private familyContext = '';
   private familyMembers = '';
   private knownPersonal = '';
@@ -97,6 +109,21 @@ export class FamilyView {
     element('profile-stop-cancel').addEventListener('click', () => { element('profile-stop-confirm').hidden = true; });
     element('profile-stop-accept').addEventListener('click', () => void this.stopProjection());
     element('family-key').addEventListener('click', () => void this.deliverKey());
+    element('household-action').addEventListener('click', () => {
+      element('household-confirm-text').textContent = this.rightsAction === 'claim'
+        ? 'Claim household rights for this origin?'
+        : 'Relinquish the change recorded by Living Past?';
+      element('household-confirm').hidden = false;
+      element('household-accept').focus();
+    });
+    element('household-cancel').addEventListener('click', () => {
+      element('household-confirm').hidden = true;
+      element('household-action').focus();
+    });
+    element('household-accept').addEventListener('click', () => {
+      if (this.rightsAction && this.selected) void this.changeRights(this.rightsAction, this.selected.id);
+    });
+    element('household-recover').addEventListener('click', () => void this.changeRights('release', this.recordedRightsFamily));
     element('family-back').addEventListener('click', () => this.showBrowse());
     this.deactivate.addEventListener('click', () => { this.confirmation.hidden = false; });
     element('missing-deactivate').addEventListener('click', () => { this.confirmation.hidden = false; });
@@ -129,7 +156,7 @@ export class FamilyView {
     this.panel.hidden = true; this.editor.hidden = true; this.personal.hidden = true;
     this.confirmation.hidden = true; element('family-replace-confirm').hidden = true; this.history.value = ''; this.shared.value = '';
     this.personalHistory.value = ''; this.profile.value = ''; this.custom.value = ''; this.selected = undefined;
-    if (!retain) { this.families = []; this.knownFamilyName = ''; this.knownRole = ''; this.familyContext = ''; this.familyMembers = ''; this.knownPersonal = ''; }
+    if (!retain) { this.families = []; this.knownFamilyName = ''; this.knownRole = ''; this.familyContext = ''; this.familyMembers = ''; this.knownPersonal = ''; this.recordedRightsFamily = ''; }
     this.dirty = false; this.busy = false;
     if (!preserveDrafts) { this.personalDraft = undefined; this.familyDrafts.clear(); }
     this.updateDirty();
@@ -167,11 +194,12 @@ export class FamilyView {
         this.dirty = !!this.personalDraft; this.feedback.textContent = ''; this.updateDirty(); this.setBusy(false); return;
       }
       const summary = await client.request('O');
-      const match = /^(\d+)\|(\d+)\|(\d+)\|(\d+)$/.exec(summary);
+      const match = /^(\d+)\|(\d+)\|(\d+)\|(\d+)(?:\|([a-z0-9._-]{3,96}))?$/.exec(summary);
       if (!match || Number(match[1]) > 32) throw new Error('Invalid family index');
       this.revision = Number(match[2]);
       this.personalRevision = Number(match[3]);
       this.profileRevision = Number(match[4]);
+      this.recordedRightsFamily = match[5] ?? '';
       this.activeId = await client.read('FamilyId', this.revision);
       this.knownPersonal = await client.read('Personal', this.personalRevision);
       if (mode === 'personal') {
@@ -221,7 +249,9 @@ export class FamilyView {
     if (turn === this.generation) this.setBusy(false);
   }
   private renderFamilies(): void {
-    element('missing-family').hidden = !this.activeId || this.families.some(family => family.id === this.activeId);
+    const activeAvailable = this.families.some(family => family.id === this.activeId);
+    element('missing-family').hidden = !this.activeId || activeAvailable;
+    element('household-recovery').hidden = !this.recordedRightsFamily || (this.recordedRightsFamily === this.activeId && activeAvailable);
     const container = element<HTMLElement>('families');
     container.replaceChildren(...this.families.map(family => {
       const button = document.createElement('button'); button.className = 'person'; button.type = 'button';
@@ -267,10 +297,66 @@ export class FamilyView {
       if (draft) { this.role.value = draft.role; this.custom.value = draft.custom; this.custom.hidden = draft.role !== 'custom'; element('ai-relationship').hidden = this.custom.hidden; this.history.value = draft.history; this.shared.value = draft.shared; }
       this.key.hidden = !hasKey || family.id !== this.activeId;
       this.deactivate.hidden = family.id !== this.activeId;
+      element('household-feedback').textContent = '';
+      this.renderRights('unavailable');
       element('family-count').textContent = `${bytes(this.history.value)} / 2048 bytes`;
       this.feedback.textContent = ''; this.dirty = !!draft; this.updateDirty();
+      await this.refreshRights(client, turn);
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) this.setBusy(false);
+  }
+  private renderRights(status: string): void {
+    const action = element<HTMLButtonElement>('household-action');
+    element('household-confirm').hidden = true;
+    element('household-status').textContent = Object.hasOwn(rightsLabels, status) ? rightsLabels[status] : rightsLabels.error;
+    this.rightsAction = status === 'available' ? 'claim' : undefined;
+    if (['active', 'existing', 'changed', 'partial'].includes(status) && this.recordedRightsFamily === this.selected?.id) this.rightsAction = 'release';
+    action.hidden = !this.rightsAction;
+    action.textContent = this.rightsAction === 'claim' ? 'Claim rights' : 'Relinquish rights';
+  }
+  private async refreshRights(client: FamilyClient, turn: number): Promise<void> {
+    if (this.selected?.id !== this.activeId) return;
+    const status = await client.request('H', 'status').catch(() => 'error');
+    if (turn === this.generation) this.renderRights(status);
+  }
+  private applyOriginResult(result: string, previous: string, next: string): string {
+    const match = /^(\d+)(?:\|(partial|preserved))?$/.exec(result);
+    if (!match || Number(match[1]) !== this.revision + 1) throw new Error('Unexpected origin revision');
+    this.revision = Number(match[1]);
+    this.activeId = next;
+    if (previous !== next && this.recordedRightsFamily === previous && match[2] !== 'partial') this.recordedRightsFamily = '';
+    if (match[2] === 'partial') return ' Previous household rights need attention. Open Browse families to retry.';
+    if (match[2] === 'preserved') return ' Existing or externally changed household membership was preserved.';
+    return '';
+  }
+  private async changeRights(action: 'claim' | 'release', familyId: string): Promise<void> {
+    const client = this.client;
+    if (!client || this.busy || !familyId) return;
+    const output = this.selected ? element('household-feedback') : this.feedback;
+    const turn = this.generation;
+    element('household-confirm').hidden = true;
+    this.setBusy(true);
+    try {
+      const result = await client.request('H', `${action}|${this.revision}|${familyId}`);
+      if (turn !== this.generation) return;
+      if (action === 'claim' && ['active', 'existing', 'partial', 'changed'].includes(result)) this.recordedRightsFamily = familyId;
+      if (['released', 'preserved'].includes(result)) this.recordedRightsFamily = '';
+      if (this.selected) await this.refreshRights(client, turn);
+      else this.renderFamilies();
+      if (turn !== this.generation) return;
+      const messages: Readonly<Record<string, string>> = {
+        active: 'Household rights claimed. Save your game to keep this change.',
+        existing: 'Your existing membership was recorded. Save your game to keep this choice.',
+        released: 'Household rights relinquished. Save your game to keep this change.',
+        preserved: 'Existing or externally changed membership was preserved. Save your game to keep this change.',
+        partial: 'The change could not be verified. The record was retained. Save your game to keep it.',
+      };
+      output.textContent = Object.hasOwn(messages, result) ? messages[result] : 'The requested change could not be confirmed.';
+    } catch (error) {
+      if (turn === this.generation) output.textContent = String(error);
+    } finally {
+      if (turn === this.generation) this.setBusy(false);
+    }
   }
   private async save(): Promise<void> {
     const client = this.client; if (!client || !this.selected || this.busy) return;
@@ -283,13 +369,14 @@ export class FamilyView {
       await client.write('Role', role); await client.write('History', history); await client.write('SharedPersonal', shared);
       const result = await client.request('K', String(this.revision));
       if (turn !== this.generation) return;
-      if (!/^\d+$/.test(result) || Number(result) !== this.revision + 1) throw new Error('Unexpected origin revision');
-      this.revision = Number(result); this.activeId = this.selected.id; this.cachedProfile = false; this.familyDrafts.delete(this.selected.id);
+      const cleanup = this.applyOriginResult(result, this.activeId, this.selected.id);
+      this.cachedProfile = false; this.familyDrafts.delete(this.selected.id);
       const currentRole = this.role.value === 'custom' ? this.custom.value : this.role.value;
       this.dirty = currentRole !== role || this.history.value !== history || this.shared.value !== shared;
       this.updateDirty();
       this.deactivate.hidden = false; this.key.hidden = await client.request('G', 'key') !== '1';
-      this.feedback.textContent = 'Your family origin is active. Save your game to keep it.';
+      this.feedback.textContent = 'Your family origin is active. Save your game to keep it.' + cleanup;
+      await this.refreshRights(client, turn);
     } catch (error) { if (turn === this.generation) this.feedback.textContent = `Could not confirm activation. Reopen to check your saved origin. ${String(error)}`; }
     if (turn === this.generation) this.setBusy(false);
   }
@@ -346,9 +433,9 @@ export class FamilyView {
     try {
       const revision = await client.request('X', String(this.revision));
       if (turn !== this.generation) return;
-      if (Number(revision) !== this.revision + 1) throw new Error('Unexpected origin revision');
-      this.revision = Number(revision); this.activeId = ''; this.cachedProfile = false; this.clean(); this.showBrowse();
-      this.feedback.textContent = 'Your family origin is deactivated. Save your game to keep this change.';
+      const cleanup = this.applyOriginResult(revision, this.activeId, '');
+      this.cachedProfile = false; this.clean(); this.showBrowse();
+      this.feedback.textContent = 'Your family origin is deactivated. Save your game to keep this change.' + cleanup;
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) this.setBusy(false);
   }

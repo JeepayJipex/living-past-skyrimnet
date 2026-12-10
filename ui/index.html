@@ -39,6 +39,12 @@
                   Deactivate saved origin
                 </button>
               </div>
+              <div id="household-recovery" hidden>
+                <p class="hint">A previous household rights change still needs attention.</p>
+                <button id="household-recover" class="secondary" type="button">
+                  Retry relinquishing rights
+                </button>
+              </div>
             </div>
             <div id="family-editor" hidden>
               <p id="family-location" class="eyebrow ink"></p>
@@ -168,13 +174,25 @@
                 </p>
               </div>
               <div id="family-home-section" hidden>
-                <h3>Family members</h3>
-                <ul id="family-members"></ul>
                 <h3>Family home</h3>
                 <p id="family-home" class="hint"></p>
                 <button id="family-key" class="secondary" type="button">
                   Request house key
                 </button>
+                <h3>Household rights</h3>
+                <p id="household-status" class="hint" role="status"></p>
+                <p class="hint">Rights apply to this household under Skyrim's ownership rules. Some objects and beds are individually reserved.</p>
+                <button id="household-action" class="secondary" type="button" hidden></button>
+                <div id="household-confirm" hidden>
+                  <p id="household-confirm-text" class="hint"></p>
+                  <div class="actions">
+                    <button id="household-accept" type="button">Confirm</button>
+                    <button id="household-cancel" class="secondary" type="button">Cancel</button>
+                  </div>
+                </div>
+                <p id="household-feedback" class="hint" role="status"></p>
+                <h3>Family members</h3>
+                <ul id="family-members"></ul>
               </div>
               <div class="actions sticky-actions">
                 <button id="family-save" type="button">Save and activate</button

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.valerius",
+  "name": "Valerius",
+  "description": "Lucan Valerius and Camilla Valerius are siblings with ties to Riverwood.",
+  "location": "Riverwood",
+  "home": {
+    "name": "Riverwood Trader"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Lucan Valerius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78970
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78983
+      }
+    },
+    {
+      "name": "Camilla Valerius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78971
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78984
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Lucan Valerius Camilla Valerius",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.sarethi",
+  "name": "Sarethi",
+  "description": "Aduri Sarethi and Avrusa Sarethi are siblings with ties to Sarethi Farm.",
+  "location": "Sarethi Farm",
+  "home": {
+    "name": "Sarethi Farm"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Aduri Sarethi",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105471
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 106002
+      }
+    },
+    {
+      "name": "Avrusa Sarethi",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105470
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 106001
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "sun",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Farm",
+    "keywords": "Aduri Sarethi Avrusa Sarethi",
+    "provenance": "official"
+  }
+}

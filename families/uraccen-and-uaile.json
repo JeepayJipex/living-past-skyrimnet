@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.uraccen-and-uaile",
+  "name": "Uraccen and Uaile",
+  "description": "Uraccen and Uaile are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Uraccen",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78781
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104724
+      }
+    },
+    {
+      "name": "Uaile",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78780
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 127771
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Uraccen Uaile",
+    "provenance": "official"
+  }
+}

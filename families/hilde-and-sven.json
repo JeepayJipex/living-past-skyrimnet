@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.hilde-and-sven",
+  "name": "Hilde and Sven",
+  "description": "Hilde and Sven are part of a family associated with Riverwood.",
+  "location": "Riverwood",
+  "home": {
+    "name": "Sven and Hilde's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Hilde",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 218419
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 218420
+      }
+    },
+    {
+      "name": "Sven",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78975
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78993
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Hilde Sven",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.skaggi-and-sosia",
+  "name": "Skaggi and Sosia",
+  "description": "Skaggi Scar-Face and Sosia Tremellia are a married pair associated with Left Hand Mine.",
+  "location": "Left Hand Mine",
+  "home": {
+    "name": "Skaggi's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Skaggi Scar-Face",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78776
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104881
+      }
+    },
+    {
+      "name": "Sosia Tremellia",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78777
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104882
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Household",
+    "keywords": "Skaggi Scar-Face Sosia Tremellia",
+    "provenance": "official"
+  }
+}

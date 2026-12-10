@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.grosta-and-gralnach",
+  "name": "Grosta and Gralnach",
+  "description": "Grosta and Gralnach are part of a family associated with Heartwood Mill.",
+  "location": "Heartwood Mill",
+  "home": {
+    "name": "Heartwood Mill"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Grosta",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105472
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105999
+      }
+    },
+    {
+      "name": "Gralnach",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105473
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 106000
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Household",
+    "keywords": "Grosta Gralnach",
+    "provenance": "official"
+  }
+}

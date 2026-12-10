@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.moth-and-ghorza",
+  "name": "Moth and Ghorza",
+  "description": "Moth gro-Bagol and Ghorza gra-Bagol are siblings with ties to Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Moth gro-Bagol",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 350814
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 350819
+      }
+    },
+    {
+      "name": "Ghorza gra-Bagol",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78746
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104710
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Moth gro-Bagol Ghorza gra-Bagol",
+    "provenance": "official"
+  }
+}

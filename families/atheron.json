@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.atheron",
+  "name": "Atheron",
+  "description": "Aval Atheron, Faryl Atheron, and Suvaris Atheron are part of a family associated with Windhelm.",
+  "location": "Windhelm",
+  "home": {
+    "name": "Atheron Residence"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Aval Atheron",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82240
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110884
+      }
+    },
+    {
+      "name": "Faryl Atheron",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82225
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110885
+      }
+    },
+    {
+      "name": "Suvaris Atheron",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82210
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110886
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Household",
+    "keywords": "Aval Atheron Faryl Atheron Suvaris Atheron",
+    "provenance": "official"
+  }
+}

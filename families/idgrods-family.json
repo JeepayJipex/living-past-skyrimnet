@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.idgrods-family",
+  "name": "Idgrod's Family",
+  "description": "Idgrod the Younger, Joric, Idgrod Ravencrone, and Aslfur are part of a family associated with Morthal.",
+  "location": "Morthal",
+  "home": {
+    "name": "Highmoon Hall"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Idgrod the Younger",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79340
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109159
+      }
+    },
+    {
+      "name": "Joric",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79342
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109162
+      }
+    },
+    {
+      "name": "Idgrod Ravencrone",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79339
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109158
+      }
+    },
+    {
+      "name": "Aslfur",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79335
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109160
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Hjaalmarch",
+    "category": "Clan",
+    "keywords": "Idgrod the Younger Joric Idgrod Ravencrone Aslfur",
+    "provenance": "official"
+  }
+}

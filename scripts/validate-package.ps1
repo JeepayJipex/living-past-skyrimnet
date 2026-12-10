@@ -1,4 +1,4 @@
-param([Parameter(Mandatory = $true)][string]$Archive)
+param([Parameter(Mandatory = $true)][string]$Archive, [string]$FamilyDirectory)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Archive).Path)
@@ -7,10 +7,18 @@ try {
     if (($names | Sort-Object -Unique).Count -ne $names.Count) { throw 'Duplicate archive entries.' }
     foreach ($name in $names) {
         if ($name.StartsWith('/') -or $name -match '(^|/)\.\.(/|$)' -or $name -match '^[A-Za-z]:') { throw "Unsafe archive path: $name" }
-        if ($name -notmatch '^(LivingPastStage0\.esp|Scripts/(LP_S0_PlayerAlias|LP_FamilyPacks|LP_FamilyState|LP_FamilyBridge|LP_HouseholdRights|LP_WritingQuest)\.pex|SKSE/Plugins/SkyrimNet/external/jeepayjipex\.living-past/(manifest\.json|prompts/(living_past_writing\.prompt|submodules/system_head/(0652_living_past_family|0653_living_past_profile)\.prompt))|SKSE/Plugins/StorageUtilData/LivingPast/Families/(gray-mane|battle-born)\.json|Magelight/LivingPast/manifest\.json|Magelight/LivingPast/views/spike/(index\.html|assets/[^/]+))$') { throw "Unexpected archive entry: $name" }
+        if ($name -notmatch '^(LivingPastStage0\.esp|Scripts/(LP_S0_PlayerAlias|LP_FamilyPacks|LP_FamilyState|LP_FamilyBridge|LP_HouseholdRights|LP_WritingQuest)\.pex|SKSE/Plugins/SkyrimNet/external/jeepayjipex\.living-past/(manifest\.json|prompts/(living_past_writing\.prompt|submodules/system_head/(0652_living_past_family|0653_living_past_profile)\.prompt))|SKSE/Plugins/StorageUtilData/LivingPast/Families/[a-z0-9][a-z0-9._-]*\.json|Magelight/LivingPast/manifest\.json|Magelight/LivingPast/views/spike/(index\.html|assets/[^/]+))$') { throw "Unexpected archive entry: $name" }
     }
     $required = @('LivingPastStage0.esp', 'Scripts/LP_S0_PlayerAlias.pex', 'Scripts/LP_FamilyPacks.pex', 'Scripts/LP_FamilyState.pex', 'Scripts/LP_FamilyBridge.pex', 'Scripts/LP_HouseholdRights.pex', 'Scripts/LP_WritingQuest.pex', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/living_past_writing.prompt', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0653_living_past_profile.prompt', 'SKSE/Plugins/StorageUtilData/LivingPast/Families/gray-mane.json', 'SKSE/Plugins/StorageUtilData/LivingPast/Families/battle-born.json', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/manifest.json', 'Magelight/LivingPast/manifest.json', 'Magelight/LivingPast/views/spike/index.html')
     foreach ($name in $required) { if ($name -cnotin $names) { throw "Missing archive entry: $name" } }
+    if ($FamilyDirectory) {
+        $prefix = 'SKSE/Plugins/StorageUtilData/LivingPast/Families/'
+        $packed = @($names | Where-Object { $_.StartsWith($prefix) } | ForEach-Object { $_.Substring($prefix.Length) })
+        $expected = @(Get-ChildItem -LiteralPath $FamilyDirectory -File -Filter '*.json' | ForEach-Object Name)
+        if (Compare-Object -ReferenceObject $expected -DifferenceObject $packed -CaseSensitive) {
+            throw 'The packaged family list differs from the checked source directory.'
+        }
+    }
     $htmlEntry = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -ceq 'Magelight/LivingPast/views/spike/index.html' }
     $reader = [IO.StreamReader]::new($htmlEntry.Open())
     try { $html = $reader.ReadToEnd() } finally { $reader.Dispose() }

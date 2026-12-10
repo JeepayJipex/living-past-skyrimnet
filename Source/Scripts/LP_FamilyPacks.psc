@@ -42,13 +42,18 @@ Bool Function ValidId(String value) Global
     EndIf
     Int index = 0
     Int dot = -1
+    Bool atSegmentStart = True
     While index < size
         Int code = StringUtil.AsOrd(StringUtil.GetNthChar(value, index))
         If !(((code >= 97 && code <= 122) || (code >= 65 && code <= 90)) || (code >= 48 && code <= 57) || code == 46 || code == 95 || code == 45)
             Debug.Trace("[LivingPast] Family ID rejected at byte " + index + ": " + code + ", value=" + value)
             Return False
         EndIf
-        If code == 46 && dot < 0
+        If atSegmentStart && !((code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122))
+            Return False
+        EndIf
+        atSegmentStart = code == 46 && dot < 0
+        If atSegmentStart
             dot = index
         EndIf
         index += 1
@@ -109,6 +114,18 @@ String Function Error(String filename) Global
     If !ValidText(JsonUtil.GetPathStringValue(file, "........name", ""), 96) || !ValidText(JsonUtil.GetPathStringValue(file, "........description", ""), 1024) || !ValidText(JsonUtil.GetPathStringValue(file, "........location", ""), 128) || !ValidText(JsonUtil.GetPathStringValue(file, "........home.name", ""), 128)
         Return "Invalid family description"
     EndIf
+    If JsonUtil.CanResolvePath(file, "........catalog") && !JsonUtil.IsPathObject(file, "........catalog")
+        Return "Invalid catalog metadata"
+    EndIf
+    If !ValidCatalogField(file, "........catalog.region", 32) || !ValidCatalogField(file, "........catalog.category", 24) || !ValidCatalogField(file, "........catalog.keywords", 128)
+        Return "Invalid catalog fields"
+    EndIf
+    If JsonUtil.CanResolvePath(file, "........catalog.provenance")
+        String provenance = JsonUtil.GetPathStringValue(file, "........catalog.provenance", "")
+        If provenance != "community" && (provenance != "official" || StringUtil.Find(id, "jeepayjipex.") != 0)
+            Return "Invalid catalog provenance"
+        EndIf
+    EndIf
     Int dependencies = JsonUtil.PathCount(file, "........requiredPlugins")
     If dependencies < 0 || dependencies > 8
         Return "Invalid required plugin list"
@@ -155,24 +172,97 @@ EndFunction
 
 
 
-String Function DiscoveryError(String[] files, Int selected) Global
-    If !files || files.Length > 32
-        Return "Family folder contains more than 32 JSON files"
+String Function CatalogKey(String suffix) Global
+    Return "LivingPast.Family.Catalog." + suffix
+EndFunction
+
+Function ClearIndex(Actor player) Global
+    StorageUtil.ClearObjIntValuePrefix(player, CatalogKey(""))
+    StorageUtil.ClearObjStringListPrefix(player, CatalogKey(""))
+EndFunction
+
+Int Function IndexCount(Actor player) Global
+    Return StorageUtil.GetIntValue(player, CatalogKey("Count"), -1)
+EndFunction
+
+String Function IndexFile(Actor player, Int index) Global
+    If index < 0 || index >= IndexCount(player)
+        Return ""
     EndIf
-    If selected < 0 || selected >= files.Length
-        Return "Invalid family selection"
+    If StorageUtil.GetIntValue(player, CatalogKey("Error." + index), 0)
+        Return ""
     EndIf
-    String problem = Error(files[selected])
-    If problem != ""
-        Return problem
+    Return FilePath(StorageUtil.StringListGet(player, CatalogKey("Files"), index))
+EndFunction
+
+Int Function IndexOf(Actor player, String id) Global
+    If id == ""
+        Return -1
     EndIf
-    String id = JsonUtil.GetPathStringValue(FilePath(files[selected]), "........id", "")
+    Int index = StorageUtil.GetIntValue(player, CatalogKey("Id." + id), -1)
+    If IndexFile(player, index) == ""
+        Return -1
+    EndIf
+    Return index
+EndFunction
+
+Bool Function BuildIndex(Actor player) Global
+    If IndexCount(player) >= 0
+        Return True
+    EndIf
+    ClearIndex(player)
+    Float started = Utility.GetCurrentRealTime()
+    String[] files = Discover()
+    Int count = 0
+    If files
+        count = files.Length
+    ElseIf JsonUtil.JsonExists(FilePath("battle-born.json")) || JsonUtil.JsonExists(FilePath("gray-mane.json"))
+        Debug.Trace("[LivingPast] Family folder returned no array but installed packs exist")
+        Return False
+    EndIf
+    String fileKey = CatalogKey("Files")
+    If count > 0 && !StorageUtil.StringListCopy(player, fileKey, files)
+        Return False
+    EndIf
+    If StorageUtil.StringListCount(player, fileKey) != count
+        Return False
+    EndIf
     Int index = 0
-    While index < files.Length
-        If index != selected && Error(files[index]) == "" && JsonUtil.GetPathStringValue(FilePath(files[index]), "........id", "") == id
-            Return "Duplicate family ID: " + id
+    While index < count
+        String filename = files[index]
+        String file = FilePath(filename)
+        JsonUtil.Unload(file, False)
+        String problem = Error(filename)
+        If problem == ""
+            String id = JsonUtil.GetPathStringValue(file, "........id", "")
+            String idKey = CatalogKey("Id." + id)
+            Int previous = StorageUtil.GetIntValue(player, idKey, -1)
+            If previous >= 0
+                problem = "Duplicate family ID: " + id
+                StorageUtil.SetIntValue(player, CatalogKey("Error." + previous), 1)
+            Else
+                StorageUtil.SetIntValue(player, idKey, index)
+            EndIf
+        EndIf
+        If problem != ""
+            Debug.Trace("[LivingPast] Family pack skipped: " + filename + ": " + problem)
+            StorageUtil.SetIntValue(player, CatalogKey("Error." + index), 1)
         EndIf
         index += 1
     EndWhile
+    StorageUtil.SetIntValue(player, CatalogKey("Count"), count)
+    Debug.Trace("[LivingPast performance] family_index_files=" + count + " elapsed_ms=" + ((Utility.GetCurrentRealTime() - started) * 1000.0))
+    Return IndexCount(player) == count
+EndFunction
+
+String Function CatalogText(String file, String path, Int maximum) Global
+    String value = JsonUtil.GetPathStringValue(file, path, "")
+    If ValidText(value, maximum)
+        Return value
+    EndIf
     Return ""
+EndFunction
+
+Bool Function ValidCatalogField(String file, String path, Int maximum) Global
+    Return !JsonUtil.CanResolvePath(file, path) || (JsonUtil.IsPathString(file, path) && ValidText(JsonUtil.GetPathStringValue(file, path, ""), maximum))
 EndFunction

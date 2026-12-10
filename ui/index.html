@@ -25,11 +25,9 @@
         <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
           <div id="family-panel" hidden>
             <div id="family-browse">
-              <h2>My Family</h2>
-              <p class="hint">
-                Choose a family and write the history you share.
-              </p>
-              <div id="families"></div>
+              <p class="eyebrow">Blood &amp; Belonging</p>
+              <h2>The Family Register</h2>
+              <button id="family-open-active" class="secondary" type="button" hidden></button>
               <div id="missing-family" hidden>
                 <p>
                   Your saved family pack is unavailable. Your origin is
@@ -45,6 +43,23 @@
                   Retry relinquishing rights
                 </button>
               </div>
+              <div class="register-filters">
+                <label>Search families <input id="family-search" type="search" placeholder="Family name, place or keyword" /></label>
+                <label>Hold or region <select id="family-region"><option value="">All regions</option></select></label>
+                <label>Family type <select id="family-category"><option value="">All types</option></select></label>
+                <button id="family-clear-filters" class="secondary" type="button">Clear filters</button>
+              </div>
+              <p id="family-catalog-problem" class="feedback" role="status"></p>
+              <button id="family-retry" class="secondary" type="button" hidden>Retry register</button>
+              <div class="register-results">
+              <p id="family-results" class="hint" role="status"></p>
+              <nav id="family-pagination" class="register-pagination" aria-label="Family register pages" hidden>
+                <button id="family-previous" class="secondary" type="button">Previous</button>
+                <span id="family-page" aria-live="polite"></span>
+                <button id="family-next" class="secondary" type="button">Next</button>
+              </nav>
+              </div>
+              <div id="families"></div>
             </div>
             <div id="family-editor" hidden>
               <p id="family-location" class="eyebrow ink"></p>

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.narzulbur-clan",
+  "name": "Narzulbur Clan",
+  "description": "Yatul, Dushnamub, Bolar, Chief Mauhulakh, and Urog are part of a family associated with Narzulbur.",
+  "location": "Narzulbur",
+  "home": {
+    "name": "Mauhulakh's Longhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Yatul",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 110711
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110741
+      }
+    },
+    {
+      "name": "Dushnamub",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 110713
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110745
+      }
+    },
+    {
+      "name": "Bolar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 110710
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110743
+      }
+    },
+    {
+      "name": "Chief Mauhulakh",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 110709
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110744
+      }
+    },
+    {
+      "name": "Urog",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 110712
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110742
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Clan",
+    "keywords": "Yatul Dushnamub Bolar Chief Mauhulakh Urog",
+    "provenance": "official"
+  }
+}

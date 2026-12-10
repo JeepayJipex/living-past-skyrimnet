@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.law-giver",
+  "name": "Law-Giver",
+  "description": "Harrald, Saerlund, and Laila Law-Giver are part of a family associated with Riften.",
+  "location": "Riften",
+  "home": {
+    "name": "Mistveil Keep"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Harrald",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78689
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105963
+      }
+    },
+    {
+      "name": "Saerlund",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78713
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105964
+      }
+    },
+    {
+      "name": "Laila Law-Giver",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78694
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105962
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Clan",
+    "keywords": "Harrald Saerlund Laila Law-Giver",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.igmund-and-raerek",
+  "name": "Igmund and Raerek",
+  "description": "Raerek and Igmund are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Raerek",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78770
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104708
+      }
+    },
+    {
+      "name": "Igmund",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78751
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104707
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Raerek Igmund",
+    "provenance": "official"
+  }
+}

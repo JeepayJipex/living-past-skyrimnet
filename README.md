@@ -6,11 +6,11 @@ Requires SkyrimNet 1.1.1, Magelight 1.8.0, SKSE and PapyrusUtil. The ESP and com
 
 Run `npm ci`, `npm test`, `npm run build`, and `pwsh -NoProfile -File tests/package-validation.ps1` for portable checks. User paths and settings belong in ignored local configuration.
 
-## Family Origins v0.1
+## The Family Register
 
 Open Living Past in game to choose an installed family, write a shared history and maintain a separate personal backstory. The bundled Gray-Mane and Battle-Born packs use Skyrim.esm records. Family members receive the origin in direct player dialogue through SkyrimNet. Save the game after activating an origin or changing your backstory.
 
-Install the MO2 archive with SKSE, PapyrusUtil, Magelight 1.8.0 and SkyrimNet 1.1.1. See [family pack author guide](docs/FAMILY_PACKS.md), [pack schema](docs/family-pack-v1.schema.json) and [manual validation](docs/FAMILY_ORIGINS_VALIDATION.md).
+Install the MO2 archive with SKSE, PapyrusUtil, Magelight 1.8.0 and SkyrimNet 1.1.1. The register supports instant search, region and type filters, and direct access to your active origin. See [record coverage](docs/FAMILY_REGISTER_COVERAGE.md), [family pack author guide](docs/FAMILY_PACKS.md), [pack schema](docs/family-pack-v1.schema.json) and [manual validation](docs/FAMILY_ORIGINS_VALIDATION.md).
 
 ## Roots of Skyrim
 

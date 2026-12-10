@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.black-briar",
+  "name": "Black-Briar",
+  "description": "Ingun Black-Briar, Sibbi Black-Briar, Hemming Black-Briar, and Maven Black-Briar are part of a family associated with Riften.",
+  "location": "Riften",
+  "home": {
+    "name": "Black-Briar Manor"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Ingun Black-Briar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78692
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105940
+      }
+    },
+    {
+      "name": "Sibbi Black-Briar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78715
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105939
+      }
+    },
+    {
+      "name": "Hemming Black-Briar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78690
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105938
+      }
+    },
+    {
+      "name": "Maven Black-Briar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78698
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105937
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Clan",
+    "keywords": "Ingun Black-Briar Sibbi Black-Briar Hemming Black-Briar Maven Black-Briar",
+    "provenance": "official"
+  }
+}

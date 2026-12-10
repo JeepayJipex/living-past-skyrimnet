@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.shugurz",
+  "name": "Shugurz",
+  "description": "Urzoga gra-Shugurz and Mulush gro-Shugurz are siblings with ties to Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Urzoga gra-Shugurz",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78782
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104728
+      }
+    },
+    {
+      "name": "Mulush gro-Shugurz",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78761
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104703
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Urzoga gra-Shugurz Mulush gro-Shugurz",
+    "provenance": "official"
+  }
+}

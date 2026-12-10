@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.gray-pine-goods-family",
+  "name": "Gray Pine Goods Family",
+  "description": "Solaf and Bolund are siblings with ties to Falkreath.",
+  "location": "Falkreath",
+  "home": {
+    "name": "Gray Pine Goods"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Solaf",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79442
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104478
+      }
+    },
+    {
+      "name": "Bolund",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79441
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104479
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Falkreath",
+    "category": "Household",
+    "keywords": "Solaf Bolund",
+    "provenance": "official"
+  }
+}

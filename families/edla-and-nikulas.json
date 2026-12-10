@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.edla-and-nikulas",
+  "name": "Edla and Nikulas",
+  "description": "Edla and Nikulas are part of a family associated with Skaal Village.",
+  "location": "Skaal Village",
+  "home": {
+    "name": "Edla's House"
+  },
+  "requiredPlugins": [
+    "Dragonborn.esm"
+  ],
+  "members": [
+    {
+      "name": "Edla",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102333
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102336
+      }
+    },
+    {
+      "name": "Nikulas",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102337
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102339
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Solstheim",
+    "category": "Household",
+    "keywords": "Edla Nikulas",
+    "provenance": "official"
+  }
+}

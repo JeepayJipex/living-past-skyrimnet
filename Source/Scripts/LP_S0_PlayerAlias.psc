@@ -14,14 +14,10 @@ Event OnPlayerLoadGame()
     Setup()
 EndEvent
 
-Event OnLocationChange(Location oldLocation, Location newLocation)
-    LP_FamilyState.Reconcile()
-EndEvent
-
 Function Setup()
     familySession = ""
     familySequence = 0
-    familyOperationBusy = False
+    familyOperationBusy = True
     RegisterForModEvent("Magelight_ViewDomReady", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_JS_lpEvent", "OnLivingPastEvent")
     RegisterForModEvent("Magelight_JS_lpClose", "OnLivingPastClose")
@@ -30,8 +26,10 @@ Function Setup()
     If viewId != 0
         Magelight.Call(viewId, "lpGameLoaded", "")
     EndIf
-    Connect()
+    LP_FamilyPacks.ClearIndex(Game.GetPlayer())
     LP_FamilyState.Reconcile()
+    familyOperationBusy = False
+    Connect()
 EndFunction
 
 Function Connect(int readyView = 0)

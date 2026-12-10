@@ -11,6 +11,15 @@
     "description": {"type": "string", "minLength": 1, "maxLength": 1024},
     "location": {"type": "string", "minLength": 1, "maxLength": 128},
     "requiredPlugins": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/plugin"}},
+    "catalog": {
+      "type": "object",
+      "properties": {
+        "region": {"type": "string", "minLength": 1, "maxLength": 32},
+        "category": {"type": "string", "minLength": 1, "maxLength": 24},
+        "keywords": {"type": "string", "minLength": 1, "maxLength": 128},
+        "provenance": {"enum": ["official", "community"]}
+      }
+    },
     "home": {
       "type": "object", "required": ["name"],
       "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 128}, "key": {"$ref": "#/$defs/form"}, "door": {"$ref": "#/$defs/form"}, "rights": {"$ref": "#/$defs/rights"}},

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.dushnikh-yal-clan",
+  "name": "Dushnikh Yal Clan",
+  "description": "Gharol, Lash gra-Dushnikh, Ghorbash the Iron Hand, Nagrub, Umurn, Shel, Arob, Oglub, Murbul, Chief Burguk, and Lurbuk are part of a family associated with Dushnikh Yal.",
+  "location": "Dushnikh Yal",
+  "home": {
+    "name": "Burguk's Longhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Gharol",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80764
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104747
+      }
+    },
+    {
+      "name": "Lash gra-Dushnikh",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80750
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104754
+      }
+    },
+    {
+      "name": "Ghorbash the Iron Hand",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80769
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104752
+      }
+    },
+    {
+      "name": "Nagrub",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80767
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104750
+      }
+    },
+    {
+      "name": "Umurn",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80766
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104749
+      }
+    },
+    {
+      "name": "Shel",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80765
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104748
+      }
+    },
+    {
+      "name": "Arob",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80763
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104746
+      }
+    },
+    {
+      "name": "Oglub",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80768
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104751
+      }
+    },
+    {
+      "name": "Murbul",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80762
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104745
+      }
+    },
+    {
+      "name": "Chief Burguk",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80761
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104744
+      }
+    },
+    {
+      "name": "Lurbuk",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 109155
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109156
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Clan",
+    "keywords": "Gharol Lash gra-Dushnikh Ghorbash the Iron Hand Nagrub Umurn Shel Arob Oglub Murbul Chief Burguk Lurbuk",
+    "provenance": "official"
+  }
+}

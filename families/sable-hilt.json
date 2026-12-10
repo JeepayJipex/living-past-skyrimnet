@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.sable-hilt",
+  "name": "Sable-Hilt",
+  "description": "Skulvar Sable-Hilt and Jervar are part of a family associated with Whiterun Stables.",
+  "location": "Whiterun Stables",
+  "home": {
+    "name": "Whiterun Stables"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Skulvar Sable-Hilt",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80823
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108188
+      }
+    },
+    {
+      "name": "Jervar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 108189
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108190
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Skulvar Sable-Hilt Jervar",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.nazeem-and-ahlam",
+  "name": "Nazeem and Ahlam",
+  "description": "Nazeem and Ahlam are a married pair associated with Whiterun.",
+  "location": "Whiterun",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Nazeem",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80831
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108196
+      }
+    },
+    {
+      "name": "Ahlam",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80830
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108197
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Nazeem Ahlam",
+    "provenance": "official"
+  }
+}

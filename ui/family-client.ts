@@ -1,6 +1,8 @@
 import { bytes } from './protocol.ts';
 import { splitNarrative } from './narrative.ts';
 
+export type FamilySummary = {index: number; id: string; name: string; location: string; emblem: string; accent: string; region: string; category: string; keywords: string; provenance: string};
+
 type Pending = { id: string; op: string; resolve: (value: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout>; started: number; requestBytes: number };
 
 export class FamilyClient {
@@ -27,7 +29,7 @@ export class FamilyClient {
     if (this.closed || this.pending || !/^[OFGMLRBDKXPUYNQTVH]$/.test(op) || bytes(value) > 1200 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
     const id = this.session + String(++this.sequence).padStart(4, '0');
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, op === 'N' ? 120000 : 5000);
+      const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, op === 'N' ? 120000 : op === 'O' ? 60000 : 5000);
       this.pending = {id, op, resolve, reject, timer, started: Date.now(), requestBytes: bytes(value)};
       try { this.send(`5|${id}|${op}|Q|${String(bytes(value)).padStart(4, '0')}|${value}`); }
       catch { this.close(); }
@@ -54,9 +56,25 @@ export class FamilyClient {
     if (length > 2048 || bytes(value) !== length) throw new Error('Invalid saved data response');
     return value;
   }
-  async familySummary(index: number): Promise<string[]> {
-    const response = await this.request('Q', String(index));
-    return this.decodeFields(response, 6);
+  async familyPage(cursor: number, count: number): Promise<{next: number; entries: FamilySummary[]; unavailable: number}> {
+    const response = await this.request('Q', String(cursor));
+    const [end, ...rows] = this.decodeFields(response, 13);
+    const next = Number(end);
+    if (String(next) !== end || !Number.isInteger(next) || next > count || next <= cursor || rows.length !== next - cursor) {
+      throw new Error('Incomplete family page');
+    }
+    const entries: FamilySummary[] = [];
+    let unavailable = 0;
+    rows.forEach((row, offset) => {
+      const [index, id, name, location, emblem, accent, region, category, keywords, provenance] = this.decodeFields(row, 10);
+      if (index !== String(cursor + offset)) throw new Error('Unexpected family entry');
+      if (id === undefined) { unavailable++; return; }
+      if (!/^[a-z0-9][a-z0-9_-]*\.[a-z0-9][a-z0-9._-]*$/i.test(id) || !name || !location || provenance === undefined) {
+        throw new Error('Invalid family entry');
+      }
+      entries.push({index: Number(index), id, name, location, emblem, accent, region, category, keywords, provenance});
+    });
+    return {next, entries, unavailable};
   }
   private decodeFields(response: string, maximum: number): string[] {
     const data = new TextEncoder().encode(response);
@@ -65,30 +83,20 @@ export class FamilyClient {
     let offset = 0;
     while (offset < data.length && fields.length < maximum) {
       const colon = data.indexOf(58, offset);
-      if (colon < 0) throw new Error('Invalid family summary');
+      if (colon < 0) throw new Error('Invalid family response');
       const header = decoder.decode(data.slice(offset, colon));
-      if (!/^(0|[1-9]\d*)$/.test(header)) throw new Error('Invalid family summary');
+      if (!/^(0|[1-9]\d*)$/.test(header)) throw new Error('Invalid family response');
       const end = colon + 1 + Number(header);
-      if (end > data.length) throw new Error('Incomplete family summary');
+      if (end > data.length) throw new Error('Incomplete family response');
       fields.push(decoder.decode(data.slice(colon + 1, end)));
       offset = end;
     }
-    if (fields.length !== maximum || offset !== data.length) throw new Error('Incomplete family summary');
+    if (!fields.length || offset !== data.length) throw new Error('Incomplete family response');
     return fields;
   }
   async familyDetails(index: number): Promise<{id:string; description:string; home:string; keyStatus:string; members:string[]}> {
     const response = await this.request('V', String(index));
-    const data = new TextEncoder().encode(response);
-    let offset = 0; let fields = 0;
-    while (offset < data.length) {
-      const colon = data.indexOf(58, offset);
-      if (colon < 0) throw new Error('Invalid family details');
-      const header = new TextDecoder().decode(data.slice(offset, colon));
-      if (!/^(0|[1-9]\d*)$/.test(header)) throw new Error('Invalid family details');
-      offset = colon + 1 + Number(header); fields++;
-      if (offset > data.length || fields > 21) throw new Error('Invalid family details');
-    }
-    const [id, description, home, key, count, ...members] = this.decodeFields(response, fields);
+    const [id, description, home, key, count, ...members] = this.decodeFields(response, 21);
     if (!id || !/^[012]$/.test(key) || !/^(?:[1-9]|1[0-6])$/.test(count) || Number(count) !== members.length || members.some(value => !/^[01]\|/.test(value))) throw new Error('Invalid family details');
     return {id, description, home, keyStatus:key, members:members.map(value => value.slice(2) + (value.startsWith('1|') ? '' : ' · unavailable'))};
   }

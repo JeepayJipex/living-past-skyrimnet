@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.addvild-and-leonara",
+  "name": "Addvild and Leonara",
+  "description": "Addvild and Leonara Arius are a married pair associated with Snow-Shod Farm.",
+  "location": "Snow-Shod Farm",
+  "home": {
+    "name": "Snow-Shod Farm"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Addvild",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105927
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105985
+      }
+    },
+    {
+      "name": "Leonara Arius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 228868
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 228870
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "sun",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Farm",
+    "keywords": "Addvild Leonara Arius",
+    "provenance": "official"
+  }
+}

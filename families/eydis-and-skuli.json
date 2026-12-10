@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.eydis-and-skuli",
+  "name": "Eydis and Skuli",
+  "description": "Eydis and Skuli are part of a family associated with Old Hroldan.",
+  "location": "Old Hroldan",
+  "home": {
+    "name": "Old Hroldan Inn"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Eydis",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80759
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104911
+      }
+    },
+    {
+      "name": "Skuli",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80760
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104912
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Household",
+    "keywords": "Eydis Skuli",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.gerdur-and-hod",
+  "name": "Gerdur and Hod",
+  "description": "Ralof, Frodnar, Hod, and Gerdur are part of a family associated with Riverwood.",
+  "location": "Riverwood",
+  "home": {
+    "name": "Gerdur and Hod's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Ralof",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 180125
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 180126
+      }
+    },
+    {
+      "name": "Frodnar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78974
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78987
+      }
+    },
+    {
+      "name": "Hod",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78973
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78986
+      }
+    },
+    {
+      "name": "Gerdur",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78972
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78985
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Ralof Frodnar Hod Gerdur",
+    "provenance": "official"
+  }
+}

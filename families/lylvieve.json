@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.lylvieve",
+  "name": "Lylvieve",
+  "description": "Julienne Lylvieve, Clinton Lylvieve, Azzada Lylvieve, and Michel Lylvieve are part of a family associated with Dragon Bridge.",
+  "location": "Dragon Bridge",
+  "home": {
+    "name": "Lylvieve Family's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Julienne Lylvieve",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 159503
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 159507
+      }
+    },
+    {
+      "name": "Clinton Lylvieve",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105004
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105005
+      }
+    },
+    {
+      "name": "Azzada Lylvieve",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105002
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105003
+      }
+    },
+    {
+      "name": "Michel Lylvieve",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105006
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105007
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "sun",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Farm",
+    "keywords": "Julienne Lylvieve Clinton Lylvieve Azzada Lylvieve Michel Lylvieve",
+    "provenance": "official"
+  }
+}

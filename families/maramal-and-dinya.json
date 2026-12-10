@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.maramal-and-dinya",
+  "name": "Maramal and Dinya",
+  "description": "Maramal and Dinya Balu are a married pair associated with Riften.",
+  "location": "Riften",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Maramal",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78683
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105941
+      }
+    },
+    {
+      "name": "Dinya Balu",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78674
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105942
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Household",
+    "keywords": "Maramal Dinya Balu",
+    "provenance": "official"
+  }
+}

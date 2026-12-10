@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.erikur-and-gisli",
+  "name": "Erikur and Gisli",
+  "description": "Gisli and Erikur are siblings with ties to Solitude.",
+  "location": "Solitude",
+  "home": {
+    "name": "Erikur's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Gisli",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78466
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104629
+      }
+    },
+    {
+      "name": "Erikur",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78450
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104617
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Gisli Erikur",
+    "provenance": "official"
+  }
+}

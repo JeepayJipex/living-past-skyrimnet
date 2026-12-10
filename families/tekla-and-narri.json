@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.tekla-and-narri",
+  "name": "Tekla and Narri",
+  "description": "Tekla and Narri are siblings with ties to Falkreath.",
+  "location": "Falkreath",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Tekla",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79446
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104476
+      }
+    },
+    {
+      "name": "Narri",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79444
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 237977
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Falkreath",
+    "category": "Kinship",
+    "keywords": "Tekla Narri",
+    "provenance": "official"
+  }
+}

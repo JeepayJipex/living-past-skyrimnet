@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.avenicci-and-war-bear",
+  "name": "Avenicci and War-Bear",
+  "description": "Adrianne Avenicci, Ulfberth War-Bear, and Proventus Avenicci are part of a family associated with Whiterun.",
+  "location": "Whiterun",
+  "home": {
+    "name": "Warmaiden's"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Adrianne Avenicci",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80825
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108156
+      }
+    },
+    {
+      "name": "Ulfberth War-Bear",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80799
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 857520
+      }
+    },
+    {
+      "name": "Proventus Avenicci",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80826
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108157
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Adrianne Avenicci Ulfberth War-Bear Proventus Avenicci",
+    "provenance": "official"
+  }
+}

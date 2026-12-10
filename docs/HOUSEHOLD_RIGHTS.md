@@ -42,3 +42,12 @@ Use the installable ZIP in a disposable local MO2 profile, such as a Nolvus test
 7. For negative cases, use disposable pack variants selected before launch. A wrong form or absent capability must leave rights unavailable while narrative and verified key remain usable. For an absent pack, load a save created with recorded rights, then release through **Browse families** or deactivate the saved origin and verify restoration. The browser test suite exercises retained partial cleanup and retry with a simulated bridge. Native write failure and partial cleanup remain separate engine validation cases.
 
 Record the actual profile, versions, reference IDs, rank before and after, results after reload, and any relevant Papyrus log excerpts. In-game actions and ownership outcomes remain to be verified.
+
+
+## Fellstar Farm
+
+The Papyrus allowlist now includes the Fellstar Farm Family. The tuple uses Skyrim.esm faction `084409` (IvarsteadFellstarFarmFaction), interior CELL `013A48` and its owned persistent REFR `01709B`. Boti, Jofthor and Fastred hold rank 0. FACT flags are `0x8000` for ownership. The record does not track crime or act as a vendor. The survey found one cell owned by the faction in the official masters.
+
+The inspected MO2 development load order preserved the faction on the winning Lux Ivarstead cell override and the Great Town of Ivarstead witness override. Its winning actor-base overrides kept the three rank-0 memberships. The targeted scan found the faction on the three household NPCs and their overrides. It checked relevant membership and condition subrecords in the active plugins. Other profiles and script-driven assignments can differ. The installable build needs an in-game rank, claim and relinquish smoke test.
+
+The pack has no key or exterior entrance tuple. The claim still runs the existing runtime checks and ledger. Valentia and Atheron remain narrative in this release. Their household factions appear in an unrelated mod's inheritance list in the inspected development load order.

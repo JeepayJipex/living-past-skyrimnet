@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.haelga-and-svana",
+  "name": "Haelga and Svana",
+  "description": "Haelga and Svana Far-Shield are part of a family associated with Riften.",
+  "location": "Riften",
+  "home": {
+    "name": "Haelga's Bunkhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Haelga",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78687
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105946
+      }
+    },
+    {
+      "name": "Svana Far-Shield",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78716
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105947
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Household",
+    "keywords": "Haelga Svana Far-Shield",
+    "provenance": "official"
+  }
+}

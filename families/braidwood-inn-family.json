@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.braidwood-inn-family",
+  "name": "Braidwood Inn Family",
+  "description": "Kjeld, Kjeld the Younger, and Iddra are part of a family associated with Kynesgrove.",
+  "location": "Kynesgrove",
+  "home": {
+    "name": "Braidwood Inn"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Kjeld",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79459
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110726
+      }
+    },
+    {
+      "name": "Kjeld the Younger",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79457
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110727
+      }
+    },
+    {
+      "name": "Iddra",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79458
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110725
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Household",
+    "keywords": "Kjeld Kjeld the Younger Iddra",
+    "provenance": "official"
+  }
+}

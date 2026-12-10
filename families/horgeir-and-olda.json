@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.horgeir-and-olda",
+  "name": "Horgeir and Olda",
+  "description": "Olda, Lodvar, and Horgeir are part of a family associated with Dragon Bridge.",
+  "location": "Dragon Bridge",
+  "home": {
+    "name": "Horgeir's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Olda",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104992
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104993
+      }
+    },
+    {
+      "name": "Lodvar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104994
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104995
+      }
+    },
+    {
+      "name": "Horgeir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104989
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104990
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Olda Lodvar Horgeir",
+    "provenance": "official"
+  }
+}

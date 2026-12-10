@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.cruel-sea",
+  "name": "Cruel-Sea",
+  "description": "Torsten Cruel-Sea, Hillevi Cruel-Sea, and Grimvar Cruel-Sea are part of a family associated with Windhelm.",
+  "location": "Windhelm",
+  "home": {
+    "name": "House of Clan Cruel-Sea"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Torsten Cruel-Sea",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82230
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110896
+      }
+    },
+    {
+      "name": "Hillevi Cruel-Sea",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82207
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110894
+      }
+    },
+    {
+      "name": "Grimvar Cruel-Sea",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82227
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110893
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Clan",
+    "keywords": "Torsten Cruel-Sea Hillevi Cruel-Sea Grimvar Cruel-Sea",
+    "provenance": "official"
+  }
+}

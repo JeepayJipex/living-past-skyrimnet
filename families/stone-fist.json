@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.stone-fist",
+  "name": "Stone-Fist",
+  "description": "Rolff Stone-Fist and Galmar Stone-Fist are siblings with ties to Windhelm.",
+  "location": "Windhelm",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Rolff Stone-Fist",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 258025
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 258029
+      }
+    },
+    {
+      "name": "Galmar Stone-Fist",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82216
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110899
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Kinship",
+    "keywords": "Rolff Stone-Fist Galmar Stone-Fist",
+    "provenance": "official"
+  }
+}

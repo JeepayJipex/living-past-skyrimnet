@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.silver-blood-inn-family",
+  "name": "Silver-Blood Inn Family",
+  "description": "Frabbi, Hroki, Hreinn, and Kleppr are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "Silver-Blood Inn"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Frabbi",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78744
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104685
+      }
+    },
+    {
+      "name": "Hroki",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78750
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104686
+      }
+    },
+    {
+      "name": "Hreinn",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78749
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104687
+      }
+    },
+    {
+      "name": "Kleppr",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78755
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104684
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Household",
+    "keywords": "Frabbi Hroki Hreinn Kleppr",
+    "provenance": "official"
+  }
+}

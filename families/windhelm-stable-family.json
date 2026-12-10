@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.windhelm-stable-family",
+  "name": "Windhelm Stable Family",
+  "description": "Arivanya and Ulundil are a married pair associated with Windhelm Stables.",
+  "location": "Windhelm Stables",
+  "home": {
+    "name": "Windhelm Stables"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Arivanya",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82215
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110916
+      }
+    },
+    {
+      "name": "Ulundil",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82241
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110917
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Household",
+    "keywords": "Arivanya Ulundil",
+    "provenance": "official"
+  }
+}

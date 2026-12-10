@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.beirand-and-sayma",
+  "name": "Beirand and Sayma",
+  "description": "Beirand, Kayd, and Sayma are part of a family associated with Solitude.",
+  "location": "Solitude",
+  "home": {
+    "name": "Bits and Pieces"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Beirand",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78433
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104664
+      }
+    },
+    {
+      "name": "Kayd",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78482
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104650
+      }
+    },
+    {
+      "name": "Sayma",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78490
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104649
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Beirand Kayd Sayma",
+    "provenance": "official"
+  }
+}

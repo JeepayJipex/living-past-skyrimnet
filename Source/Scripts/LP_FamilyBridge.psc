@@ -87,55 +87,66 @@ String Function Run(String op, String arg) Global
     EndIf
     If op == "O"
         Reset()
-        String[] files = LP_FamilyPacks.Discover()
-        Int count = 0
-        If files
-            count = files.Length
+        If arg == "refresh"
+            LP_FamilyPacks.ClearIndex(player)
         EndIf
-        If count > 32
-            Return "E|Too many family packs (maximum 32)"
+        If !LP_FamilyPacks.BuildIndex(player)
+            LP_FamilyPacks.ClearIndex(player)
+            If arg == "refresh"
+                LP_FamilyState.ClearStagedMembers(player, LP_FamilyState.Slot(LP_FamilyState.Revision()))
+            EndIf
+        ElseIf arg == "refresh"
+            LP_FamilyState.Reconcile()
         EndIf
-        If count > 0 && !StorageUtil.StringListCopy(player, Temp("Files"), files)
-            Return "E|Could not index family packs"
-        EndIf
-        String header = "S|" + count + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision()
-        String recordedFamily = LP_HouseholdRights.RecordedFamily(player)
-        If recordedFamily != ""
-            Return header + "|" + recordedFamily
-        EndIf
-        Return header
+        String familyId = LP_FamilyState.Read("FamilyId")
+        Return "S|" + LP_FamilyPacks.IndexCount(player) + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision() + "|" + LP_HouseholdRights.RecordedFamily(player) + "|" + LP_FamilyPacks.IndexOf(player, familyId)
     ElseIf op == "F"
-        String[] files = StorageUtil.StringListToArray(player, Temp("Files"))
+        PutWork("File", "")
         Int index = arg as Int
-        If !files || index < 0 || index >= files.Length || files.Length > 32 || (index as String) != arg
+        If (index as String) != arg
             Return "E|Invalid family selection"
         EndIf
-        String validationKey = Temp("Validated." + index)
-        String problem = GetWork("Problem." + index)
-        If StorageUtil.GetIntValue(player, validationKey, 0) == 0
-            problem = LP_FamilyPacks.DiscoveryError(files, index)
-            PutWork("Problem." + index, problem)
-            StorageUtil.SetIntValue(player, validationKey, 1)
+        String file = LP_FamilyPacks.IndexFile(player, index)
+        If file == ""
+            Return "E|Family pack unavailable"
         EndIf
-        If problem != ""
-            Return "E|" + problem
-        EndIf
-        String file = LP_FamilyPacks.FilePath(files[index])
         PutWork("File", file)
         Return "S|" + JsonUtil.GetPathStringValue(file, "........id", "")
     ElseIf op == "Q"
-        String chosen = Run("F", arg)
-        If StringUtil.Substring(chosen, 0, 2) != "S|"
-            Return chosen
+        Int index = arg as Int
+        Int count = LP_FamilyPacks.IndexCount(player)
+        If (index as String) != arg || index < 0 || index >= count
+            Return "E|Invalid catalog page"
         EndIf
-        String file = SelectedFile()
-        String result = FrameField(StringUtil.Substring(chosen, 2))
-        result += FrameField(JsonUtil.GetPathStringValue(file, "........name", ""))
-        result += FrameField(JsonUtil.GetPathStringValue(file, "........location", ""))
-        result += FrameField(JsonUtil.GetPathStringValue(file, "........description", ""))
-        result += FrameField(JsonUtil.GetPathStringValue(file, "........visual.emblem", ""))
-        result += FrameField(JsonUtil.GetPathStringValue(file, "........visual.accent", ""))
-        Return "S|" + result
+        String result = ""
+        Int start = index
+        While index < count && index - start < 12
+            String file = LP_FamilyPacks.IndexFile(player, index)
+            String row = FrameField(index as String)
+            If file != ""
+                String id = JsonUtil.GetPathStringValue(file, "........id", "")
+                row += FrameField(id)
+                row += FrameField(JsonUtil.GetPathStringValue(file, "........name", ""))
+                row += FrameField(JsonUtil.GetPathStringValue(file, "........location", ""))
+                row += FrameField(LP_FamilyPacks.CatalogText(file, "........visual.emblem", 16))
+                row += FrameField(LP_FamilyPacks.CatalogText(file, "........visual.accent", 16))
+                row += FrameField(JsonUtil.GetPathStringValue(file, "........catalog.region", ""))
+                row += FrameField(JsonUtil.GetPathStringValue(file, "........catalog.category", ""))
+                row += FrameField(JsonUtil.GetPathStringValue(file, "........catalog.keywords", ""))
+                String provenance = "community"
+                If StringUtil.Find(id, "jeepayjipex.") == 0
+                    provenance = JsonUtil.GetPathStringValue(file, "........catalog.provenance", "")
+                EndIf
+                row += FrameField(provenance)
+            EndIf
+            String framed = FrameField(row)
+            If StringUtil.GetLength(result) + StringUtil.GetLength(framed) > 4000
+                Return "S|" + FrameField(index as String) + result
+            EndIf
+            result += framed
+            index += 1
+        EndWhile
+        Return "S|" + FrameField(index as String) + result
     ElseIf op == "V"
         String chosen = Run("F", arg)
         If StringUtil.Substring(chosen, 0, 2) != "S|"

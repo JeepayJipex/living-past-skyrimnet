@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.gelebor-and-vyrthur",
+  "name": "Gelebor and Vyrthur",
+  "description": "Knight-Paladin Gelebor and Arch-Curate Vyrthur are siblings with ties to Forgotten Vale.",
+  "location": "Forgotten Vale",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Dawnguard.esm"
+  ],
+  "members": [
+    {
+      "name": "Knight-Paladin Gelebor",
+      "base": {
+        "plugin": "Dawnguard.esm",
+        "formId": 43127
+      },
+      "reference": {
+        "plugin": "Dawnguard.esm",
+        "formId": 43128
+      }
+    },
+    {
+      "name": "Arch-Curate Vyrthur",
+      "base": {
+        "plugin": "Dawnguard.esm",
+        "formId": 14216
+      },
+      "reference": {
+        "plugin": "Dawnguard.esm",
+        "formId": 27667
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Forgotten Vale",
+    "category": "Kinship",
+    "keywords": "Knight-Paladin Gelebor Arch-Curate Vyrthur",
+    "provenance": "official"
+  }
+}

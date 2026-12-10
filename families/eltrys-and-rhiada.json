@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.eltrys-and-rhiada",
+  "name": "Eltrys and Rhiada",
+  "description": "Eltrys and Rhiada are a married pair associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Eltrys",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78740
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104701
+      }
+    },
+    {
+      "name": "Rhiada",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78772
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104702
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Eltrys Rhiada",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.llanith",
+  "name": "Llanith",
+  "description": "Synda Llanith and Dravin Llanith are a married pair associated with Merryfair Farm.",
+  "location": "Merryfair Farm",
+  "home": {
+    "name": "Merryfair Farm"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Synda Llanith",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 766656
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 766780
+      }
+    },
+    {
+      "name": "Dravin Llanith",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78675
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 106005
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "sun",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Farm",
+    "keywords": "Synda Llanith Dravin Llanith",
+    "provenance": "official"
+  }
+}

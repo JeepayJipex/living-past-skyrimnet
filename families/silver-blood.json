@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.silver-blood",
+  "name": "Silver-Blood",
+  "description": "Thongvor Silver-Blood, Betrid Silver-Blood, and Thonar Silver-Blood are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "Treasury House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Thongvor Silver-Blood",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78779
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104675
+      }
+    },
+    {
+      "name": "Betrid Silver-Blood",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78728
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104679
+      }
+    },
+    {
+      "name": "Thonar Silver-Blood",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78778
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104678
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Clan",
+    "keywords": "Thongvor Silver-Blood Betrid Silver-Blood Thonar Silver-Blood",
+    "provenance": "official"
+  }
+}

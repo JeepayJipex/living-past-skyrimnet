@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.tormir-and-hrefna",
+  "name": "Tormir and Hrefna",
+  "description": "Tormir and Hrefna are part of a family associated with Darkwater Crossing.",
+  "location": "Darkwater Crossing",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Tormir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 81981
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110736
+      }
+    },
+    {
+      "name": "Hrefna",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79464
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110735
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Kinship",
+    "keywords": "Tormir Hrefna",
+    "provenance": "official"
+  }
+}

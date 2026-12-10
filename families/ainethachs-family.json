@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.ainethachs-family",
+  "name": "Ainethach's Family",
+  "description": "Ainethach, Rondach, and Voada are part of a family associated with Karthwasten.",
+  "location": "Karthwasten",
+  "home": {
+    "name": "Karthwasten Hall"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Ainethach",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80745
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104753
+      }
+    },
+    {
+      "name": "Rondach",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78774
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104715
+      }
+    },
+    {
+      "name": "Voada",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78784
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104716
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Ainethach Rondach Voada",
+    "provenance": "official"
+  }
+}

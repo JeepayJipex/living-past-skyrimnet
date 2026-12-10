@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.arano",
+  "name": "Arano",
+  "description": "Adril Arano and Cindiri Arano are a married pair associated with Raven Rock.",
+  "location": "Raven Rock",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Dragonborn.esm"
+  ],
+  "members": [
+    {
+      "name": "Adril Arano",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98944
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98945
+      }
+    },
+    {
+      "name": "Cindiri Arano",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98946
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98947
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Solstheim",
+    "category": "Household",
+    "keywords": "Adril Arano Cindiri Arano",
+    "provenance": "official"
+  }
+}

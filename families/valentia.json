@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.valentia",
+  "name": "Valentia",
+  "description": "Carlotta Valentia and Mila Valentia are part of a family associated with Whiterun.",
+  "location": "Whiterun",
+  "home": {
+    "name": "Carlotta Valentia's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Carlotta Valentia",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80793
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108149
+      }
+    },
+    {
+      "name": "Mila Valentia",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80813
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108150
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Carlotta Valentia Mila Valentia",
+    "provenance": "official"
+  }
+}

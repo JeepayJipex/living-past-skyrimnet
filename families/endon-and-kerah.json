@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.endon-and-kerah",
+  "name": "Endon and Kerah",
+  "description": "Kerah, Adara, and Endon are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "Endon's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Kerah",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78754
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104690
+      }
+    },
+    {
+      "name": "Adara",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78725
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 127750
+      }
+    },
+    {
+      "name": "Endon",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78741
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104689
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Household",
+    "keywords": "Kerah Adara Endon",
+    "provenance": "official"
+  }
+}

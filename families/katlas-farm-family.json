@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.katlas-farm-family",
+  "name": "Katla's Farm Family",
+  "description": "Snilling, Knud, and Katla are part of a family associated with Katla's Farm.",
+  "location": "Katla's Farm",
+  "home": {
+    "name": "Katla's Farm"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Snilling",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78502
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104666
+      }
+    },
+    {
+      "name": "Knud",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78484
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104667
+      }
+    },
+    {
+      "name": "Katla",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78480
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104665
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "sun",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Farm",
+    "keywords": "Snilling Knud Katla",
+    "provenance": "official"
+  }
+}

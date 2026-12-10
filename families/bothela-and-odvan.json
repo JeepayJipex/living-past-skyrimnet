@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.bothela-and-odvan",
+  "name": "Bothela and Odvan",
+  "description": "Bothela and Odvan are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Bothela",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78731
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104695
+      }
+    },
+    {
+      "name": "Odvan",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78764
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104723
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Bothela Odvan",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.rock-chucker-and-crag-jumper",
+  "name": "Rock-Chucker and Crag-Jumper",
+  "description": "Annekke Crag-Jumper, Sylgja, and Verner Rock-Chucker are part of a family associated with Darkwater Crossing.",
+  "location": "Darkwater Crossing",
+  "home": {
+    "name": "Verner's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Annekke Crag-Jumper",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79462
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110738
+      }
+    },
+    {
+      "name": "Sylgja",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 801343
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 801350
+      }
+    },
+    {
+      "name": "Verner Rock-Chucker",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79461
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110739
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Household",
+    "keywords": "Annekke Crag-Jumper Sylgja Verner Rock-Chucker",
+    "provenance": "official"
+  }
+}

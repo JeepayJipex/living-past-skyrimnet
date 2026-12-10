@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.mor-khazgur-clan",
+  "name": "Mor Khazgur Clan",
+  "description": "Bagrak, Olur, Borgakh the Steel Heart, Shuftharz, Sharamph, and Chief Larak are part of a family associated with Mor Khazgur.",
+  "location": "Mor Khazgur",
+  "home": {
+    "name": "Larak's Longhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Bagrak",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104789
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 374409
+      }
+    },
+    {
+      "name": "Olur",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104795
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 374406
+      }
+    },
+    {
+      "name": "Borgakh the Steel Heart",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104793
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 374408
+      }
+    },
+    {
+      "name": "Shuftharz",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104791
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 374407
+      }
+    },
+    {
+      "name": "Sharamph",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104787
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 374405
+      }
+    },
+    {
+      "name": "Chief Larak",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 104785
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 374403
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Clan",
+    "keywords": "Bagrak Olur Borgakh the Steel Heart Shuftharz Sharamph Chief Larak",
+    "provenance": "official"
+  }
+}

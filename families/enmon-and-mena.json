@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.enmon-and-mena",
+  "name": "Enmon and Mena",
+  "description": "Enmon and Mena are a married pair associated with Karthwasten.",
+  "location": "Karthwasten",
+  "home": {
+    "name": "Enmon's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Enmon",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80748
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104757
+      }
+    },
+    {
+      "name": "Mena",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80749
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104758
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Household",
+    "keywords": "Enmon Mena",
+    "provenance": "official"
+  }
+}

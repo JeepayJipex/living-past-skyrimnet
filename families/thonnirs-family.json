@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.thonnirs-family",
+  "name": "Thonnir's Family",
+  "description": "Thonnir and Virkmund are part of a family associated with Morthal.",
+  "location": "Morthal",
+  "home": {
+    "name": "Thonnir's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Thonnir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79346
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109163
+      }
+    },
+    {
+      "name": "Virkmund",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79345
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109164
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Hjaalmarch",
+    "category": "Household",
+    "keywords": "Thonnir Virkmund",
+    "provenance": "official"
+  }
+}

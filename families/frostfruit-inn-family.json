@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.frostfruit-inn-family",
+  "name": "Frostfruit Inn Family",
+  "description": "Mralki and Erik are part of a family associated with Rorikstead.",
+  "location": "Rorikstead",
+  "home": {
+    "name": "Frostfruit Inn"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Mralki",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79542
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108200
+      }
+    },
+    {
+      "name": "Erik",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 217255
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 217272
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Mralki Erik",
+    "provenance": "official"
+  }
+}

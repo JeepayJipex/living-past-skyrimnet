@@ -15,6 +15,16 @@ export function validatePack(pack) {
   for (const [field, max] of [['name', 96], ['description', 1024], ['location', 128]]) {
     if (!text(pack[field], max)) errors.push(`${field} must be nonempty text of at most ${max} UTF-8 bytes`);
   }
+  if (pack.catalog !== undefined) {
+    if (!object(pack.catalog)) errors.push('catalog must be an object');
+    else {
+      for (const [field, max] of [['region', 32], ['category', 24], ['keywords', 128]]) {
+        if (pack.catalog[field] !== undefined && !text(pack.catalog[field], max)) errors.push('catalog.' + field + ' exceeds its UTF-8 limit or is invalid');
+      }
+      if (pack.catalog.provenance !== undefined && !['official', 'community'].includes(pack.catalog.provenance)) errors.push('Invalid catalog.provenance');
+      if (pack.catalog.provenance === 'official' && !pack.id?.startsWith?.('jeepayjipex.')) errors.push('Official provenance is reserved for the bundled namespace');
+    }
+  }
   if (!Array.isArray(pack.requiredPlugins) || pack.requiredPlugins.length > 8 || pack.requiredPlugins.some(plugin => !text(plugin, 128) || !/^[^\\/:*?"<>|]+\.(?:esm|esp|esl)$/i.test(plugin))) errors.push('requiredPlugins must contain at most eight plugin filenames');
   if (!Array.isArray(pack.members) || pack.members.length < 1 || pack.members.length > 16) errors.push('members must contain one to sixteen entries');
   else for (const [index, member] of pack.members.entries()) {
@@ -34,7 +44,6 @@ export function validatePack(pack) {
 export async function validateDirectory(directory) {
   const files = (await readdir(directory)).filter(name => name.toLowerCase().endsWith('.json')).sort();
   const results = [];
-  if (files.length > 32) results.push({file: directory, errors: ['More than 32 JSON files']});
   for (const file of files) {
     const result = {file, errors: []};
     try {

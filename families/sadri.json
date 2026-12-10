@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.sadri",
+  "name": "Sadri",
+  "description": "Idesa Sadri and Revyn Sadri are siblings with ties to Windhelm.",
+  "location": "Windhelm",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Idesa Sadri",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82203
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110895
+      }
+    },
+    {
+      "name": "Revyn Sadri",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82234
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110883
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Kinship",
+    "keywords": "Idesa Sadri Revyn Sadri",
+    "provenance": "official"
+  }
+}

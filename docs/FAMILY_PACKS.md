@@ -8,8 +8,24 @@ Use the shipped `families/gray-mane.json` as a complete example. A version 1 pac
 
 The optional `home.rights` object accepts `faction` (FACT), `cell` (interior CELL), `witness` (persistent REFR in that cell with explicit faction ownership), and numeric `rank` (currently `0`). Living Past checks the reviewed family and record combination against the winning ownership and faction flags at runtime. The two bundled families are the supported combinations for this release. Adding support for another household requires a code review and evidence of its faction, ownership, member ranks and native scope. Leave the field absent for existing packs or households without this evidence. An absent, invalid or unsupported capability leaves the origin and key behavior available.
 
-A pack can contain one to sixteen members. Family IDs and member names are limited to 96 UTF-8 bytes, family names to 96, locations and home names to 128, plugin names to 128, and descriptions to 1024. Avoid control characters. Keep each file at or below 16 KiB, and keep the installed family folder at or below 32 JSON files. JsonUtil parses a file before Papyrus can inspect individual values, so the file size limit is enforced by the author validator.
+A pack can contain one to sixteen members. Family IDs and member names are limited to 96 UTF-8 bytes, family names to 96, locations and home names to 128, plugin names to 128, and descriptions to 1024. Avoid control characters. Keep each file at or below 16 KiB. JsonUtil parses a file before Papyrus can inspect individual values, so the file size limit is enforced by the author validator.
 
 Run `node scripts/validate-families.mjs <directory>` in a checkout with Node installed. It checks JSON syntax, UTF-8, size, supported schema, field lengths, identity shape and duplicate IDs. It does not inspect game records or prove that forms resolve in a player's load order. In game, open Living Past and check the family, members and key against the intended load order.
 
 Family history is projected only for validated placed actors in direct player dialogue. A pack update can change its member list, so review those changes carefully. Do not assign arbitrary instructions to a pack or use a family ID owned by another author.
+
+
+### Register metadata
+
+All fields in the optional `catalog` object are independently optional. Older packs use the unclassified region and type and are still searchable by name and location.
+
+| Field | UTF-8 bytes | Purpose |
+| --- | ---: | --- |
+| `region` | 32 | Hold or region shown in the filter. Reuse standard names, including Solstheim. |
+| `category` | 24 | Family type shown on cards and in the filter, such as Clan, Household, Farm or Kinship. |
+| `keywords` | 128 | Space-separated phrases used for local search. |
+| `provenance` | 16 | Omit for a community pack or use `community`. Bundled packs use `official` under the reserved `jeepayjipex.` namespace. |
+
+The optional `visual` object supports the original `sun`, `forge` and `knot` motifs and the `gold`, `silver` and `red` accents. Metadata and decoration never confer any home access. A pack without a verified residence can use `No single residence recorded` as its home name.
+
+The journal indexes files at load or on first registry access and can rebuild the index with **Retry register** after skipped packs are corrected. A corrupt file, missing required master or repeated ID is isolated. Skipped files are identified in the Papyrus log. Unresolved placed actors are marked unavailable in family details.

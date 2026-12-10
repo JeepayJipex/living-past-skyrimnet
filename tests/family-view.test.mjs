@@ -27,7 +27,7 @@ function setup(initial = {}) {
     close() { this.closed = true; }
     receive() {}
     async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
-    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:'test.family', description:'A family', home:'House', hasKey:true, members:['Relative']}; }
+    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:'test.family', description:'A family', home:'House', keyStatus:state.hasKey ? '2' : '1', members:['Relative']}; }
     async familySummary(index) { state.calls.push('summary'); this.selected = index; return ['test.family', 'Test family', 'Whiterun', 'A family', 'sun', 'gold']; }
     async write(field, value) { this.work[field] = value; if (state.holdWrite) await state.holdWrite; }
     async request(op, arg) {
@@ -44,7 +44,7 @@ function setup(initial = {}) {
       if (op === 'P') { state.personal = this.work.Personal; return String(++state.personalRevision); }
       if (op === 'U') { if (Number(arg) !== state.profileRevision) throw Error('Profile revision changed'); state.profile = this.work.Profile; return String(++state.profileRevision); }
       if (op === 'X') { state.active = ''; return String(++state.revision); }
-      if (op === 'Y') return 'House key received';
+      if (op === 'Y') { state.hasKey = true; return 'House key received'; }
       if (op === 'H') {
         if (arg === 'status') return state.rightsStatus ?? 'available';
         state.rightsRequests ??= [];
@@ -102,6 +102,8 @@ test('household rights are explicit, independent of the key, and release preserv
   assert.equal(v.el('household-status').textContent, 'Available');
   v.el('family-key').fire('click');
   await tick();
+  assert.equal(v.el('family-key-received').hidden, false);
+  assert.equal(v.el('family-key').hidden, true);
   assert.equal(v.state.rightsRequests, undefined);
   v.el('household-action').fire('click');
   assert.equal(v.state.rightsRequests, undefined);
@@ -115,7 +117,8 @@ test('household rights are explicit, independent of the key, and release preserv
   await v.view.open('families');
   v.el('families').children[0].fire('click');
   await tick();
-  assert.equal(v.el('household-action').textContent, 'Relinquish rights');
+  assert.equal(v.el('household-action').textContent, 'Relinquish household rights');
+  assert.equal(v.el('family-key-received').hidden, false);
   v.el('household-action').fire('click');
   v.el('household-accept').fire('click');
   await tick();

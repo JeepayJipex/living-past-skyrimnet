@@ -28,6 +28,16 @@ String Function FrameField(String value) Global
     Return StringUtil.GetLength(value) + ":" + value
 EndFunction
 
+String Function KeyStatus(Actor player, String file) Global
+    Key houseKey = LP_FamilyPacks.VerifiedKey(file)
+    If !houseKey
+        Return "0"
+    ElseIf player.GetItemCount(houseKey) > 0
+        Return "2"
+    EndIf
+    Return "1"
+EndFunction
+
 String Function RightsOperation(Actor player, String arg) Global
     String file = SelectedFile()
     String selected = ""
@@ -133,14 +143,10 @@ String Function Run(String op, String arg) Global
         EndIf
         String file = SelectedFile()
         Int count = JsonUtil.PathCount(file, "........members")
-        String keyStatus = "0"
-        If LP_FamilyPacks.VerifiedKey(file)
-            keyStatus = "1"
-        EndIf
         String result = FrameField(StringUtil.Substring(chosen, 2))
         result += FrameField(JsonUtil.GetPathStringValue(file, "........description", ""))
         result += FrameField(JsonUtil.GetPathStringValue(file, "........home.name", ""))
-        result += FrameField(keyStatus)
+        result += FrameField(KeyStatus(player, file))
         result += FrameField(count as String)
         Int i = 0
         While i < count
@@ -176,10 +182,7 @@ String Function Run(String op, String arg) Global
         ElseIf arg == "members"
             Return "S|" + JsonUtil.PathCount(file, "........members")
         ElseIf arg == "key"
-            If LP_FamilyPacks.VerifiedKey(file)
-                Return "S|1"
-            EndIf
-            Return "S|0"
+            Return "S|" + KeyStatus(player, file)
         EndIf
         Return "E|Unknown family field"
     ElseIf op == "M"

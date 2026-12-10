@@ -76,7 +76,7 @@ export class FamilyClient {
     if (fields.length !== maximum || offset !== data.length) throw new Error('Incomplete family summary');
     return fields;
   }
-  async familyDetails(index: number): Promise<{id:string; description:string; home:string; hasKey:boolean; members:string[]}> {
+  async familyDetails(index: number): Promise<{id:string; description:string; home:string; keyStatus:string; members:string[]}> {
     const response = await this.request('V', String(index));
     const data = new TextEncoder().encode(response);
     let offset = 0; let fields = 0;
@@ -89,8 +89,8 @@ export class FamilyClient {
       if (offset > data.length || fields > 21) throw new Error('Invalid family details');
     }
     const [id, description, home, key, count, ...members] = this.decodeFields(response, fields);
-    if (!id || !/^[01]$/.test(key) || !/^(?:[1-9]|1[0-6])$/.test(count) || Number(count) !== members.length || members.some(value => !/^[01]\|/.test(value))) throw new Error('Invalid family details');
-    return {id, description, home, hasKey:key === '1', members:members.map(value => value.slice(2) + (value.startsWith('1|') ? '' : ' · unavailable'))};
+    if (!id || !/^[012]$/.test(key) || !/^(?:[1-9]|1[0-6])$/.test(count) || Number(count) !== members.length || members.some(value => !/^[01]\|/.test(value))) throw new Error('Invalid family details');
+    return {id, description, home, keyStatus:key, members:members.map(value => value.slice(2) + (value.startsWith('1|') ? '' : ' · unavailable'))};
   }
   cancelWriting(): void {
     if (this.pending?.op !== 'N') return;

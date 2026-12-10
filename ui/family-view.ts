@@ -278,7 +278,7 @@ export class FamilyView {
     try {
       const details = await client.familyDetails(family.index);
       if (details.id !== family.id) throw new Error('Family packs changed. Reopen the journal.');
-      const {description, home, hasKey, members} = details;
+      const {description, home, keyStatus, members} = details;
       let role = '', history = '', shared = '';
       if (family.id === this.activeId) {
         role = await client.read('Role', this.revision); history = await client.read('History', this.revision); shared = await client.read('SharedPersonal', this.revision);
@@ -286,7 +286,8 @@ export class FamilyView {
       if (turn !== this.generation) return;
       this.familyContext = description; this.familyMembers = members.join(', ');
       this.selected = family; this.browse.hidden = true; this.editor.hidden = false;
-      element('family-name').textContent = family.name; element('family-location').textContent = family.location;
+      element('family-name').textContent = family.name;
+      element('family-location').textContent = family.location + (family.id === this.activeId ? ' · Active origin' : '');
       element('family-description').textContent = description; element('family-home').textContent = home;
       element('family-members').replaceChildren(...members.map(name => { const li = document.createElement('li'); li.textContent = name; return li; }));
       const predefined = ['Adopted child', 'Brother or sister', 'Cousin', 'Raised by the family'];
@@ -295,7 +296,7 @@ export class FamilyView {
       this.history.value = history; this.shared.value = shared;
       const draft = this.familyDrafts.get(family.id);
       if (draft) { this.role.value = draft.role; this.custom.value = draft.custom; this.custom.hidden = draft.role !== 'custom'; element('ai-relationship').hidden = this.custom.hidden; this.history.value = draft.history; this.shared.value = draft.shared; }
-      this.key.hidden = !hasKey || family.id !== this.activeId;
+      this.renderKey(keyStatus);
       this.deactivate.hidden = family.id !== this.activeId;
       element('household-feedback').textContent = '';
       this.renderRights('unavailable');
@@ -305,6 +306,12 @@ export class FamilyView {
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) this.setBusy(false);
   }
+  private renderKey(status: string): void {
+    const active = this.selected?.id === this.activeId;
+    element('family-key-row').hidden = !active || (status !== '1' && status !== '2');
+    this.key.hidden = !active || status !== '1';
+    element('family-key-received').hidden = !active || status !== '2';
+  }
   private renderRights(status: string): void {
     const action = element<HTMLButtonElement>('household-action');
     element('household-confirm').hidden = true;
@@ -312,7 +319,8 @@ export class FamilyView {
     this.rightsAction = status === 'available' ? 'claim' : undefined;
     if (['active', 'existing', 'changed', 'partial'].includes(status) && this.recordedRightsFamily === this.selected?.id) this.rightsAction = 'release';
     action.hidden = !this.rightsAction;
-    action.textContent = this.rightsAction === 'claim' ? 'Claim rights' : 'Relinquish rights';
+    action.textContent = this.rightsAction === 'claim' ? 'Claim household rights' : 'Relinquish household rights';
+    element('household-save-reminder').hidden = !this.rightsAction;
   }
   private async refreshRights(client: FamilyClient, turn: number): Promise<void> {
     if (this.selected?.id !== this.activeId) return;
@@ -345,13 +353,19 @@ export class FamilyView {
       else this.renderFamilies();
       if (turn !== this.generation) return;
       const messages: Readonly<Record<string, string>> = {
-        active: 'Household rights claimed. Save your game to keep this change.',
-        existing: 'Your existing membership was recorded. Save your game to keep this choice.',
-        released: 'Household rights relinquished. Save your game to keep this change.',
-        preserved: 'Existing or externally changed membership was preserved. Save your game to keep this change.',
-        partial: 'The change could not be verified. The record was retained. Save your game to keep it.',
+        active: 'Household rights claimed.',
+        existing: 'Your existing membership was recorded.',
+        released: 'Household rights relinquished.',
+        preserved: 'Existing or externally changed membership was preserved.',
+        partial: 'The change could not be verified. The record was retained.',
       };
-      output.textContent = Object.hasOwn(messages, result) ? messages[result] : 'The requested change could not be confirmed.';
+      if (Object.hasOwn(messages, result)) {
+        output.textContent = messages[result];
+        if (this.selected) element('household-save-reminder').hidden = false;
+        else output.textContent += ' Save your game to keep this change.';
+      } else {
+        output.textContent = 'The requested change could not be confirmed.';
+      }
     } catch (error) {
       if (turn === this.generation) output.textContent = String(error);
     } finally {
@@ -374,7 +388,11 @@ export class FamilyView {
       const currentRole = this.role.value === 'custom' ? this.custom.value : this.role.value;
       this.dirty = currentRole !== role || this.history.value !== history || this.shared.value !== shared;
       this.updateDirty();
-      this.deactivate.hidden = false; this.key.hidden = await client.request('G', 'key') !== '1';
+      this.deactivate.hidden = false;
+      const keyStatus = await client.request('G', 'key');
+      if (turn !== this.generation) return;
+      this.renderKey(keyStatus);
+      element('family-location').textContent = this.selected.location + ' · Active origin';
       this.feedback.textContent = 'Your family origin is active. Save your game to keep it.' + cleanup;
       await this.refreshRights(client, turn);
     } catch (error) { if (turn === this.generation) this.feedback.textContent = `Could not confirm activation. Reopen to check your saved origin. ${String(error)}`; }
@@ -442,7 +460,13 @@ export class FamilyView {
   private async deliverKey(): Promise<void> {
     const client = this.client; if (!client || this.busy) return;
     const turn = this.generation; this.setBusy(true);
-    try { const result = await client.request('Y'); if (turn === this.generation) this.feedback.textContent = result; }
+    try {
+      const result = await client.request('Y');
+      if (turn === this.generation) {
+        this.renderKey('2');
+        this.feedback.textContent = result;
+      }
+    }
     catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) this.setBusy(false);
   }

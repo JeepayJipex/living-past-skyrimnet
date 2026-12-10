@@ -14,6 +14,7 @@ export class FamilyClient {
     this.send = send;
     if (!/^[0-9a-f]{16}$/.test(session)) throw new Error('Invalid session');
   }
+  get requestCount(): number { return this.sequence; }
   close(): void {
     this.closed = true;
     if (this.pending) {

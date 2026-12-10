@@ -28,7 +28,7 @@ function setup(initial = {}) {
     async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
     async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:'test.family', description:'A family', home:'House', hasKey:true, members:['Relative']}; }
     async familySummary(index) { state.calls.push('summary'); this.selected = index; return ['test.family', 'Test family', 'Whiterun', 'A family', 'sun', 'gold']; }
-    async write(field, value) { this.work[field] = value; }
+    async write(field, value) { this.work[field] = value; if (state.holdWrite) await state.holdWrite; }
     async request(op, arg) {
       state.calls.push(op);
       if (op === 'O') return `1|${state.revision}|${state.personalRevision}|${state.profileRevision}`;
@@ -142,4 +142,36 @@ test('stopping legacy projection requires confirmation and preserves profile', a
   v.el('profile-stop').fire('click'); v.el('profile-stop-accept').fire('click'); await tick();
   assert.equal(v.state.projectionDisabled, true);
   assert.equal(v.state.profile, 'Existing profile');
+});
+
+test('edits made during personal save remain unsaved and are preserved', async () => {
+  const v = setup(); await v.view.open('personal');
+  let release; v.state.holdWrite = new Promise(resolve => { release = resolve; });
+  v.el('personal-history').value = 'First version'; v.el('personal-history').fire('input');
+  v.el('personal-save').fire('click'); await tick();
+  v.el('personal-history').value = 'Later edit'; v.el('personal-history').fire('input');
+  release(); await tick();
+  assert.equal(v.state.personal, 'First version'); assert.equal(v.el('personal-history').value, 'Later edit'); assert.equal(v.dirty, true);
+  await v.view.open('families'); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, 'Later edit');
+});
+
+test('edits made during family save are not marked saved', async () => {
+  const v=setup(); await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
+  let release; v.state.holdWrite = new Promise(resolve => { release = resolve; });
+  v.el('family-history').value='Original'; v.el('family-history').fire('input');
+  v.el('family-save').fire('click'); await tick();
+  v.el('family-history').value='Newer edit'; v.el('family-history').fire('input');
+  release(); await tick();
+  assert.equal(v.state.history,'Original'); assert.equal(v.el('family-history').value,'Newer edit'); assert.equal(v.dirty,true);
+});
+
+test('edits made during profile save are not marked saved', async () => {
+  const v=setup(); await v.view.open('personal');
+  let release; v.state.holdWrite = new Promise(resolve => { release = resolve; });
+  v.el('profile-history').value='Original profile'; v.el('profile-history').fire('input');
+  v.el('profile-save').fire('click'); await tick();
+  v.el('profile-history').value='Newer profile'; v.el('profile-history').fire('input');
+  release(); await tick();
+  assert.equal(v.state.profile,'Original profile'); assert.equal(v.el('profile-history').value,'Newer profile'); assert.equal(v.dirty,true);
 });

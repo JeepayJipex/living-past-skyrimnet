@@ -5,6 +5,18 @@ String Function Registry()
     Return "LivingPast/Runtime/WritingRequests"
 EndFunction
 
+Bool Function HasAvailableSlot()
+    String registryFile = Registry()
+    Int slot = 0
+    While slot < 32
+        If JsonUtil.GetStringValue(registryFile, "slot" + slot, "") == ""
+            Return True
+        EndIf
+        slot += 1
+    EndWhile
+    Return False
+EndFunction
+
 Bool Function StartRequest(String requestId, String contextJson)
     If requestId == "" || contextJson == ""
         Return False

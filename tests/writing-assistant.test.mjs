@@ -47,3 +47,10 @@ test('cancellation discards a late response and keeps the original draft', async
   view.nodes['writing-cancel'].fire('click'); complete('Late response'); await tick();
   assert.equal(view.editor.value, 'Original draft'); assert.equal(view.nodes['writing-dialog'].hidden, true);
 });
+
+test('slot exhaustion is displayed and leaves the manual draft intact', async () => {
+  const view = setup(async () => { throw new Error('All 32 request slots are occupied. You can continue writing manually.'); });
+  view.assistant.open('personal', view.editor); view.nodes['writing-generate'].fire('click'); await tick();
+  assert.match(view.nodes['writing-status'].textContent, /32 request slots are occupied/);
+  assert.equal(view.editor.value, 'Original draft'); assert.equal(view.nodes['writing-accept'].disabled, true);
+});

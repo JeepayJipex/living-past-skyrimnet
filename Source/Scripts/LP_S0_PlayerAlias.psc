@@ -127,6 +127,10 @@ Function FamilyEvent(string frame)
         LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
         string writingContext = LP_FamilyBridge.GetWork("AIContext")
         StorageUtil.UnsetStringValue(Game.GetPlayer(), LP_FamilyBridge.Temp("AIContext"))
+        If writer && !writer.HasAvailableSlot()
+            SendFamilyResponse(id, op, "E", "The Scribe cannot generate: all 32 request slots are occupied. You can continue writing manually. See the Living Past documentation for recovery.")
+            Return
+        EndIf
         If writer && writer.StartRequest(id, writingContext)
             Return
         EndIf

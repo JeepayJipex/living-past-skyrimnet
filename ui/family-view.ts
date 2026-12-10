@@ -86,11 +86,11 @@ export class FamilyView {
     for (const input of [this.custom, this.history, this.shared, this.personalHistory, this.profile]) input.addEventListener('input', () => this.change());
     element('family-save').addEventListener('click', () => {
       if (this.activeId && this.selected?.id !== this.activeId) element('family-replace-confirm').hidden = false;
-      else void this.save();
+      else void this.measure('family_save', () => this.save());
     });
     element('family-replace-cancel').addEventListener('click', () => { element('family-replace-confirm').hidden = true; });
-    element('family-replace-accept').addEventListener('click', () => { element('family-replace-confirm').hidden = true; void this.save(); });
-    element('personal-save').addEventListener('click', () => void this.savePersonal());
+    element('family-replace-accept').addEventListener('click', () => { element('family-replace-confirm').hidden = true; void this.measure('family_save', () => this.save()); });
+    element('personal-save').addEventListener('click', () => void this.measure('personal_save', () => this.savePersonal()));
     element('profile-save').addEventListener('click', () => void this.saveProfile());
     element('profile-select').addEventListener('click', () => { this.profile.focus(); this.profile.select(); });
     element('profile-stop').addEventListener('click', () => { element('profile-stop-confirm').hidden = false; });
@@ -104,6 +104,17 @@ export class FamilyView {
     element('family-deactivate-accept').addEventListener('click', () => void this.deactivateOrigin());
   }
   receive(frame: string): void { this.client?.receive(frame); }
+  private async measure(name: string, operation: () => Promise<void>): Promise<void> {
+    const started = Date.now();
+    const previousClient = this.client;
+    const before = previousClient?.requestCount ?? 0;
+    try { await operation(); }
+    finally {
+      const client = this.client;
+      const messages = (client?.requestCount ?? 0) - (client === previousClient ? before : 0);
+      console.debug(`[LivingPast performance] operation=${name} elapsed_ms=${Date.now() - started} messages=${messages}`);
+    }
+  }
   private captureDraft(): void {
     if (!this.dirty) return;
     if (this.mode === 'personal') this.personalDraft = {history: this.personalHistory.value, profile: this.profile.value};
@@ -135,6 +146,9 @@ export class FamilyView {
     for (const button of this.panel.querySelectorAll<HTMLButtonElement>('button')) button.disabled = value;
   }
   async open(mode: 'families' | 'personal'): Promise<void> {
+    return this.measure(mode === 'families' ? 'family_list' : 'personal_load', () => this.openInternal(mode));
+  }
+  private async openInternal(mode: 'families' | 'personal'): Promise<void> {
     this.captureDraft(); this.close(true); this.mode = mode; const turn = ++this.generation;
     this.panel.hidden = false; this.browse.hidden = mode !== 'families'; this.editor.hidden = true; this.personal.hidden = mode !== 'personal';
     this.feedback.textContent = 'Loading your journal…'; this.setBusy(true);
@@ -220,7 +234,7 @@ export class FamilyView {
       emblem.className = 'family-emblem emblem-' + motif + ' accent-' + accent;
       emblem.setAttribute('aria-hidden', 'true');
       if (family.id === this.activeId) button.className += ' active-family';
-      button.append(emblem, title, detail, description); button.addEventListener('click', () => { this.captureDraft(); void this.choose(family); });
+      button.append(emblem, title, detail, description); button.addEventListener('click', () => { this.captureDraft(); void this.measure('family_open', () => this.choose(family)); });
       return button;
     }));
   }
@@ -261,15 +275,19 @@ export class FamilyView {
   private async save(): Promise<void> {
     const client = this.client; if (!client || !this.selected || this.busy) return;
     const role = this.role.value === 'custom' ? this.custom.value : this.role.value;
-    try { validateLabel(role); splitNarrative(this.history.value); if (this.shared.value) splitNarrative(this.shared.value); }
+    const history = this.history.value; const shared = this.shared.value;
+    try { validateLabel(role); splitNarrative(history); if (shared) splitNarrative(shared); }
     catch (error) { this.feedback.textContent = String(error); return; }
     const turn = this.generation; this.setBusy(true);
     try {
-      await client.write('Role', role); await client.write('History', this.history.value); await client.write('SharedPersonal', this.shared.value);
+      await client.write('Role', role); await client.write('History', history); await client.write('SharedPersonal', shared);
       const result = await client.request('K', String(this.revision));
       if (turn !== this.generation) return;
       if (!/^\d+$/.test(result) || Number(result) !== this.revision + 1) throw new Error('Unexpected origin revision');
-      this.revision = Number(result); this.activeId = this.selected.id; this.cachedProfile = false; this.familyDrafts.delete(this.selected.id); this.clean();
+      this.revision = Number(result); this.activeId = this.selected.id; this.cachedProfile = false; this.familyDrafts.delete(this.selected.id);
+      const currentRole = this.role.value === 'custom' ? this.custom.value : this.role.value;
+      this.dirty = currentRole !== role || this.history.value !== history || this.shared.value !== shared;
+      this.updateDirty();
       this.deactivate.hidden = false; this.key.hidden = await client.request('G', 'key') !== '1';
       this.feedback.textContent = 'Your family origin is active. Save your game to keep it.';
     } catch (error) { if (turn === this.generation) this.feedback.textContent = `Could not confirm activation. Reopen to check your saved origin. ${String(error)}`; }
@@ -277,35 +295,37 @@ export class FamilyView {
   }
   private async savePersonal(): Promise<void> {
     const client = this.client; if (!client || this.busy) return;
-    try { if (this.personalHistory.value) splitNarrative(this.personalHistory.value); }
+    const submitted = this.personalHistory.value;
+    try { if (submitted) splitNarrative(submitted); }
     catch (error) { this.feedback.textContent = String(error); return; }
     const turn = this.generation; this.setBusy(true);
     try {
-      await client.write('Personal', this.personalHistory.value);
+      await client.write('Personal', submitted);
       const revision = await client.request('P', String(this.personalRevision));
       if (Number(revision) !== this.personalRevision + 1) throw new Error('Unexpected backstory revision');
       this.personalRevision = Number(revision);
       if (turn !== this.generation) return;
-      this.savedPersonal = this.personalHistory.value; this.knownPersonal = this.savedPersonal;
-      this.personalDraft = this.profile.value !== this.savedProfile ? {history: this.savedPersonal, profile: this.profile.value} : undefined;
-      this.dirty = this.profile.value !== this.savedProfile; this.updateDirty();
+      this.savedPersonal = submitted; this.knownPersonal = submitted;
+      this.dirty = this.personalHistory.value !== this.savedPersonal || this.profile.value !== this.savedProfile;
+      this.personalDraft = this.dirty ? {history: this.personalHistory.value, profile: this.profile.value} : undefined; this.updateDirty();
       this.feedback.textContent = 'Your backstory is saved. Save your game to keep it.';
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) this.setBusy(false);
   }
   private async saveProfile(): Promise<void> {
     const client = this.client; if (!client || this.busy) return;
-    try { if (this.profile.value) splitNarrative(this.profile.value); }
+    const submitted = this.profile.value;
+    try { if (submitted) splitNarrative(submitted); }
     catch (error) { this.feedback.textContent = String(error); return; }
     const turn = this.generation; this.setBusy(true);
     try {
-      await client.write('Profile', this.profile.value);
+      await client.write('Profile', submitted);
       const revision = await client.request('U', String(this.profileRevision));
       if (turn !== this.generation) return;
       if (Number(revision) !== this.profileRevision + 1) throw new Error('Unexpected profile revision');
-      this.profileRevision = Number(revision); this.savedProfile = this.profile.value;
-      this.personalDraft = this.personalHistory.value !== this.savedPersonal ? {history: this.personalHistory.value, profile: this.savedProfile} : undefined;
-      this.dirty = this.personalHistory.value !== this.savedPersonal; this.updateDirty();
+      this.profileRevision = Number(revision); this.savedProfile = submitted;
+      this.dirty = this.personalHistory.value !== this.savedPersonal || this.profile.value !== this.savedProfile;
+      this.personalDraft = this.dirty ? {history: this.personalHistory.value, profile: this.profile.value} : undefined; this.updateDirty();
       this.feedback.textContent = 'Your Living Past profile is active. Save your game to keep it.';
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) this.setBusy(false);

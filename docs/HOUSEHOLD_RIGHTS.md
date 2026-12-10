@@ -2,6 +2,8 @@
 
 Claim or relinquish rights in **My Family → Members & home** after activating a supported origin. Request the house key separately. Save the game after changing either setting.
 
+The family history may be left blank when activating or replacing an origin. Changing origins relinquishes the previous household's recorded rights and keeps any already received keys in inventory. A retained key can still open its door. Skyrim evaluates ownership of objects separately.
+
 ## Skyrim SE record evidence
 
 SSEEdit 4.1.5f was used on the relevant records and their winning override chains from a local Skyrim SE 1.6.1170 modded load order. The selected records were also cross-checked against the enabled plugin files. IDs below are hex local IDs in `Skyrim.esm`. An override retains the original form identity. Placed references with no EditorID are identified by their base EditorID.

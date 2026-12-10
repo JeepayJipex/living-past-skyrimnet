@@ -143,9 +143,14 @@ Function FamilyEvent(string frame)
     familyOperationBusy = True
     string response = LP_FamilyBridge.Run(op, StringUtil.Substring(frame, 32))
     familyOperationBusy = False
-    Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count)
     string status = StringUtil.Substring(response, 0, 1)
     string value = StringUtil.Substring(response, 2)
+    string outcome = " response_status=" + status
+    ; These replies contain only fixed outcomes and revisions.
+    If op == "H" || op == "K" || op == "X"
+        outcome += " outcome=" + value
+    EndIf
+    Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count + outcome)
     SendFamilyResponse(id, op, status, value)
 EndFunction
 

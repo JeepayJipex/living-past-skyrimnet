@@ -322,13 +322,14 @@ export class FamilyView {
     action.textContent = this.rightsAction === 'claim' ? 'Claim household rights' : 'Relinquish household rights';
     element('household-save-reminder').hidden = !this.rightsAction;
   }
-  private async refreshRights(client: FamilyClient, turn: number): Promise<void> {
-    if (this.selected?.id !== this.activeId) return;
-    const status = await client.request('H', 'status').catch(() => 'error');
+  private async refreshRights(client: FamilyClient, turn: number): Promise<string> {
+    if (this.selected?.id !== this.activeId) return 'unavailable';
+    const status = await client.request('H', 'status').then(value => value.toLowerCase(), () => 'error');
     if (turn === this.generation) this.renderRights(status);
+    return status;
   }
   private applyOriginResult(result: string, previous: string, next: string): string {
-    const match = /^(\d+)(?:\|(partial|preserved))?$/.exec(result);
+    const match = /^(\d+)(?:\|(partial|preserved))?$/.exec(result.toLowerCase());
     if (!match || Number(match[1]) !== this.revision + 1) throw new Error('Unexpected origin revision');
     this.revision = Number(match[1]);
     this.activeId = next;
@@ -345,12 +346,18 @@ export class FamilyView {
     element('household-confirm').hidden = true;
     this.setBusy(true);
     try {
-      const result = await client.request('H', `${action}|${this.revision}|${familyId}`);
+      let result = (await client.request('H', `${action}|${this.revision}|${familyId}`)).toLowerCase();
       if (turn !== this.generation) return;
       if (action === 'claim' && ['active', 'existing', 'partial', 'changed'].includes(result)) this.recordedRightsFamily = familyId;
       if (['released', 'preserved'].includes(result)) this.recordedRightsFamily = '';
-      if (this.selected) await this.refreshRights(client, turn);
-      else this.renderFamilies();
+      if (!this.selected) {
+        this.renderFamilies();
+      } else if (action === 'claim' && (result === 'active' || result === 'existing')) {
+        this.renderRights(result);
+      } else {
+        const status = await this.refreshRights(client, turn);
+        if (action === 'claim' && result === 'partial' && (status === 'active' || status === 'existing')) result = status;
+      }
       if (turn !== this.generation) return;
       const messages: Readonly<Record<string, string>> = {
         active: 'Household rights claimed.',
@@ -364,7 +371,7 @@ export class FamilyView {
         if (this.selected) element('household-save-reminder').hidden = false;
         else output.textContent += ' Save your game to keep this change.';
       } else {
-        output.textContent = 'The requested change could not be confirmed.';
+        output.textContent = Object.hasOwn(rightsLabels, result) ? rightsLabels[result] : 'The requested change could not be confirmed.';
       }
     } catch (error) {
       if (turn === this.generation) output.textContent = String(error);
@@ -376,7 +383,7 @@ export class FamilyView {
     const client = this.client; if (!client || !this.selected || this.busy) return;
     const role = this.role.value === 'custom' ? this.custom.value : this.role.value;
     const history = this.history.value; const shared = this.shared.value;
-    try { validateLabel(role); splitNarrative(history); if (shared) splitNarrative(shared); }
+    try { validateLabel(role); if (history) splitNarrative(history); if (shared) splitNarrative(shared); }
     catch (error) { this.feedback.textContent = String(error); return; }
     const turn = this.generation; this.setBusy(true);
     try {
@@ -389,11 +396,11 @@ export class FamilyView {
       this.dirty = currentRole !== role || this.history.value !== history || this.shared.value !== shared;
       this.updateDirty();
       this.deactivate.hidden = false;
-      const keyStatus = await client.request('G', 'key');
-      if (turn !== this.generation) return;
-      this.renderKey(keyStatus);
       element('family-location').textContent = this.selected.location + ' · Active origin';
       this.feedback.textContent = 'Your family origin is active. Save your game to keep it.' + cleanup;
+      const keyStatus = await client.request('G', 'key').catch(() => '');
+      if (turn !== this.generation) return;
+      this.renderKey(keyStatus);
       await this.refreshRights(client, turn);
     } catch (error) { if (turn === this.generation) this.feedback.textContent = `Could not confirm activation. Reopen to check your saved origin. ${String(error)}`; }
     if (turn === this.generation) this.setBusy(false);

@@ -34,13 +34,13 @@
 {% set familyPersonal = papyrus_util("GetStringValue", player.UUID, personalKey, "") %}
 {% set familyPersonal = replace(replace(replace(replace(replace(familyPersonal, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
 {% if length(familyId) > 0 and familyRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Family.Revision", 0) %}
-## Your family history with the player
+## Your family relationship with the player
 Your family is {{ replace(replace(familyName, "[", "("), "]", ")") }}. {{ replace(replace(familyContext, "[", "("), "]", ")") }}
-The player describes their place in your family as {{ replace(replace(familyRole, "[", "("), "]", ")") }}.
-{{ replace(replace(familyHistory, "[", "("), "]", ")") }}
+You know the player as a member of your family. Their established role in the family is: {{ replace(replace(familyRole, "[", "("), "]", ")") }}.
+Treat this saved family origin as authoritative for membership when your general biography omits it.
+{% if length(familyHistory) > 0 %}{{ replace(replace(familyHistory, "[", "("), "]", ")") }}{% endif %}
 {% if length(familyPersonal) > 0 %}The player has also shared this personal history with your family:
 {{ replace(replace(familyPersonal, "[", "("), "]", ")") }}{% endif %}
-Let this history inform your tone and relevant memories naturally.
 {% endif %}
 {% endif %}
 {% endif %}

@@ -11,6 +11,13 @@
     "description": {"type": "string", "minLength": 1, "maxLength": 1024},
     "location": {"type": "string", "minLength": 1, "maxLength": 128},
     "requiredPlugins": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/plugin"}},
+    "visual": {
+      "type": "object",
+      "properties": {
+        "emblem": {"enum": ["sun", "anvil", "briar", "waves", "split-shield", "snowflake", "wheat", "scales", "hearth", "knot", "forge"]},
+        "accent": {"enum": ["gold", "silver", "red", "teal", "ice", "bronze"]}
+      }
+    },
     "catalog": {
       "type": "object",
       "properties": {

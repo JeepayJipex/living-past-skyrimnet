@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isCrestMotif, isCrestAccent } from '../ui/heraldry.ts';
 
 const byteLength = value => Buffer.byteLength(value, 'utf8');
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -14,6 +15,13 @@ export function validatePack(pack) {
   if (!text(pack.id, 96) || !/^[a-z0-9][a-z0-9_-]*\.[a-z0-9][a-z0-9._-]*$/.test(pack.id)) errors.push('id must be a lowercase author-qualified identifier');
   for (const [field, max] of [['name', 96], ['description', 1024], ['location', 128]]) {
     if (!text(pack[field], max)) errors.push(`${field} must be nonempty text of at most ${max} UTF-8 bytes`);
+  }
+  if (pack.visual !== undefined) {
+    if (!object(pack.visual)) errors.push('visual must be an object');
+    else {
+      if (pack.visual.emblem !== undefined && (typeof pack.visual.emblem !== 'string' || !isCrestMotif(pack.visual.emblem))) errors.push('Unknown visual.emblem');
+      if (pack.visual.accent !== undefined && (typeof pack.visual.accent !== 'string' || !isCrestAccent(pack.visual.accent))) errors.push('Unknown visual.accent');
+    }
   }
   if (pack.catalog !== undefined) {
     if (!object(pack.catalog)) errors.push('catalog must be an object');

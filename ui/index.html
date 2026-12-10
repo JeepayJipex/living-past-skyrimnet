@@ -24,46 +24,71 @@
         </header>
         <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
           <div id="family-panel" hidden>
-            <div id="family-browse">
-              <p class="eyebrow">Blood &amp; Belonging</p>
-              <h2>The Family Register</h2>
-              <button id="family-open-active" class="secondary" type="button" hidden></button>
-              <div id="missing-family" hidden>
-                <p>
-                  Your saved family pack is unavailable. Your origin is
-                  preserved.
-                </p>
-                <button id="missing-deactivate" class="secondary" type="button">
-                  Deactivate saved origin
-                </button>
-              </div>
-              <div id="household-recovery" hidden>
-                <p class="hint">A previous household rights change still needs attention.</p>
-                <button id="household-recover" class="secondary" type="button">
-                  Retry relinquishing rights
-                </button>
-              </div>
-              <div class="register-filters">
-                <label>Search families <input id="family-search" type="search" placeholder="Family name, place or keyword" /></label>
-                <label>Hold or region <select id="family-region"><option value="">All regions</option></select></label>
-                <label>Family type <select id="family-category"><option value="">All types</option></select></label>
-                <button id="family-clear-filters" class="secondary" type="button">Clear filters</button>
-              </div>
-              <p id="family-catalog-problem" class="feedback" role="status"></p>
-              <button id="family-retry" class="secondary" type="button" hidden>Retry register</button>
-              <div class="register-results">
-              <p id="family-results" class="hint" role="status"></p>
-              <nav id="family-pagination" class="register-pagination" aria-label="Family register pages" hidden>
-                <button id="family-previous" class="secondary" type="button">Previous</button>
-                <span id="family-page" aria-live="polite"></span>
-                <button id="family-next" class="secondary" type="button">Next</button>
-              </nav>
-              </div>
-              <div id="families"></div>
-            </div>
+            <div id="family-layout" class="family-layout" hidden>
+              <aside class="family-sidebar" aria-labelledby="family-chapter">
+                <p class="eyebrow">Chapter II</p>
+                <h2 id="family-chapter">Blood &amp; Belonging</h2>
+                <nav aria-label="Blood and Belonging">
+                  <button id="family-open-register" type="button" aria-current="page">The Family Register</button>
+                  <button id="family-nav-origin" type="button" hidden>My active origin</button>
+                </nav>
+                <section class="family-current" aria-labelledby="family-current-label">
+                  <p id="family-current-label" class="eyebrow">Current origin</p>
+                  <p id="family-origin-state" class="hint">No active origin</p>
+                  <button id="family-open-active" type="button" hidden>
+                    <span id="family-origin-crest"></span>
+                    <span><strong id="family-origin-name"></strong><small id="family-origin-place"></small></span>
+                    <span class="origin-open-label">Open family journal <span aria-hidden="true">›</span></span>
+                  </button>
+                  <div id="missing-family" class="register-notice" hidden>
+                    <p>Pack unavailable. Your saved origin is preserved.</p>
+                    <button id="missing-deactivate" class="secondary" type="button">Deactivate saved origin</button>
+                  </div>
+                  <div id="household-recovery" class="register-notice" hidden>
+                    <p>Previous household rights need attention.</p>
+                    <button id="household-recover" class="secondary" type="button">Retry relinquishing rights</button>
+                  </div>
+                </section>
+                <p class="sidebar-footer">Your chronicle · Current playthrough</p>
+              </aside>
+              <div id="family-content" class="family-content">
+                <div id="family-browse">
+                  <header class="register-heading">
+                    <p class="eyebrow">Roots of Skyrim</p>
+                    <h2>The Family Register</h2>
+                    <p>Find the people and places that shaped your past.</p>
+                  </header>
+                  <div class="register-filters">
+                    <label>Search families <input id="family-search" type="search" placeholder="Families or places…" /></label>
+                    <label>Region <select id="family-region"><option value="">All regions</option></select></label>
+                    <label>Type <select id="family-category"><option value="">All types</option></select></label>
+                    <label>Sort <select id="family-sort"><option value="az">A–Z</option><option value="za">Z–A</option></select></label>
+                  </div>
+                  <div id="family-loading" class="register-loading" hidden>
+                    <p id="family-progress-text" role="status">Loading the register…</p>
+                    <progress id="family-progress" aria-label="Family register loading progress"></progress>
+                  </div>
+                  <div id="family-catalog-notice" class="register-notice register-notice-inline" hidden>
+                    <p id="family-catalog-problem" class="feedback" role="status"></p>
+                    <button id="family-retry" class="secondary" type="button">Retry register</button>
+                  </div>
+                  <div id="families" tabindex="0" role="group" aria-label="Family results"></div>
+                  <div class="register-results">
+                    <p id="family-results" class="hint" role="status"></p>
+                    <button id="family-clear-filters" class="secondary" type="button">Clear filters</button>
+                    <nav id="family-pagination" class="register-pagination" aria-label="Family register pages" hidden>
+                      <button id="family-previous" class="secondary" type="button">Previous</button>
+                      <span id="family-page" aria-live="polite"></span>
+                      <button id="family-next" class="secondary" type="button">Next</button>
+                    </nav>
+                  </div>
+                </div>
             <div id="family-editor" hidden>
-              <p id="family-location" class="eyebrow ink"></p>
-              <h2 id="family-name"></h2>
+              <div id="family-detail-scroll">
+              <div class="family-detail-heading">
+                <div id="family-detail-crest"></div>
+                <div><p id="family-location" class="eyebrow ink"></p><h2 id="family-name" tabindex="-1"></h2></div>
+              </div>
               <p id="family-description"></p>
               <nav class="section-tabs" id="family-tabs">
                 <button
@@ -221,6 +246,7 @@
                 <h3>Family members</h3>
                 <ul id="family-members"></ul>
               </div>
+              </div>
               <div class="actions sticky-actions">
                 <button id="family-save" type="button">Save and activate</button
                 ><button id="family-deactivate" class="secondary" type="button">
@@ -228,6 +254,8 @@
                 ><button id="family-back" class="secondary" type="button">
                   Browse families
                 </button>
+              </div>
+            </div>
               </div>
             </div>
             <div id="personal-editor" hidden>

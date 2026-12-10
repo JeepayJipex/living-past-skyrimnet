@@ -134,8 +134,8 @@
     }
   ],
   "visual": {
-    "emblem": "forge",
-    "accent": "gold"
+    "emblem": "anvil",
+    "accent": "bronze"
   },
   "catalog": {
     "region": "Reach",

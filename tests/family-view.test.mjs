@@ -15,6 +15,7 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   querySelectorAll() { return []; }
   setAttribute() {}
+  removeAttribute() {}
   focus() {}
   fire(type) { this.listeners[type]?.(); }
 }
@@ -86,7 +87,7 @@ function setup(initial = {}) {
     open(target) { state.context = this.context(target, '', '', 'generate'); }
     close() {}
   }
-  const context = {WritingAssistant, FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
+  const context = {makeCrest: () => new Element(), WritingAssistant, FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
   runInNewContext(js, context);
   let dirty = false;
   const view = new context.View(action => action(), value => { dirty = value; });

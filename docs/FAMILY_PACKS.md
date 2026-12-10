@@ -26,6 +26,6 @@ All fields in the optional `catalog` object are independently optional. Older pa
 | `keywords` | 128 | Space-separated phrases used for local search. |
 | `provenance` | 16 | Omit for a community pack or use `community`. Bundled packs use `official` under the reserved `jeepayjipex.` namespace. |
 
-The optional `visual` object supports the original `sun`, `forge` and `knot` motifs and the `gold`, `silver` and `red` accents. Metadata and decoration never confer any home access. A pack without a verified residence can use `No single residence recorded` as its home name.
+The optional `visual` object supports `sun`, `anvil`, `briar`, `waves`, `split-shield`, `snowflake`, `wheat`, `scales`, `hearth` and `knot`. The legacy `forge` ID renders the anvil. Accents are `gold`, `silver`, `red`, `teal`, `ice` and `bronze`. The author validator checks these IDs. Installed packs with omitted or unknown values display a knot or gold fallback for that field. Crests are decorative interpretations and are rendered from local artwork. Metadata and decoration never confer any home access. A pack without a verified residence can use `No single residence recorded` as its home name.
 
 The journal indexes files at load or on first registry access and can rebuild the index with **Retry register** after skipped packs are corrected. A corrupt file, missing required master or repeated ID is isolated. Skipped files are identified in the Papyrus log. Unresolved placed actors are marked unavailable in family details.

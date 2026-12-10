@@ -1,4 +1,5 @@
 import { FamilyClient, type FamilySummary } from './family-client';
+import { makeCrest } from './heraldry';
 import { WritingAssistant } from './writing-assistant';
 import type { WritingAction, WritingTarget } from './writing-session';
 import { bytes } from './protocol';
@@ -38,6 +39,8 @@ export class FamilyView {
   private page = 0;
   private pageCount = 0;
   private catalogProblem = '';
+  private catalogTotal = 0;
+  private layout = element<HTMLElement>('family-layout');
   private readonly writing: WritingAssistant;
   private writingAbort?: AbortController;
   private selected?: Family;
@@ -151,10 +154,10 @@ export class FamilyView {
     const retain = preserveDrafts && this.cachedIndex && !this.busy && !!this.client;
     ++this.generation; this.writing.close();
     if (!retain) { this.client?.close(); this.client = undefined; this.cachedIndex = false; this.cachedProfile = false; }
-    this.panel.hidden = true; this.editor.hidden = true; this.personal.hidden = true;
+    this.panel.hidden = true; this.layout.hidden = true; this.editor.hidden = true; this.personal.hidden = true;
     this.confirmation.hidden = true; element('family-replace-confirm').hidden = true; this.history.value = ''; this.shared.value = '';
     this.personalHistory.value = ''; this.profile.value = ''; this.custom.value = ''; this.selected = undefined;
-    if (!retain) { this.families = []; this.activeId = ''; this.activeWriting = undefined; this.knownPersonal = ''; this.recordedRightsFamily = ''; this.catalogProblem = ''; }
+    if (!retain) { this.families = []; this.activeId = ''; this.activeWriting = undefined; this.knownPersonal = ''; this.recordedRightsFamily = ''; this.catalogProblem = ''; this.catalogTotal = 0; }
     this.selectedWriting = undefined;
     if (!preserveDrafts) { this.navigation++; this.page = 0; this.resetFilters(); }
     this.dirty = false; this.busy = false;
@@ -187,11 +190,14 @@ export class FamilyView {
     this.captureDraft();
     if (refresh) this.cachedIndex = false;
     this.close(true); this.mode = mode; const turn = ++this.generation;
-    this.panel.hidden = false; this.browse.hidden = mode !== 'families'; this.editor.hidden = true; this.personal.hidden = mode !== 'personal';
-    this.feedback.textContent = 'Loading your journal…';
-    if (!this.cachedIndex && mode === 'families') this.renderFamilies();
+    this.panel.hidden = false; this.layout.hidden = mode !== 'families'; this.browse.hidden = mode !== 'families'; this.editor.hidden = true; this.personal.hidden = mode !== 'personal';
+    this.feedback.textContent = mode === 'personal' ? 'Loading your journal…' : '';
+    if (!this.cachedIndex && mode === 'families') {
+      this.registerProgress(0);
+      this.renderFamilies();
+    }
     this.setBusy(true);
-    if (!window.magelight) { this.feedback.textContent = 'Available in Skyrim.'; this.setBusy(false); return; }
+    if (!window.magelight) { element('family-loading').hidden = true; this.feedback.textContent = 'Available in Skyrim.'; this.setBusy(false); return; }
     const client = this.client ?? new FamilyClient(randomSession(), frame => window.magelight!.send('lpEvent', frame));
     this.client = client;
     try {
@@ -249,9 +255,10 @@ export class FamilyView {
         this.cachedProfile = true;
       } else {
         this.families = [];
+        this.catalogTotal = Math.max(0, count);
         let unavailable = 0;
         for (let cursor = 0; cursor < count;) {
-          this.feedback.textContent = 'Loading the register… ' + cursor + ' / ' + count;
+          this.registerProgress(cursor, count);
           const page = await client.familyPage(cursor, count);
           if (turn !== this.generation) return;
           this.families.push(...page.entries);
@@ -259,7 +266,7 @@ export class FamilyView {
           cursor = page.next;
         }
         this.cachedIndex = count >= 0;
-        this.catalogProblem = count < 0 ? 'The game could not index the family folder. Retry the register.' : unavailable ? unavailable + ' family packs could not be loaded. See the Papyrus log for details.' : '';
+        this.catalogProblem = count < 0 ? 'The game could not index the family folder.' : unavailable ? this.families.length + ' loaded of ' + count + ' · ' + unavailable + ' skipped.' : '';
         this.renderFamilies();
         this.reportSummary(!!this.knownPersonal, this.families.find(family => family.id === this.activeId)?.name ?? (this.activeId ? 'Saved origin unavailable' : ''));
       }
@@ -268,10 +275,17 @@ export class FamilyView {
     } catch (error) {
       if (turn === this.generation) {
         this.feedback.textContent = String(error);
-        if (mode === 'families') { this.catalogProblem = 'The register could not finish loading.'; this.renderFamilies(); }
+        if (mode === 'families') {
+          const count = this.catalogTotal ? ' ' + this.families.length + ' loaded of ' + this.catalogTotal + '.' : '';
+          this.catalogProblem = 'The register could not finish loading.' + count;
+          this.renderFamilies();
+        }
       }
     }
-    if (turn === this.generation) this.setBusy(false);
+    if (turn === this.generation) {
+      element('family-loading').hidden = true;
+      this.setBusy(false);
+    }
   }
   private writingContext(target: WritingTarget, draft: string, guidance: string, action: WritingAction) {
     const personal = target === 'personal' || target === 'profile';
@@ -292,9 +306,17 @@ export class FamilyView {
     this.input('family-search').value = '';
     this.input('family-region').value = '';
     this.input('family-category').value = '';
+    this.input('family-sort').value = 'az';
+  }
+  private registerProgress(cursor: number, total?: number): void {
+    element('family-loading').hidden = false;
+    const bar = element<HTMLProgressElement>('family-progress');
+    if (total) { bar.max = total; bar.value = cursor; }
+    else bar.removeAttribute('value');
+    element('family-progress-text').textContent = total ? 'Loading the register… ' + cursor + ' / ' + total : 'Indexing family packs…';
   }
   private bindRegister(): void {
-    for (const [id, event] of [['family-search', 'input'], ['family-region', 'change'], ['family-category', 'change']]) {
+    for (const [id, event] of [['family-search', 'input'], ['family-region', 'change'], ['family-category', 'change'], ['family-sort', 'change']]) {
       element(id).addEventListener(event, () => { this.page = 0; this.renderFamilies(); });
     }
     element('family-clear-filters').addEventListener('click', () => {
@@ -303,10 +325,19 @@ export class FamilyView {
     element('family-previous').addEventListener('click', () => this.movePage(-1));
     element('family-next').addEventListener('click', () => this.movePage(1));
     element('family-retry').addEventListener('click', () => void this.openInternal('families', true));
-    element('family-open-active').addEventListener('click', () => {
-      const active = this.families.find(family => family.id === this.activeId);
-      if (active) void this.measure('family_open', () => this.choose(active));
-    });
+    element('family-open-register').addEventListener('click', () => { if (!this.busy) this.showBrowse(); });
+    for (const id of ['family-open-active', 'family-nav-origin']) {
+      element(id).addEventListener('click', () => {
+        const active = this.families.find(family => family.id === this.activeId);
+        if (!active || this.busy) return;
+        if (this.selected?.id === active.id && !this.editor.hidden) {
+          element('family-name').focus();
+          return;
+        }
+        this.captureDraft();
+        void this.measure('family_open', () => this.choose(active));
+      });
+    }
   }
   private movePage(offset: number): void {
     this.page += offset;
@@ -315,7 +346,7 @@ export class FamilyView {
     if (current.disabled) element(offset < 0 ? 'family-next' : 'family-previous').focus();
   }
   private updateRegisterControls(): void {
-    for (const id of ['family-search', 'family-region', 'family-category']) this.input(id).disabled = this.busy;
+    for (const id of ['family-search', 'family-region', 'family-category', 'family-sort']) this.input(id).disabled = this.busy;
     const previous = element<HTMLButtonElement>('family-previous');
     const next = element<HTMLButtonElement>('family-next');
     previous.disabled = this.busy || this.page === 0;
@@ -332,60 +363,90 @@ export class FamilyView {
     }));
     select.value = values.includes(previous) ? previous : '';
   }
-  private renderFamilies(): void {
+  private renderSidebar(): void {
     const active = this.families.find(family => family.id === this.activeId);
+    const originLink = element('family-nav-origin');
+    const registerLink = element('family-open-register');
+    originLink.hidden = !active;
     element('family-open-active').hidden = !active;
-    element('family-open-active').textContent = active ? 'Open active origin · ' + active.name : '';
+    const originState = element('family-origin-state');
+    originState.hidden = !!active;
+    originState.textContent = this.activeId ? 'Saved origin' : !this.cachedIndex && !this.catalogProblem ? 'Reading saved origin…' : 'No active origin';
+    element('family-origin-name').textContent = active?.name ?? '';
+    element('family-origin-place').textContent = active?.location ?? '';
+    element('family-origin-crest').replaceChildren(...(active ? [makeCrest(active.emblem, active.accent)] : []));
     element('missing-family').hidden = (!this.cachedIndex && !this.catalogProblem) || !this.activeId || !!active;
     element('household-recovery').hidden = !this.recordedRightsFamily || (this.recordedRightsFamily === this.activeId && !!active);
+    registerLink.setAttribute('aria-current', this.browse.hidden ? 'false' : 'page');
+    originLink.setAttribute('aria-current', active && this.selected?.id === active.id && !this.editor.hidden ? 'page' : 'false');
+  }
+  private renderFamilies(): void {
+    this.renderSidebar();
+    element('family-catalog-notice').hidden = !this.catalogProblem;
     element('family-retry').hidden = !this.catalogProblem;
     element('family-catalog-problem').textContent = this.catalogProblem;
+    if (!this.cachedIndex && !this.catalogProblem) {
+      element('families').hidden = true;
+      element('families').replaceChildren();
+      element('family-pagination').hidden = true;
+      element('family-results').textContent = '';
+      return;
+    }
     this.updateFilterOptions('family-region', 'All regions', this.families.map(family => family.region || 'Unclassified'));
     this.updateFilterOptions('family-category', 'All types', this.families.map(family => family.category || 'Unclassified'));
     const terms = this.input('family-search').value.toLocaleLowerCase('en').trim().split(/\s+/).filter(Boolean);
     const region = this.input('family-region').value;
     const category = this.input('family-category').value;
+    const direction = this.input('family-sort').value === 'za' ? -1 : 1;
     const results = this.families.filter(family => {
       const searchable = [family.name, family.location, family.region, family.keywords].join(' ').toLocaleLowerCase('en');
       return (!region || (family.region || 'Unclassified') === region)
         && (!category || (family.category || 'Unclassified') === category)
         && terms.every(term => searchable.includes(term));
-    }).sort((left, right) => left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id, 'en'));
-    const pageSize = window.innerHeight < 850 ? 6 : 8;
+    }).sort((left, right) => direction * (left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id, 'en')));
+    const pageSize = 6;
     this.pageCount = Math.ceil(results.length / pageSize);
     this.page = Math.max(0, Math.min(this.page, this.pageCount - 1));
     element('family-pagination').hidden = this.pageCount <= 1;
     element('family-page').textContent = (this.page + 1) + ' / ' + this.pageCount;
     const count = element('family-results');
     count.textContent = this.cachedIndex || this.catalogProblem
-      ? results.length ? results.length + ' of ' + this.families.length + ' families · A–Z'
+      ? results.length ? results.length + ' of ' + this.families.length + ' families · ' + (direction === 1 ? 'A–Z' : 'Z–A')
         : this.families.length ? 'No families match these filters.' : 'No family packs are available.'
       : '';
     const container = element<HTMLElement>('families');
+    container.hidden = !results.length;
     container.replaceChildren(...results.slice(this.page * pageSize, (this.page + 1) * pageSize).map(family => {
-      const button = document.createElement('button'); button.className = 'person family-entry'; button.type = 'button';
+      const button = document.createElement('button');
+      button.className = 'family-entry';
+      button.type = 'button';
       button.disabled = this.busy;
-      const title = document.createElement('span'); title.textContent = family.name;
-      const detail = document.createElement('small'); detail.textContent = family.location + ' · ' + (family.category || 'Unclassified');
+      const title = document.createElement('strong');
+      title.textContent = family.name;
+      const detail = document.createElement('small');
+      detail.textContent = family.location + ' · ' + (family.category || 'Unclassified');
       const status = document.createElement('small');
-      status.textContent = [family.id === this.activeId ? 'Active origin' : '', family.provenance !== 'official' ? 'Community pack' : ''].filter(Boolean).join(' · ');
-      status.hidden = !status.textContent;
-      const emblem = document.createElement('i');
-      const motif = ['sun', 'forge', 'knot'].includes(family.emblem) ? family.emblem : 'knot';
-      const accent = ['gold', 'silver', 'red'].includes(family.accent) ? family.accent : 'gold';
-      emblem.className = 'family-emblem emblem-' + motif + ' accent-' + accent;
-      emblem.setAttribute('aria-hidden', 'true');
+      status.className = 'family-card-status';
+      status.textContent = [family.id === this.activeId ? 'Active origin' : '', family.provenance !== 'official' ? 'Community pack' : ''].filter(Boolean).join(' · ') || 'View family';
       if (family.id === this.activeId) button.className += ' active-family';
-      const copy = document.createElement('div'); copy.append(title, detail, status);
-      button.append(emblem, copy);
+      const copy = document.createElement('span');
+      copy.append(title, detail, status);
+      const chevron = document.createElement('span');
+      chevron.className = 'register-chevron';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '›';
+      button.append(makeCrest(family.emblem, family.accent), copy, chevron);
       button.addEventListener('click', () => { this.captureDraft(); void this.measure('family_open', () => this.choose(family)); });
       return button;
     }));
+    container.scrollTop = 0;
     this.updateRegisterControls();
   }
   private showBrowse(): void {
     this.captureDraft(); this.clean(); this.selected = undefined; this.selectedWriting = undefined; this.editor.hidden = true; this.browse.hidden = false;
-    this.feedback.textContent = ''; this.renderFamilies(); element('family-search').focus();
+    this.feedback.textContent = ''; this.renderFamilies();
+    element('family-content').scrollTop = 0;
+    element('family-search').focus();
   }
   private async choose(family: Family): Promise<void> {
     const client = this.client; if (!client || this.busy) return;
@@ -401,6 +462,9 @@ export class FamilyView {
       if (turn !== this.generation) return;
       this.selectedWriting = {id: family.id, name: family.name, description, members: members.join(', ')};
       this.selected = family; this.browse.hidden = true; this.editor.hidden = false;
+      this.renderSidebar();
+      element('family-detail-scroll').scrollTop = 0;
+      element('family-detail-crest').replaceChildren(makeCrest(family.emblem, family.accent));
       element('family-name').textContent = family.name;
       element('family-location').textContent = family.location + (family.id === this.activeId ? ' · Active origin' : '');
       element('family-description').textContent = description; element('family-home').textContent = home;
@@ -421,7 +485,7 @@ export class FamilyView {
     } catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }
     if (turn === this.generation) {
       this.setBusy(false);
-      if (!this.editor.hidden) element('family-back').focus();
+      if (!this.editor.hidden) element('family-name').focus();
     }
   }
   private renderKey(status: string): void {
@@ -453,6 +517,7 @@ export class FamilyView {
     this.activeId = next;
     this.activeWriting = undefined;
     if (previous !== next && this.recordedRightsFamily === previous && match[2] !== 'partial') this.recordedRightsFamily = '';
+    this.renderSidebar();
     if (match[2] === 'partial') return ' Previous household rights need attention. Open Browse families to retry.';
     if (match[2] === 'preserved') return ' Existing or externally changed household membership was preserved.';
     return '';

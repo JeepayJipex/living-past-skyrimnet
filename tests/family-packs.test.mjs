@@ -61,3 +61,18 @@ test('accepts a legacy pack and isolates malformed metadata and corrupt files in
     assert.match(results.find(result=>result.file==='invalid-metadata.json').errors[0],/catalog.keywords/);
   } finally { await rm(directory,{recursive:true,force:true}); }
 });
+
+test('major clan metadata selects six distinct original crests and keeps legacy aliases valid', async () => {
+  const motifs = new Map([
+    ['battle-born','sun'], ['gray-mane','anvil'], ['black-briar','briar'],
+    ['cruel-sea','waves'], ['shatter-shield','split-shield'], ['snow-shod','snowflake'],
+  ]);
+  for (const [file, emblem] of motifs) {
+    const pack = JSON.parse(await readFile(new URL('../families/' + file + '.json', import.meta.url), 'utf8'));
+    assert.equal(pack.visual.emblem, emblem);
+    assert.deepEqual(validatePack(pack), []);
+  }
+  assert.deepEqual(validatePack({...sample, visual:{emblem:'forge', accent:'silver'}}), []);
+  assert.deepEqual(validatePack({...sample, visual:{emblem:'knot', accent:'red'}}), []);
+  assert.match(validatePack({...sample, visual:{emblem:'__proto__', accent:'url(remote)'}}).join(' '), /visual\.emblem.*visual\.accent/);
+});

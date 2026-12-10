@@ -1,110 +1,94 @@
 import './style.css';
-import { ChronicleClient, validateLabel } from './chronicle-client';
-import { bytes } from './protocol';
-import { splitNarrative } from './narrative';
+import { FamilyView } from './family-view';
 
-declare global { interface Window { magelight?: { send(channel: string, payload: string): void }; lpReceive?: (payload: string) => void; lpGameLoaded?: () => void } }
-const actors = [{ id: '1', name: 'Ysolda' }, { id: '2', name: 'Carlotta Valentia' }];
-const people = document.querySelector<HTMLElement>('#people')!;
+declare global { interface Window { magelight?: { send(channel: string, payload: string): void }; lpReceive?: (payload: string) => void; lpGameLoaded?: () => void; lpBridgeReady?: () => void } }
 const status = document.querySelector<HTMLElement>('#status')!;
-const feedback = document.querySelector<HTMLElement>('#feedback')!;
-const editor = document.querySelector<HTMLElement>('#editor')!;
-const empty = document.querySelector<HTMLElement>('#empty')!;
-const name = document.querySelector<HTMLElement>('#name')!;
-const label = document.querySelector<HTMLInputElement>('#label')!;
-const description = document.querySelector<HTMLTextAreaElement>('#description')!;
-const count = document.querySelector<HTMLElement>('#count')!;
-const apply = document.querySelector<HTMLButtonElement>('#apply')!;
-const close = document.querySelector<HTMLButtonElement>('#close')!;
-let client: ChronicleClient | undefined;
-let generation = 0;
-let selected = '';
-let revision = 0;
+const confirmation = document.querySelector<HTMLElement>('#discard-confirmation')!;
+const cancel = document.querySelector<HTMLButtonElement>('#discard-cancel')!;
+const accept = document.querySelector<HTMLButtonElement>('#discard-accept')!;
 let dirty = false;
-let busy = false;
-let originalText = '';
-let textEdited = false;
-const index = new Map<string, { revision: number; label: string }>();
-function session(): ChronicleClient {
-  const random = new Uint8Array(8); crypto.getRandomValues(random);
-  return new ChronicleClient(Array.from(random, n => n.toString(16).padStart(2, '0')).join(''), frame => window.magelight!.send('lpEvent', frame));
+let ready = false;
+let connectionTimer: ReturnType<typeof setTimeout> | undefined;
+function waitForBridge(): void {
+  clearTimeout(connectionTimer);
+  status.textContent = 'Connecting to Skyrim';
+  connectionTimer = setTimeout(() => { if (!ready) status.textContent = 'Connection unavailable. Close and reopen the journal.'; }, 10000);
 }
-window.lpReceive = frame => client?.receive(frame);
-window.lpGameLoaded = () => { clearView(); if (document.visibilityState === 'visible') void open(); };
-function clearView(): void {
-  ++generation;
-  client?.close(); client = undefined;
-  selected = ''; revision = 0; dirty = false; busy = false;
-  originalText = ''; textEdited = false; index.clear();
-  label.value = ''; description.value = ''; name.textContent = '';
-  editor.hidden = true; empty.hidden = false; feedback.textContent = '';
-  render();
+let pending: (() => void) | undefined;
+let mode: 'families' | 'personal' = 'families';
+const home = document.querySelector<HTMLElement>('#journal-home');
+let onHome = !!home;
+if (home) document.body.classList.add('home-active');
+function resetHomeSummary(): void {
+  for (const id of ['home-character-state', 'home-family-state']) {
+    const item = document.getElementById(id);
+    if (item) item.textContent = 'Reading your chronicle…';
+  }
 }
-function render(): void {
-  people.replaceChildren(...actors.map(actor => {
-    const button = document.createElement('button');
-    button.className = 'person'; button.type = 'button'; button.disabled = busy;
-    const title = document.createElement('span'); title.textContent = actor.name;
-    const detail = document.createElement('small'); detail.textContent = index.get(actor.id)?.label || 'Add a shared history';
-    button.append(title, detail); button.setAttribute('aria-current', String(selected === actor.id));
-    button.addEventListener('click', () => void choose(actor.id)); return button;
-  }));
-  apply.disabled = busy || !selected;
-  count.textContent = `${bytes(description.value)} / 2048 bytes`;
+function loadHome(): void { if (home && ready) { resetHomeSummary(); void view.open('families'); } }
+function showHome(): void { onHome = true; view.close(true); if (home) home.hidden = false; document.body.classList.add('home-active'); loadHome(); document.querySelector('#family-open')?.classList.remove('active'); document.querySelector('#personal-open')?.classList.remove('active'); }
+function dismiss(): void { confirmation.hidden = true; pending = undefined; }
+function confirmDiscard(action: () => void): void {
+  if (!dirty) { action(); return; }
+  pending = action; confirmation.hidden = false; cancel.focus();
 }
-async function open(): Promise<void> {
-  const turn = ++generation; client?.close(); selected = ''; dirty = false; busy = true; index.clear(); editor.hidden = true; empty.hidden = false; render();
-  if (!window.magelight) { status.textContent = 'Available in Skyrim'; busy = false; render(); return; }
-  try {
-    for (const actor of actors) {
-      client?.close(); const current = session(); client = current;
-      const entry = await current.openIndex(actor.id);
-      if (turn !== generation) return;
-      index.set(actor.id, entry);
-    }
-    status.textContent = 'Your chronicle'; feedback.textContent = '';
-  } catch (error) { if (turn !== generation) return; status.textContent = 'Unavailable'; feedback.textContent = String(error); }
-  busy = false; render();
-}
-async function choose(id: string): Promise<void> {
-  if (busy || (dirty && !confirm('Discard your unsaved changes?'))) return;
-  const entry = index.get(id); if (!entry) return;
-  const turn = generation; busy = true; render();
-  client?.close(); let current = session(); client = current;
-  try {
-    const fresh = await current.openIndex(id);
-    let text = '';
-    if (fresh.revision) {
-      const result = await current.loadPreferred(id, fresh.revision, () => {
-        if (turn !== generation) throw new Error('View session changed');
-        current = session(); client = current; return current;
-      });
-      text = result.text;
-    }
-    if (turn !== generation) return;
-    selected = id; revision = fresh.revision; index.set(id, fresh);
-    name.textContent = actors.find(actor => actor.id === id)!.name;
-    label.value = fresh.label; description.value = text; originalText = text; textEdited = false; dirty = false;
-    editor.hidden = false; empty.hidden = true; feedback.textContent = '';
-  } catch (error) { if (turn !== generation) return; feedback.textContent = `Could not load this history. ${String(error)}`; }
-  busy = false; render();
-}
-apply.addEventListener('click', async () => {
-  const current = client; const id = selected; const turn = generation;
-  if (!current || !id || busy) return;
-  const text = textEdited ? description.value : originalText;
-  try { validateLabel(label.value); splitNarrative(text); } catch (error) { feedback.textContent = error instanceof Error ? error.message : String(error); return; }
-  busy = true; render();
-  try {
-    await current.activate(label.value, text);
-    if (turn !== generation) return;
-    revision += 1; index.set(id, { revision, label: label.value }); originalText = text; textEdited = false; dirty = false;
-    feedback.textContent = 'Your history is active. Save your game to keep it.';
-  } catch (error) { if (turn !== generation) return; feedback.textContent = `Could not confirm the save. Copy your draft and reopen the chronicle to check the active history. ${String(error)}`; client?.close(); }
-  busy = false; render();
+const view = new FamilyView(confirmDiscard, value => {
+  dirty = value;
+  if (ready) status.textContent = dirty ? 'Unsaved changes' : 'Your journal';
+}, (personal, family) => {
+  const character = document.querySelector<HTMLElement>('#home-character-state');
+  const origin = document.querySelector<HTMLElement>('#home-family-state');
+  if (character) character.textContent = personal ? 'A story is saved' : 'Your story awaits';
+  if (origin) origin.textContent = family || 'No family origin yet';
 });
-for (const input of [label, description]) input.addEventListener('input', () => { dirty = true; render(); });
-description.addEventListener('input', () => { textEdited = true; });
-close.addEventListener('click', () => { if (dirty && !confirm('Discard your unsaved changes?')) return; clearView(); window.magelight?.send('lpClose', 'close'); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void open(); else clearView(); });
-if (document.visibilityState === 'visible') void open();
+cancel.addEventListener('click', dismiss);
+accept.addEventListener('click', () => { const action = pending; dismiss(); action?.(); });
+window.lpReceive = frame => view.receive(frame);
+window.lpBridgeReady = () => {
+  if (ready) return;
+  ready = true; clearTimeout(connectionTimer); status.textContent = 'Your journal';
+  if (document.visibilityState === 'visible') { if (onHome) loadHome(); else void view.open(mode); }
+};
+window.lpGameLoaded = () => { if (home) resetHomeSummary(); ready = false; dirty = false; dismiss(); view.close(); waitForBridge(); };
+for (const [id, target] of [['family-open', 'families'], ['personal-open', 'personal']] as const) {
+  document.querySelector<HTMLButtonElement>('#' + id)!.addEventListener('click', () => {
+    mode = target; onHome = false; if (home) { home.hidden = true; document.body.classList.remove('home-active'); }
+    document.querySelector('#family-open')?.classList.toggle('active', target === 'families');
+    document.querySelector('#personal-open')?.classList.toggle('active', target === 'personal');
+    if (ready) void view.open(mode);
+  });
+}
+document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', () => confirmDiscard(() => {
+  dirty = false; view.close(); window.magelight?.send('lpClose', 'close');
+}));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (home) resetHomeSummary(); dirty = false; clearTimeout(connectionTimer); dismiss(); view.close(); }
+  else if (ready) { if (onHome) loadHome(); else void view.open(mode); }
+  else waitForBridge();
+});
+if (window.magelight) waitForBridge(); else status.textContent = 'Available in Skyrim';
+
+for (const familyTabs of document.querySelectorAll<HTMLElement>('.section-tabs')) familyTabs.addEventListener('click', event => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-section]');
+  if (!button) return;
+  for (const tab of familyTabs.querySelectorAll<HTMLButtonElement>('button[data-section]')) {
+    const selected = tab === button;
+    tab.classList.toggle('active', selected);
+    document.getElementById(tab.dataset.section!)!.hidden = !selected;
+  }
+});
+
+document.querySelector('#chapter-character')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#personal-open')!.click());
+document.querySelector('#chapter-family')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#family-open')!.click());
+document.querySelector('.brand')?.addEventListener('click', showHome);
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  for (const [dialogId, cancelId] of [['discard-confirmation', 'discard-cancel'], ['family-replace-confirm', 'family-replace-cancel'], ['family-deactivate-confirm', 'family-deactivate-cancel']] as const) {
+    const dialog = document.getElementById(dialogId);
+    if (dialog && !dialog.hidden) { document.getElementById(cancelId)?.click(); event.preventDefault(); return; }
+  }
+  if (!document.getElementById('writing-dialog')?.hidden) return;
+  document.querySelector<HTMLButtonElement>('#close')?.click();
+  event.preventDefault();
+});

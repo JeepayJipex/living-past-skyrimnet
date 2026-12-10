@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.gray-mane",
+  "name": "Gray-Mane",
+  "description": "A prominent Whiterun clan known for smithing and ties to the Companions.",
+  "location": "Whiterun",
+  "home": {
+    "name": "House Gray-Mane",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 604939
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91671
+    }
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Eorlund Gray-Mane",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80797
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108163
+      }
+    },
+    {
+      "name": "Fralia Gray-Mane",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80796
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108164
+      }
+    },
+    {
+      "name": "Olfina Gray-Mane",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80795
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108165
+      }
+    },
+    {
+      "name": "Avulstein Gray-Mane",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80794
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108166
+      }
+    },
+    {
+      "name": "Thorald Gray-Mane",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115265
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 236685
+      }
+    },
+    {
+      "name": "Vignar Gray-Mane",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80821
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108193
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "forge",
+    "accent": "silver"
+  }
+}

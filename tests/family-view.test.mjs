@@ -1,0 +1,177 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { stripTypeScriptTypes } from 'node:module';
+import { bytes } from '../ui/protocol.ts';
+import { splitNarrative } from '../ui/narrative.ts';
+import { validateLabel } from '../ui/chronicle-client.ts';
+
+const tick = () => new Promise(resolve => setImmediate(resolve));
+class Element {
+  value = ''; textContent = ''; hidden = false; disabled = false; children = []; listeners = {};
+  addEventListener(type, callback) { this.listeners[type] = callback; }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  querySelectorAll() { return []; }
+  setAttribute() {}
+  fire(type) { this.listeners[type]?.(); }
+}
+function setup(initial = {}) {
+  const elements = {};
+  const document = { querySelector(selector) { return elements[selector] ??= new Element(); }, createElement() { return new Element(); } };
+  const state = {calls: [], revision: 0, personalRevision: 0, active: '', role: '', history: '', shared: '', personal: '', profile: '', profileRevision: 0, ...initial};
+  class Client {
+    work = {}; selected = -1; closed = false;
+    close() { this.closed = true; }
+    receive() {}
+    async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
+    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:'test.family', description:'A family', home:'House', hasKey:true, members:['Relative']}; }
+    async familySummary(index) { state.calls.push('summary'); this.selected = index; return ['test.family', 'Test family', 'Whiterun', 'A family', 'sun', 'gold']; }
+    async write(field, value) { this.work[field] = value; if (state.holdWrite) await state.holdWrite; }
+    async request(op, arg) {
+      state.calls.push(op);
+      if (op === 'O') return `1|${state.revision}|${state.personalRevision}|${state.profileRevision}`;
+      if (op === 'F') { this.selected = Number(arg); return 'test.family'; }
+      if (op === 'G') return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1', 'visual.emblem': 'sun', 'visual.accent': 'gold'})[arg];
+      if (op === 'M') return '1|Relative';
+      if (op === 'K') {
+        if (Number(arg) !== state.revision) throw Error('Revision changed');
+        Object.assign(state, {active: 'test.family', role: this.work.Role, history: this.work.History, shared: this.work.SharedPersonal});
+        return String(++state.revision);
+      }
+      if (op === 'P') { state.personal = this.work.Personal; return String(++state.personalRevision); }
+      if (op === 'U') { if (Number(arg) !== state.profileRevision) throw Error('Profile revision changed'); state.profile = this.work.Profile; return String(++state.profileRevision); }
+      if (op === 'X') { state.active = ''; return String(++state.revision); }
+      if (op === 'Y') return 'House key received';
+      if (op === 'T') { state.projectionDisabled = true; return 'disabled'; }
+      throw Error('Unknown request');
+    }
+  }
+  const source = readFileSync(new URL('../ui/family-view.ts', import.meta.url), 'utf8');
+  const js = stripTypeScriptTypes(source.replace(/^import .*;\r?\n/gm, '').replace('export class FamilyView', 'class FamilyView') + '\nglobalThis.View = FamilyView;');
+  class WritingAssistant { open() {} close() {} }
+  const context = {WritingAssistant, FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
+  runInNewContext(js, context);
+  let dirty = false;
+  const view = new context.View(action => action(), value => { dirty = value; });
+  const el = name => elements['#' + name];
+  return {view, state, el, get dirty() { return dirty; }};
+}
+
+test('browses, activates, reopens and deactivates an origin', async () => {
+  const v = setup(); await v.view.open('families');
+  assert.equal(v.el('families').children.length, 1);
+  assert.equal(v.el('family-feedback').textContent, '');
+  v.el('families').children[0].fire('click'); await tick();
+  assert.equal(v.el('family-name').textContent, 'Test family');
+  v.el('family-role').value = 'custom'; v.el('family-role').fire('change');
+  v.el('family-custom').value = 'Younger cousin'; v.el('family-custom').fire('input');
+  v.el('family-history').value = 'A shared story'; v.el('family-history').fire('input');
+  assert.equal(v.dirty, true);
+  v.el('family-save').fire('click'); await tick();
+  assert.equal(v.state.role, 'Younger cousin'); assert.equal(v.state.history, 'A shared story'); assert.equal(v.dirty, false);
+  v.view.close(); await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
+  assert.equal(v.el('family-custom').value, 'Younger cousin'); assert.equal(v.el('family-history').value, 'A shared story');
+  v.el('family-deactivate').fire('click'); assert.equal(v.el('family-deactivate-confirm').hidden, false);
+  v.el('family-deactivate-accept').fire('click'); await tick(); assert.equal(v.state.active, '');
+});
+
+test('personal backstory survives reopening separately from family history', async () => {
+  const v = setup(); await v.view.open('personal');
+  v.el('personal-history').value = 'A private past'; v.el('personal-history').fire('input');
+  v.el('personal-save').fire('click'); await tick();
+  v.view.close(); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, 'A private past'); assert.equal(v.state.shared, '');
+});
+
+
+test('profile is saved separately and preserves unsaved personal edits', async () => {
+  const view = setup(); await view.view.open('personal');
+  view.el('personal-history').value = 'Unpublished private draft'; view.el('personal-history').fire('input');
+  view.el('profile-history').value = 'Public profile'; view.el('profile-history').fire('input');
+  view.el('profile-save').fire('click'); await tick();
+  assert.equal(view.state.profile, 'Public profile');
+  assert.equal(view.state.personal, ''); assert.equal(view.dirty, true);
+  view.view.close(); await view.view.open('personal');
+  assert.equal(view.el('profile-history').value, 'Public profile');
+  assert.equal(view.el('personal-history').value, '');
+});
+
+test('navigation preserves drafts and closing clears them for save isolation', async () => {
+  const v = setup(); await v.view.open('personal');
+  v.el('personal-history').value = 'Personal draft'; v.el('personal-history').fire('input');
+  await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
+  v.el('family-history').value = 'Family draft'; v.el('family-history').fire('input');
+  v.el('family-back').fire('click'); v.el('families').children[0].fire('click'); await tick();
+  assert.equal(v.el('family-history').value, 'Family draft');
+  await v.view.open('personal'); assert.equal(v.el('personal-history').value, 'Personal draft');
+  v.el('profile-history').value = 'Profile'; v.el('profile-history').fire('input');
+  v.el('profile-save').fire('click'); await tick(); assert.equal(v.dirty, true);
+  v.view.close(); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, ''); assert.equal(v.dirty, false);
+  await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
+  assert.equal(v.el('family-history').value, '');
+});
+
+
+test('returning to the chronicle preserves a draft until the journal closes', async () => {
+  const v = setup(); await v.view.open('personal');
+  v.el('personal-history').value = 'Unfinished memory'; v.el('personal-history').fire('input');
+  v.view.close(true); await v.view.open('families'); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, 'Unfinished memory');
+  v.view.close(); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, '');
+});
+
+test('cached family list and character are reused until journal closes', async () => {
+  const v = setup(); await v.view.open('families'); await v.view.open('personal');
+  const before = v.state.calls.length;
+  await v.view.open('families'); await v.view.open('personal');
+  assert.equal(v.state.calls.length, before);
+  v.view.close(); await v.view.open('families');
+  assert.ok(v.state.calls.length > before);
+});
+
+test('stopping legacy projection requires confirmation and preserves profile', async () => {
+  const v = setup({profile: 'Existing profile'}); await v.view.open('personal');
+  v.el('profile-stop').fire('click');
+  assert.equal(v.state.projectionDisabled, undefined);
+  v.el('profile-stop-cancel').fire('click');
+  assert.equal(v.state.projectionDisabled, undefined);
+  v.el('profile-stop').fire('click'); v.el('profile-stop-accept').fire('click'); await tick();
+  assert.equal(v.state.projectionDisabled, true);
+  assert.equal(v.state.profile, 'Existing profile');
+});
+
+test('edits made during personal save remain unsaved and are preserved', async () => {
+  const v = setup(); await v.view.open('personal');
+  let release; v.state.holdWrite = new Promise(resolve => { release = resolve; });
+  v.el('personal-history').value = 'First version'; v.el('personal-history').fire('input');
+  v.el('personal-save').fire('click'); await tick();
+  v.el('personal-history').value = 'Later edit'; v.el('personal-history').fire('input');
+  release(); await tick();
+  assert.equal(v.state.personal, 'First version'); assert.equal(v.el('personal-history').value, 'Later edit'); assert.equal(v.dirty, true);
+  await v.view.open('families'); await v.view.open('personal');
+  assert.equal(v.el('personal-history').value, 'Later edit');
+});
+
+test('edits made during family save are not marked saved', async () => {
+  const v=setup(); await v.view.open('families'); v.el('families').children[0].fire('click'); await tick();
+  let release; v.state.holdWrite = new Promise(resolve => { release = resolve; });
+  v.el('family-history').value='Original'; v.el('family-history').fire('input');
+  v.el('family-save').fire('click'); await tick();
+  v.el('family-history').value='Newer edit'; v.el('family-history').fire('input');
+  release(); await tick();
+  assert.equal(v.state.history,'Original'); assert.equal(v.el('family-history').value,'Newer edit'); assert.equal(v.dirty,true);
+});
+
+test('edits made during profile save are not marked saved', async () => {
+  const v=setup(); await v.view.open('personal');
+  let release; v.state.holdWrite = new Promise(resolve => { release = resolve; });
+  v.el('profile-history').value='Original profile'; v.el('profile-history').fire('input');
+  v.el('profile-save').fire('click'); await tick();
+  v.el('profile-history').value='Newer profile'; v.el('profile-history').fire('input');
+  release(); await tick();
+  assert.equal(v.state.profile,'Original profile'); assert.equal(v.el('profile-history').value,'Newer profile'); assert.equal(v.dirty,true);
+});

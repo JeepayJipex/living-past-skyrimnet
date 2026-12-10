@@ -1,7 +1,388 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Living Past</title></head>
-<body><main class="shell">
-<header class="topbar"><div><p class="eyebrow">Living Past</p><h1>The people who knew you</h1></div><span id="status" class="status" role="status">Opening chronicle</span></header>
-<div class="chronicle"><aside class="people"><h2>Your chronicle</h2><p class="hint">Choose someone who knew you before your adventure.</p><div id="people"></div><button id="close" class="secondary" type="button">Close</button></aside>
-<section class="card"><div id="empty"><h2>A life before Skyrim</h2><p>Choose a person to write the story you share.</p></div><div id="editor" hidden><p class="eyebrow ink">A shared history</p><h2 id="name"></h2><label for="label">Your relationship</label><input id="label" type="text" placeholder="Childhood friend, former mentor…" maxlength="96"><label for="description">Your shared past</label><textarea id="description" rows="12" placeholder="What did you experience together?"></textarea><p id="count" class="hint"></p><details><summary>Need inspiration?</summary><p>How did you meet? What brought you together, and how did you part?</p></details><div class="actions"><button id="apply" type="button">Save and activate</button></div></div><p id="feedback" class="feedback" role="status"></p></section></div>
-</main><script type="module" src="/main.ts"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Living Past</title>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="chronicle">
+        <header class="topbar">
+          <button class="brand" id="journal-home-button" type="button" aria-label="Return to chronicle home">
+            <span class="brand-mark">◇</span>
+            <div><strong>LIVING PAST</strong><small>ECHOES OF A LIFE</small></div>
+          </button>
+          <nav class="navigation" aria-label="Journal sections">
+            <button id="personal-open" type="button">My Character</button
+            ><button id="family-open" type="button">
+              My Family
+            </button>
+          </nav>
+          <span id="status" class="status" role="status">Opening chronicle</span
+          ><button id="close" class="secondary" type="button">Close</button>
+        </header>
+        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
+          <div id="family-panel" hidden>
+            <div id="family-browse">
+              <h2>My Family</h2>
+              <p class="hint">
+                Choose a family and write the history you share.
+              </p>
+              <div id="families"></div>
+              <div id="missing-family" hidden>
+                <p>
+                  Your saved family pack is unavailable. Your origin is
+                  preserved.
+                </p>
+                <button id="missing-deactivate" class="secondary" type="button">
+                  Deactivate saved origin
+                </button>
+              </div>
+            </div>
+            <div id="family-editor" hidden>
+              <p id="family-location" class="eyebrow ink"></p>
+              <h2 id="family-name"></h2>
+              <p id="family-description"></p>
+              <nav class="section-tabs" id="family-tabs">
+                <button
+                  type="button"
+                  data-section="family-story"
+                  class="active"
+                >
+                  History &amp; role</button
+                ><button type="button" data-section="family-knowledge">
+                  Family knowledge</button
+                ><button type="button" data-section="family-home-section">
+                  Members &amp; home
+                </button>
+              </nav>
+              <div id="family-story">
+                <label for="family-role">Your place in the family</label
+                ><select id="family-role">
+                  <option>Adopted child</option>
+                  <option>Brother or sister</option>
+                  <option>Cousin</option>
+                  <option>Raised by the family</option>
+                  <option value="custom">Custom relationship</option></select
+                ><input
+                  id="family-custom"
+                  type="text"
+                  placeholder="Describe your relationship"
+                  hidden
+                />
+                <div class="ai-actions" id="ai-relationship" hidden>
+                  <span>✦ Write with AI</span
+                  ><button
+                    id="write-relationship"
+                    class="writing-trigger"
+                    type="button"
+                  >
+                    Generate</button
+                  ><button
+                    type="button"
+                    data-writing-target="relationship"
+                    data-writing-action="improve"
+                  >
+                    Improve</button
+                  ><button
+                    type="button"
+                    data-writing-target="relationship"
+                    data-writing-action="alternative"
+                  >
+                    Rewrite</button
+                  ><button
+                    type="button"
+                    data-writing-target="relationship"
+                    data-writing-action="expand"
+                  >
+                    Expand
+                  </button>
+                </div>
+                <label for="family-history">Your shared family history</label
+                ><textarea id="family-history" rows="8"></textarea>
+                <div class="ai-actions" id="ai-family">
+                  <span>✦ Write with AI</span
+                  ><button
+                    id="write-family"
+                    class="writing-trigger"
+                    type="button"
+                  >
+                    Generate</button
+                  ><button
+                    type="button"
+                    data-writing-target="family"
+                    data-writing-action="improve"
+                  >
+                    Improve</button
+                  ><button
+                    type="button"
+                    data-writing-target="family"
+                    data-writing-action="alternative"
+                  >
+                    Rewrite</button
+                  ><button
+                    type="button"
+                    data-writing-target="family"
+                    data-writing-action="expand"
+                  >
+                    Expand
+                  </button>
+                </div>
+                <p id="family-count" class="hint"></p>
+              </div>
+              <div id="family-knowledge" hidden>
+                <label for="family-shared"
+                  >Personal history shared with this family</label
+                ><textarea id="family-shared" rows="4"></textarea>
+                <div class="ai-actions" id="ai-shared">
+                  <span>✦ Write with AI</span
+                  ><button
+                    id="write-shared"
+                    class="writing-trigger"
+                    type="button"
+                  >
+                    Generate</button
+                  ><button
+                    type="button"
+                    data-writing-target="shared"
+                    data-writing-action="improve"
+                  >
+                    Improve</button
+                  ><button
+                    type="button"
+                    data-writing-target="shared"
+                    data-writing-action="alternative"
+                  >
+                    Rewrite</button
+                  ><button
+                    type="button"
+                    data-writing-target="shared"
+                    data-writing-action="expand"
+                  >
+                    Expand
+                  </button>
+                </div>
+                <p class="hint">
+                  Only members of this family receive this passage.
+                </p>
+              </div>
+              <div id="family-home-section" hidden>
+                <h3>Family members</h3>
+                <ul id="family-members"></ul>
+                <h3>Family home</h3>
+                <p id="family-home" class="hint"></p>
+                <button id="family-key" class="secondary" type="button">
+                  Request house key
+                </button>
+              </div>
+              <div class="actions sticky-actions">
+                <button id="family-save" type="button">Save and activate</button
+                ><button id="family-deactivate" class="secondary" type="button">
+                  Deactivate origin</button
+                ><button id="family-back" class="secondary" type="button">
+                  Browse families
+                </button>
+              </div>
+            </div>
+            <div id="personal-editor" hidden>
+              <h2>My Character</h2>
+              <p class="hint">
+                The memories and identity that shape your journey.
+              </p>
+              <nav class="section-tabs" id="character-tabs">
+                <button
+                  type="button"
+                  data-section="character-story"
+                  class="active"
+                >
+                  Personal history</button
+                ><button type="button" data-section="character-profile">
+                  Player profile
+                </button>
+              </nav>
+              <div id="character-story">
+                <p class="hint">
+                  Your private history stays with your character.
+                </p>
+                <label for="personal-history">Your story</label
+                ><textarea id="personal-history" rows="12"></textarea>
+                <div class="ai-actions" id="ai-personal">
+                  <span>✦ Write with AI</span
+                  ><button
+                    id="write-personal"
+                    class="writing-trigger"
+                    type="button"
+                  >
+                    Generate</button
+                  ><button
+                    type="button"
+                    data-writing-target="personal"
+                    data-writing-action="improve"
+                  >
+                    Improve</button
+                  ><button
+                    type="button"
+                    data-writing-target="personal"
+                    data-writing-action="alternative"
+                  >
+                    Rewrite</button
+                  ><button
+                    type="button"
+                    data-writing-target="personal"
+                    data-writing-action="expand"
+                  >
+                    Expand
+                  </button>
+                </div>
+                <p id="personal-count" class="hint"></p>
+                <button id="personal-save" type="button">Save backstory</button>
+              </div>
+              <div id="character-profile" hidden>
+                <h3>Living Past player profile</h3>
+                <p class="hint">
+                  This legacy profile is projected into SkyrimNet prompts. To use it as your native biography, copy the text below into the Save-Specific biography in the SkyrimNet dashboard. Your existing native biography is not changed automatically.
+                </p>
+                <label for="profile-history">Profile</label
+                ><textarea id="profile-history" rows="8"></textarea>
+                <div class="ai-actions" id="ai-profile">
+                  <span>✦ Write with AI</span
+                  ><button
+                    id="write-profile"
+                    class="writing-trigger"
+                    type="button"
+                  >
+                    Generate</button
+                  ><button
+                    type="button"
+                    data-writing-target="profile"
+                    data-writing-action="improve"
+                  >
+                    Improve</button
+                  ><button
+                    type="button"
+                    data-writing-target="profile"
+                    data-writing-action="alternative"
+                  >
+                    Rewrite</button
+                  ><button
+                    type="button"
+                    data-writing-target="profile"
+                    data-writing-action="expand"
+                  >
+                    Expand
+                  </button>
+                </div>
+                <p id="profile-count" class="hint"></p><button id="profile-select" class="secondary" type="button">Select profile text</button><p class="hint">After transferring the text, stop projection to avoid duplicate context. Your saved Living Past text remains available.</p><button id="profile-stop" class="secondary" type="button">Stop profile projection</button><div id="profile-stop-confirm" hidden><p>Stop sending this profile to SkyrimNet prompts?</p><button id="profile-stop-accept" type="button">Stop projection</button><button id="profile-stop-cancel" class="secondary" type="button">Cancel</button></div>
+                <button id="profile-save" type="button">
+                  Save and activate profile
+                </button>
+              </div>
+            </div>
+            <p id="family-feedback" class="feedback" role="status"></p>
+          </div>
+        </section>
+      </div>
+      <div
+        id="writing-dialog"
+        class="confirmation"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="writing-title"
+      >
+        <div class="confirmation-card writing-card">
+          <p class="eyebrow">THE SCRIBE · YOUR WRITING COMPANION</p>
+          <h2 id="writing-title">Writing assistant</h2>
+          <p id="writing-source" class="hint"></p>
+          <p class="scribe-intro">Give shape to the memories of your past.</p><div class="scribe-intentions" role="group" aria-label="Writing intention"><button type="button" data-intent="generate"><span>◇</span><strong>Inspire me</strong><small>Create a story from a few ideas.</small></button><button type="button" data-intent="improve"><span>⌁</span><strong>Refine my words</strong><small>Polish what I have written.</small></button><button type="button" data-intent="expand"><span>▱</span><strong>Tell me more</strong><small>Give my story greater depth.</small></button><button type="button" data-intent="alternative"><span>⌘</span><strong>Another path</strong><small>Imagine a different version.</small></button></div><label class="visually-hidden" for="writing-action">How can it help?</label
+          ><select id="writing-action" class="visually-hidden">
+            <option value="generate">Generate from notes</option>
+            <option value="improve">Improve this draft</option>
+            <option value="expand">Expand this draft</option>
+            <option value="alternative">Create an alternative</option></select
+          ><label for="writing-guidance">What should the story remember?</label
+          ><textarea id="writing-guidance" rows="3" placeholder="A place, a person, a regret, an ambition…"></textarea>
+          <div class="actions">
+            <button id="writing-generate" type="button">
+              Generate proposal
+            </button>
+          </div>
+          <p id="writing-status" role="status" class="hint"></p>
+          <label for="writing-proposal">Proposal</label
+          ><textarea id="writing-proposal" rows="7"></textarea>
+          <div class="actions">
+            <button id="writing-accept" type="button" disabled>
+              Use proposal</button
+            ><button id="writing-cancel" class="secondary" type="button">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        id="family-replace-confirm"
+        class="confirmation"
+        hidden
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="replace-title"
+      >
+        <div class="confirmation-card">
+          <h2 id="replace-title">Replace your active origin?</h2>
+          <p>Your current family history will be replaced by this origin.</p>
+          <div class="actions">
+            <button id="family-replace-cancel" class="secondary" type="button">
+              Keep editing</button
+            ><button id="family-replace-accept" type="button">
+              Replace origin
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        id="family-deactivate-confirm"
+        class="confirmation"
+        hidden
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="deactivate-title"
+      >
+        <div class="confirmation-card">
+          <h2 id="deactivate-title">Deactivate this origin?</h2>
+          <p>Your family will no longer receive this history.</p>
+          <div class="actions">
+            <button
+              id="family-deactivate-cancel"
+              class="secondary"
+              type="button"
+            >
+              Keep origin</button
+            ><button id="family-deactivate-accept" type="button">
+              Deactivate
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        id="discard-confirmation"
+        class="confirmation"
+        hidden
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="discard-title"
+      >
+        <div class="confirmation-card">
+          <h2 id="discard-title">Discard unsaved changes?</h2>
+          <p>Your edits have not been saved.</p>
+          <div class="actions">
+            <button id="discard-cancel" class="secondary" type="button">
+              Keep editing</button
+            ><button id="discard-accept" type="button">Discard changes</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

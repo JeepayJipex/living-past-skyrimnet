@@ -5,3 +5,9 @@ Stage 0-B provides a test editor for one prior relationship with Ysolda. Apply w
 Requires SkyrimNet 1.1.1, Magelight 1.8.0, SKSE and PapyrusUtil. The ESP and compiled PEX are local artifacts and are not committed. See [Stage 0 validation](docs/STAGE_0.md) for compilation, packaging and in-game checks. Offline validation does not establish in-game persistence or recipient isolation.
 
 Run `npm ci`, `npm test`, `npm run build`, and `pwsh -NoProfile -File tests/package-validation.ps1` for portable checks. User paths and settings belong in ignored local configuration.
+
+## Family Origins v0.1
+
+Open Living Past in game to choose an installed family, write a shared history and maintain a separate personal backstory. The bundled Gray-Mane and Battle-Born packs use Skyrim.esm records. Family members receive the origin in direct player dialogue through SkyrimNet. Save the game after activating an origin or changing your backstory.
+
+Install the MO2 archive with SKSE, PapyrusUtil, Magelight 1.8.0 and SkyrimNet 1.1.1. See [family pack author guide](docs/FAMILY_PACKS.md), [pack schema](docs/family-pack-v1.schema.json) and [manual validation](docs/FAMILY_ORIGINS_VALIDATION.md).

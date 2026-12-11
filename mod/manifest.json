@@ -6,12 +6,12 @@
   "session": "isolated",
   "network": "file",
   "views": {
-    "spike": {
+    "livingpastjournal": {
       "path": "views/spike/index.html",
       "layer": "panel",
       "fullscreen": true,
       "startVisible": false,
-      "loadOnShow": true
+      "loadOnShow": false
     }
   }
 }

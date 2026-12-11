@@ -58,7 +58,7 @@ Function Connect(int readyView = 0)
     EndIf
     int foundView = readyView
     If foundView == 0
-        foundView = Magelight.FindView("LivingPast", "spike")
+        foundView = Magelight.FindView("LivingPast", "livingpastjournal")
     EndIf
     If foundView == 0
         Debug.Trace("[LivingPast] View unavailable: " + Magelight.GetLastError("LivingPast"))

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const destination = join('build', 'Data', 'Magelight', 'LivingPast');
 const manifest = JSON.parse(await readFile(join('mod', 'manifest.json'), 'utf8'));
-if (manifest.modId !== 'LivingPast' || manifest.views?.spike?.path !== 'views/spike/index.html') {
+if (manifest.modId !== 'LivingPast' || manifest.views?.livingpastjournal?.path !== 'views/spike/index.html') {
   throw new Error('Unexpected Magelight manifest contract.');
 }
 await mkdir(destination, { recursive: true });

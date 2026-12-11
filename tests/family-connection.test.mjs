@@ -33,3 +33,14 @@ test('a pending or busy bridge refuses data before consuming the sequence', () =
   assert.ok(family.indexOf('"BRIDGE_BUSY"') < family.indexOf('familySequence = 1'));
   assert.match(family, /ElseIf session == familySession && sequence == familySequence \+ 1\s+familySequence = sequence\s+Else\s+SendFamilyResponse\(id, op, "E", "BRIDGE_SESSION"\)/);
 });
+
+test('the hidden journal can become DOM-ready before the script handles Insert', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../mod/manifest.json', import.meta.url), 'utf8'));
+  const [name, view] = Object.entries(manifest.views)[0];
+  assert.equal(name, 'livingpastjournal');
+  assert.equal(view.startVisible, false);
+  assert.equal(view.loadOnShow, false);
+  assert.equal(view.hotkey, undefined);
+  assert.ok(source.includes('Magelight.FindView("LivingPast", "' + name + '")'));
+  assert.match(source, /RegisterForModEvent\("Magelight_ViewDomReady", "OnLivingPastDomReady"\)/);
+});

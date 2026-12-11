@@ -21,7 +21,7 @@ try {
         $questStream.Dispose()
         $questBytes.Dispose()
     }
-    $fixtureMethods = @('Revision', 'Checkpoint', 'Seed', 'Edit', 'Retract', 'Save', 'Load')
+    $fixtureMethods = @('Revision', 'Checkpoint', 'Seed', 'Edit', 'Retract')
     $fixtureCount = @($fixtureMethods | Where-Object { $questStrings.Contains("FirstEchoFixture$_") }).Count
     if ($Qualification -and $fixtureCount -ne $fixtureMethods.Count) { throw 'Qualification PEX is missing fixture methods.' }
     if (!$Qualification -and $fixtureCount -ne 0) { throw 'The production archive contains First Echo fixture methods.' }

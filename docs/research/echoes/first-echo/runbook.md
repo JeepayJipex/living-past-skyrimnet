@@ -22,7 +22,7 @@ Once the operator confirms the authorized loaded session, the correct MO2 save d
 node docs/research/echoes/first-echo/qualify.mjs --evidence-dir $scratch --save-dir $saveDirectory --authorized-session
 ```
 
-The runner writes only named `FirstEchoQA_` checkpoints and fixture state in the authorized session. It verifies the baseline ESS/SKSE pair, copies it outside MO2, and proves that the clone loaded before seeding any account. It validates the active account list, revision and independent checkpoint token around every transition. It seeds, edits, attempts the stale revision, checks B and A, retracts, and verifies the retracted state after reload. A/B/A compares sibling checkpoints of the advanced playthrough. Independent playthrough isolation requires a separate authorized test.
+The runner writes only named `FirstEchoQA_` checkpoints and fixture state in the authorized session. It verifies the baseline ESS/SKSE pair, copies it outside MO2, and proves that the clone loaded before seeding any account. It validates the active account list, revision and independent checkpoint token around every transition. It seeds, edits, attempts the stale revision, checks B and A, retracts, and verifies the retracted storage and named preview matrix after reload. A/B/A compares sibling checkpoints of the advanced playthrough. Independent playthrough isolation requires a separate authorized test.
 
 The runner writes each requested checkpoint to its private report for the operator. New files and observed StorageUtil state establish the transition. A save or load failure requires reconciliation before retrying. When Skyrim ignores a staged file, create a fresh manual slot in its Save menu and load it from the Load menu. Verify the exact name in the game load log, pair the ESS and SKSE files and back them up before mutating the fixture. Ask the player for this action only when the operator cannot perform it.
 
@@ -41,12 +41,12 @@ All payloads must exclude `HiddenLantern43` and `HiddenLantern53`. Use the same 
 
 ## Prepare the qualification ZIP
 
-Build the ordinary MO2 archive with the [existing pipeline](../tooling/procedures.md). Set `$compiler`, `$flags` and ordered `$imports` as for that build, and set `$scratch` to a new local directory outside the repo. Use the installed ConsoleUtilSSE NG source import for the fixture only.
+Build the ordinary MO2 archive with the [existing pipeline](../tooling/procedures.md). Set `$compiler`, `$flags` and ordered `$imports` as for that build, and set `$scratch` to a new local directory outside the repo.
 
 ```powershell
 ./scripts/New-FirstEchoQualification.ps1 -ProductionArchive $productionArchive `
     -Compiler $compiler -Flags $flags -ImportDirectories $imports `
-    -ConsoleUtilSource $consoleUtilSource -ScratchDirectory $scratch `
+    -ScratchDirectory $scratch `
     -Destination $qualificationArchive
 ```
 

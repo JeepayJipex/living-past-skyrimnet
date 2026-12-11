@@ -3,7 +3,6 @@ param(
     [Parameter(Mandatory)][string]$Compiler,
     [Parameter(Mandatory)][string]$Flags,
     [Parameter(Mandatory)][string[]]$ImportDirectories,
-    [Parameter(Mandatory)][string]$ConsoleUtilSource,
     [Parameter(Mandatory)][string]$ScratchDirectory,
     [Parameter(Mandatory)][string]$Destination
 )
@@ -16,9 +15,6 @@ if ($outputPath -eq $productionPath -or (Test-Path -LiteralPath $outputPath)) {
 }
 $validator = Join-Path $PSScriptRoot 'validate-package.ps1'
 & $validator -Archive $productionPath -FamilyDirectory (Join-Path $PSScriptRoot '../families')
-if (!(Test-Path -LiteralPath (Join-Path $ConsoleUtilSource 'ConsoleUtil.psc') -PathType Leaf)) {
-    throw 'ConsoleUtilSSE NG source import is required for the qualification PEX.'
-}
 
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $build = Join-Path $ScratchDirectory ('qualification-' + [guid]::NewGuid().ToString('N'))
@@ -30,7 +26,7 @@ $source = (Get-Content -LiteralPath (Join-Path $root 'Source/Scripts/LP_WritingQ
 $fixtureScript = Join-Path $sourceDirectory 'LP_WritingQuest.psc'
 [IO.File]::WriteAllText($fixtureScript, $source)
 $imports = @($sourceDirectory, (Join-Path $root 'Source/Scripts'),
-    (Join-Path $root 'Source/Compatibility/Relationships'), $ConsoleUtilSource) + $ImportDirectories
+    (Join-Path $root 'Source/Compatibility/Relationships')) + $ImportDirectories
 & $Compiler $fixtureScript "-f=$Flags" "-i=$($imports -join ';')" "-o=$pexDirectory"
 if ($LASTEXITCODE -ne 0) { throw 'First Echo qualification fixture compilation failed.' }
 $fixturePath = Join-Path $pexDirectory 'LP_WritingQuest.pex'

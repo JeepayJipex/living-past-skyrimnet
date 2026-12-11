@@ -255,6 +255,7 @@ async function runLive(actors) {
     await assertState('B before retraction replay', 0, 0);
     await consoleCheckpoint('load', 'Retracted');
     await assertState('retraction after reload', 3, token);
+    await matrix('retracted after reload', actors, 0, baseline);
     cleaned = true;
     await record({
       result: 'save lifecycle asserted on sibling checkpoints of one advanced playthrough',

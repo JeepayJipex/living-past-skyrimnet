@@ -10,6 +10,7 @@ const { values } = parseArgs({ options: {
   'evidence-dir': { type: 'string' },
   'save-dir': { type: 'string' },
   'authorized-session': { type: 'boolean' },
+  'operator-checkpoints': { type: 'boolean' },
   ipv4: { type: 'boolean' },
 } });
 if (!isAbsolute(values['evidence-dir'] ?? '')) throw new Error('Provide an absolute private evidence directory');
@@ -152,7 +153,7 @@ async function readState() {
 }
 
 async function waitFor(test, error) {
-  const deadline = Date.now() + 45000;
+  const deadline = Date.now() + (values['operator-checkpoints'] ? 180000 : 45000);
   do {
     try {
       const result = await test();
@@ -195,6 +196,10 @@ async function runLive(actors) {
 
   async function consoleCheckpoint(command, label) {
     assert.ok((command === 'save' || command === 'load') && Object.hasOwn(names, label), 'Console call outside checkpoint allowlist');
+    if (values['operator-checkpoints']) {
+      await record({ operatorCheckpoint: command, label, name: names[label] });
+      return;
+    }
     try {
       await invoke(command === 'save' ? 'FirstEchoFixtureSave' : 'FirstEchoFixtureLoad', names[label]);
     } catch {

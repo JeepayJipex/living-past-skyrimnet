@@ -51,3 +51,7 @@ Build the ordinary MO2 archive with the [existing pipeline](../tooling/procedure
 ```
 
 The resulting QA archive replaces exactly one production file, `Scripts/LP_WritingQuest.pex`. The two archive validation modes enforce the fixture boundary. The combined archive is for qualification only.
+
+## Observed save-path failure
+
+In the representative Windows game, the fixture's ConsoleUtil save method created an empty temporary ESS and Skyrim stopped responding before the paired checkpoint completed. The runner stopped before arming or seeding. Use `--operator-checkpoints` with the authorized runner in this environment. It emits exact named save/load requests in the private report and waits for file pairs or co-save state. The operator issues each documented command through Skyrim's own console, outside Papyrus dispatch. Each transition still requires independent verification.

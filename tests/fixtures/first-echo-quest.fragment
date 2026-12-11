@@ -1,0 +1,19 @@
+
+; Append only to a local test copy of LP_WritingQuest.psc.
+Int Function FirstEchoFixtureRevision()
+    Int revision = LP_FirstEcho.Revision()
+    Debug.Notification("First Echo fixture revision: " + revision)
+    Return revision
+EndFunction
+
+Bool Function FirstEchoFixtureSeed(Int expectedRevision)
+    Return LP_FirstEcho.Publish(expectedRevision, "CopperLantern41: A lamp returned to the hall before dawn.", "SilverLantern42: The lamp was found under a bridge at noon.", "HiddenLantern43: The lamp never left the hall.")
+EndFunction
+
+Bool Function FirstEchoFixtureEdit(Int expectedRevision)
+    Return LP_FirstEcho.Publish(expectedRevision, "CopperLantern51: A courier returned the lamp.", "SilverLantern52: The lamp had been lent to a traveler.", "HiddenLantern53: The hall had two lamps.")
+EndFunction
+
+Bool Function FirstEchoFixtureRetract(Int expectedRevision)
+    Return LP_FirstEcho.Retract(expectedRevision)
+EndFunction

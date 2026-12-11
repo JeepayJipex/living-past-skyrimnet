@@ -1,0 +1,40 @@
+{# Speaker dialogue and NPC Thoughts. Warmup and player thoughts use stable_split. #}
+{% set echoDialogue = render_mode == "full" and default(task_at_end, false) %}
+{% set echoThoughts = render_mode == "thoughts" and not default(stable_split, false) and exists("promptForThoughts") %}
+{% if (echoDialogue or echoThoughts) and not exists("stealthHiddenPlayer") and not default(suppress_host_persona, false) %}
+{% if exists("npc") and existsIn(npc, "UUID") and exists("player") and existsIn(player, "UUID") %}
+{% if npc.UUID != 0 and player.UUID != 0 and npc.UUID != player.UUID and not is_player(npc.UUID) %}
+{% if echoThoughts or (exists("responseTarget") and responseTarget and existsIn(responseTarget, "UUID") and responseTarget.UUID != 0 and responseTarget.UUID != npc.UUID) %}
+{% set echoRevision = papyrus_util("GetIntValue", player.UUID, "LivingPast.FirstEcho.Revision", 0) %}
+{% if echoRevision > 0 %}
+{% set echoAudience = -1 %}
+{% if is_in_faction(npc.UUID, "CompanionsCircle") %}
+{% set echoAudience = 1 %}
+{% else if is_in_faction(npc.UUID, "CompanionsFaction") %}
+{% set echoAudience = 0 %}
+{% endif %}
+{% if echoAudience >= 0 %}
+{% set echoSlot = "2" %}
+{% if odd(echoRevision) %}{% set echoSlot = "1" %}{% endif %}
+{% if papyrus_util("GetIntValue", player.UUID, "LivingPast.FirstEcho.Ready" + echoSlot, 0) == echoRevision %}
+{% set echoAccounts = papyrus_util("GetStringList", player.UUID, "LivingPast.FirstEcho.Accounts" + echoSlot) %}
+{% if length(echoAccounts) == 2 %}
+{% set echoCompanions = replace(replace(at(echoAccounts, 0), "%20", " "), "%25", "%") %}
+{% set echoCircle = replace(replace(at(echoAccounts, 1), "%20", " "), "%25", "%") %}
+{% if length(echoCompanions) <= 320 and length(echoCircle) <= 320 and length(replace(echoCompanions, " ", "")) > 0 and length(replace(echoCircle, " ", "")) > 0 and echoCompanions != echoCircle %}
+{# Use a distinct default for the final read so the calls have distinct cache keys. #}
+{% if echoRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.FirstEcho.Revision", -1) %}
+{% set echoAccount = echoCompanions %}
+{% if echoAudience == 1 %}{% set echoAccount = echoCircle %}{% endif %}
+## An account you have heard
+{{ replace(replace(echoAccount, "[", "("), "]", ")") }}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}

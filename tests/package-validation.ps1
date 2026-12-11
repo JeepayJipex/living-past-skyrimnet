@@ -21,6 +21,8 @@ function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent 
             'Scripts/LP_WritingQuest.pex' = 'fixture'
             'Scripts/LP_Bonds.pex' = 'fixture'
             'Scripts/LP_Relationships.pex' = 'fixture'
+            'Scripts/LP_FirstEcho.pex' = 'fixture'
+            'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_first_echo.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0654_living_past_bond.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/living_past_writing.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0653_living_past_profile.prompt' = 'fixture'
@@ -52,6 +54,8 @@ try {
     try { & $validator -Archive $archive } catch { $rejected = $true }
     if (-not $rejected) { throw 'A package without a referenced asset was accepted.' }
     foreach ($missing in @(
+        'Scripts/LP_FirstEcho.pex',
+        'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_first_echo.prompt',
         'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/manifest.json',
         'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt'
     )) {

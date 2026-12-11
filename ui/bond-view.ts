@@ -189,7 +189,8 @@ export class BondView {
         node('bond-nearby').replaceChildren(...nearby.map(actor =>
           this.makeRow(actor, 'person', this.entries.some(row => row.id === actor.id) ? 'Existing bond · Open' : 'Nearby', ambiguous(actor), true)));
         const notes = [];
-        if (nearbyState === 'unavailable') notes.push('Nearby discovery requires powerofthree’s Papyrus Extender.');
+        if (nearbyState === 'error') notes.push('Could not read nearby characters. Try Refresh.');
+        else if (nearbyState === 'unavailable') notes.push('Nearby discovery requires powerofthree’s Papyrus Extender.');
         else if (!nearby.length) notes.push('No other eligible characters nearby.');
         if (nearbyState === 'limited') notes.push('The local search reached its candidate limit.');
         if (nearbyState === 'filtered') notes.push('Characters without a supported durable identity were skipped.');

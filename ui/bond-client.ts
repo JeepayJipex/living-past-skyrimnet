@@ -24,8 +24,9 @@ function candidate(id: string, name: string): Candidate {
 }
 
 function bondKind(value: string): BondKind {
-  if (!Object.hasOwn(bondKinds, value)) throw new Error('Invalid bond nature in journal response.');
-  return value as BondKind;
+  const kind = value.toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(bondKinds, kind)) throw new Error('Invalid bond nature in journal response.');
+  return kind as BondKind;
 }
 
 function readBond(id: string, response: string): Bond {
@@ -66,17 +67,27 @@ export class BondClient {
   }
 
   async discover() {
-    const [targetState, id, name, nearbyState, ...rows] = decodeFields(await this.bridge.request('J', 'D'), 20);
-    if (!['none', 'unstable', 'ready'].includes(targetState) || !['unavailable', 'ready', 'limited', 'filtered'].includes(nearbyState) || rows.length % 2) {
-      throw new Error('Could not read nearby characters.');
+    const [rawTargetState, id, name, rawNearbyState, ...rows] = decodeFields(await this.bridge.request('J', 'D'), 20);
+    // Papyrus strings can retain the casing of an already interned value.
+    const targetState = rawTargetState?.toLowerCase();
+    if (targetState !== 'none' && targetState !== 'unstable' && targetState !== 'ready') {
+      throw new Error('Could not read the opening target.');
     }
     const target = targetState === 'ready' ? candidate(id, name) : undefined;
+    const nearbyState = rawNearbyState?.toLowerCase();
+    if (!nearbyState || !['unavailable', 'ready', 'limited', 'filtered'].includes(nearbyState) || rows.length % 2) {
+      return { target, targetState, nearby: [], nearbyState: 'error' };
+    }
     const seen = new Set(target ? [target.id] : []);
     const nearby: Candidate[] = [];
-    for (let i = 0; i < rows.length; i += 2) {
-      const actor = candidate(rows[i], rows[i + 1]);
-      if (!seen.has(actor.id)) nearby.push(actor);
-      seen.add(actor.id);
+    try {
+      for (let i = 0; i < rows.length; i += 2) {
+        const actor = candidate(rows[i], rows[i + 1]);
+        if (!seen.has(actor.id)) nearby.push(actor);
+        seen.add(actor.id);
+      }
+    } catch {
+      return { target, targetState, nearby: [], nearbyState: 'error' };
     }
     return { target, targetState, nearby, nearbyState };
   }

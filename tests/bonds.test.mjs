@@ -83,3 +83,24 @@ test('prompt source gates the bond on the recipient marker and live revision wit
   assert.match(prompt, /bondRevision == papyrus_util\("GetIntValue", player\.UUID, bondRevisionKey, 0\)/);
   assert.match(prompt, /You know the player from your past\.[\s\S]*?\{% if length\(bondHistory\) > 0 %\}/);
 });
+
+test('Papyrus wire tokens can vary in case without losing the target or nearby rows', async () => {
+  const { client } = connect((_op, arg) => ['S', arg === 'D'
+    ? frames('Ready', y, 'Ysolda', 'Filtered', a, 'Édda')
+    : frames(0, 1, 'Ysolda', 'Friend', '', '')]);
+  const result = await client.discover();
+  assert.equal(result.target.id, y);
+  assert.equal(result.nearbyState, 'filtered');
+  assert.equal(result.nearby[0].id, a);
+  assert.equal((await client.read(y)).kind, 'friend');
+});
+
+test('a malformed nearby section preserves the valid opening target for selection', async () => {
+  for (const fields of [['Unknown'], ['Ready', a], ['Ready', 'not-an-id', 'Édda']]) {
+    const { client } = connect(() => ['S', frames('Ready', y, 'Ysolda', ...fields)]);
+    const result = await client.discover();
+    assert.equal(result.target.id, y);
+    assert.equal(result.nearbyState, 'error');
+    assert.deepEqual(result.nearby, []);
+  }
+});

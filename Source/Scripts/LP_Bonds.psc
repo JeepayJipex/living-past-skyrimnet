@@ -233,6 +233,7 @@ String Function Discover(Actor player, Actor target) Global
     EndIf
     String header = Pack(targetState) + Pack(targetKey) + Pack(targetName)
     If SKSE.GetPluginVersion("powerofthree's Papyrus Extender") <= 0
+        Debug.Trace("[LivingPast bonds] target=" + targetState + " nearby=unavailable")
         Return "S|" + header + Pack("unavailable")
     EndIf
     ; ACHR (62), loaded space only, a single local query on demand.
@@ -284,6 +285,7 @@ String Function Discover(Actor player, Actor target) Global
     ElseIf hidden > 0
         nearbyState = "filtered"
     EndIf
+    Debug.Trace("[LivingPast bonds] target=" + targetState + " nearby=" + nearbyState + " scanned=" + index + " shown=" + used + " excluded=" + hidden)
     String rows = ""
     index = 0
     While index < used

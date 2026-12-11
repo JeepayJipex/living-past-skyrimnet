@@ -225,6 +225,8 @@ Function FamilyEvent(string frame)
     ; These replies contain only fixed outcomes and revisions.
     If op == "H" || op == "K" || op == "X"
         outcome += " outcome=" + value
+    ElseIf op == "J" && arg != ""
+        outcome += " bond_operation=" + StringUtil.Substring(arg, 0, 1)
     EndIf
     Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count + outcome)
     SendFamilyResponse(id, op, status, value)

@@ -1,0 +1,17 @@
+{
+  "personalHistory": "",
+  "role": "Guest",
+  "bondNature": "Acquaintance",
+  "familyContext": "Synthetic",
+  "previousSections": "",
+  "bondName": "Example",
+  "target": "personalHistory",
+  "guidance": "",
+  "action": "draft",
+  "section": 1,
+  "maxBytes": 600,
+  "sectionCount": 1,
+  "familyName": "Example",
+  "familyMembers": "Example",
+  "draft": ""
+}

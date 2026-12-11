@@ -39,17 +39,18 @@ and shared history supports 2,048 UTF-8 bytes.
 
 ## Sync with Relationships 2.6.1
 
-Enable **Sync with Relationships** in My Bonds. This setting is saved with the
-current Skyrim save. The integration checks the v2.6.1 SKSE build and quest
+In **My Bonds**, open **Settings** in the sidebar connection card and enable
+**Sync with Relationships**. This setting is saved with the current Skyrim save. The integration checks the v2.6.1 SKSE build and quest
 before accessing the roster. The journal keeps Skyrim running while sync is
 enabled because Relationships calls SkyrimNet to identify the active store.
-**Refresh Relationships** reads current standing
-and roster membership. **Load more** continues large rosters, and the sidebar
-reports unsupported placed references. Linked rows use the live standing.
+**Refresh** in the connection card reads current standing and roster membership. **Load more** continues large rosters, and the sidebar
+reports unsupported placed references. Linked rows and the character header show standing from Relationships.
 Reading the roster creates no local story or prompt.
 
-Open a linked actor to see their current **History in Relationships**. Use
-**Use this history in my draft** to adopt it into your full Living Past story.
+Open **Review shared history** on a linked actor to see the current Relationships
+account and the preview to share. Conflicts and overlong previews expand this
+section automatically. Use **Use this history in my draft** to adopt the current
+Relationships account into your full Living Past story.
 An actor with no authored past starts with an empty editor. Choose a nature
 before saving a new established bond.
 
@@ -63,7 +64,8 @@ Existing enrollees can be reassessed through Relationships when the history
 changes. Standing is measured by that mod. Preserving or retrying the same
 verified text does not request another re-read.
 
-Uncheck **Link this bond to Relationships** to save a local-only bond. Detaching
+Open **Link options** and uncheck **Link this bond to Relationships** to save a
+local-only bond. Detaching
 also removes an imported row from My Bonds. Reopen a local entry or select the
 actor again to reattach. **Remove bond** deletes the Living Past story. It does
 not remove the actor or history from Relationships. Characters deliberately

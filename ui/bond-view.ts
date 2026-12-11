@@ -27,7 +27,8 @@ export class BondView {
   private rosterTotal = 0;
   private rosterSkipped = 0;
   private customPreview = false;
-  private syncConflict = false;
+  private syncError = "";
+  private connectionError = "";
   private entries: BondSummary[] = [];
   private client?: BondClient;
   private current?: Bond;
@@ -57,6 +58,13 @@ export class BondView {
     node('bond-discard').addEventListener('click', () => this.discard());
     node('bond-scribe-nature').addEventListener('click', () => this.scribe('bondNature', this.nature));
     node('bond-scribe-history').addEventListener('click', () => this.scribe('bondHistory', this.history));
+    for (const [button, content] of [
+      ['bonds-sync-settings', 'bonds-sync-options'],
+      ['bond-sync-review', 'bond-sync-history-options'],
+      ['bond-sync-link-options', 'bond-sync-link-controls'],
+    ]) {
+      node(button).addEventListener('click', () => this.disclose(button, content, Boolean(node(content).hidden)));
+    }
     node('bonds-sync-enabled').addEventListener('change', () => this.changeSync());
     node('bonds-sync-refresh').addEventListener('click', () => this.refreshRoster());
     node('bonds-sync-more').addEventListener('click', () => this.refreshRoster(false));
@@ -67,6 +75,11 @@ export class BondView {
     node('bond-sync-replace').addEventListener('click', () => this.confirm(
       'Replace Relationships history?', 'Apply the preview to this playthrough. An enrolled character may be reassessed and gain standing.', 'Replace history', () => this.retrySync(true),
     ));
+  }
+
+  private disclose(button: string, content: string, expanded: boolean): void {
+    node(content).hidden = !expanded;
+    node(button).setAttribute('aria-expanded', String(expanded));
   }
 
   receive(frame: string): void { this.client?.bridge.receive(frame); }
@@ -80,6 +93,9 @@ export class BondView {
     this.relationshipClient = undefined;
     this.relationship = undefined;
     this.syncEnabled = false;
+    this.syncError = '';
+    this.connectionError = '';
+    this.disclose('bonds-sync-settings', 'bonds-sync-options', false);
     this.rosterCursor = -1;
     this.linked.clear();
     this.current = undefined;
@@ -112,8 +128,10 @@ export class BondView {
       if (epoch !== this.epoch) return;
       this.connected = true;
       this.entries = entries;
-      node('bond-relationships').hidden = !relationships;
-      node('bond-relationships-status').textContent = relationships;
+      node('bonds-relationships-controls').hidden = !relationships;
+      node('bonds-sync-actions').hidden = !client.relationshipsVersionSupported;
+      node('bonds-sync-connection').textContent = relationships;
+      node('bonds-sync-status').textContent = '';
       this.renderList();
       this.status.textContent = '';
       if (client.relationshipsVersionSupported) {
@@ -125,10 +143,10 @@ export class BondView {
           node<HTMLInputElement>('bonds-sync-enabled').checked = enabled;
           node('bonds-relationships-controls').hidden = false;
           node('bonds-sync-refresh').hidden = !enabled;
-          node('bonds-sync-status').textContent = '';
+          this.reportRoster();
           if (enabled) await this.readRoster(epoch, true);
         } catch (error) {
-          if (epoch === this.epoch) this.status.textContent = String(error instanceof Error ? error.message : error);
+          if (epoch === this.epoch) this.showConnectionError(error);
         }
       }
     });
@@ -139,6 +157,7 @@ export class BondView {
     node('bonds-intro').hidden = screen !== 'intro';
     node('bonds-picker').hidden = screen !== 'picker';
     node('bond-editor').hidden = screen !== 'editor';
+    node('bond-footer').hidden = screen !== 'editor';
     for (const [id, active] of [['bonds-list', screen !== 'picker'], ['bonds-new', screen === 'picker']] as const) {
       if (active) node(id).setAttribute('aria-current', 'page');
       else node(id).removeAttribute('aria-current');
@@ -174,7 +193,7 @@ export class BondView {
     }
   }
 
-  private makeRow(actor: Candidate, icon: Parameters<typeof bondIcon>[0], detail: string, distinct: boolean, candidate = false): HTMLButtonElement {
+  private makeRow(actor: Candidate, icon: Parameters<typeof bondIcon>[0], detail: string, distinct: boolean, candidate = false, standing = ''): HTMLButtonElement {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = candidate ? 'bond-row bond-candidate' : 'bond-row';
@@ -185,6 +204,12 @@ export class BondView {
     const caption = document.createElement('small');
     caption.textContent = distinct ? detail + ' · ' + actor.id : detail;
     copy.append(name, caption);
+    if (standing) {
+      const current = document.createElement('small');
+      current.className = 'bond-row-standing';
+      current.textContent = 'Current: ' + standing;
+      copy.append(current);
+    }
     button.append(bondIcon(icon), copy);
     button.addEventListener('click', () => this.select(actor.id));
     if (actor.id === this.current?.id && this.screen === 'editor') button.setAttribute('aria-current', 'true');
@@ -199,13 +224,13 @@ export class BondView {
     const rows = [...this.entries, ...drafts, ...linked];
     const sameName = (bond: Candidate) => rows.some(other => other.id !== bond.id && other.name === bond.name);
     this.established.replaceChildren(...this.entries.map(bond => this.makeRow(
-      bond, bond.kind, [bond.nature, this.linked.get(bond.id)?.standing, this.drafts.has(bond.id) ? 'Draft' : ''].filter(Boolean).join(' · '), sameName(bond),
+      bond, bond.kind, [bond.nature, this.drafts.has(bond.id) ? 'Draft' : ''].filter(Boolean).join(' · '), sameName(bond), false, this.linked.get(bond.id)?.standing,
     )));
     this.unsaved.replaceChildren(...drafts.map(bond => this.makeRow(
       bond, bond.kind, 'Draft · ' + (bond.nature || bondKinds[bond.kind]), sameName(bond),
     )));
     node('bonds-draft-section').hidden = !drafts.length;
-    node('bonds-linked').replaceChildren(...linked.map(actor => this.makeRow(actor, 'person', actor.standing, sameName(actor))));
+    node('bonds-linked').replaceChildren(...linked.map(actor => this.makeRow(actor, 'person', 'Imported from Relationships', sameName(actor), false, actor.standing)));
     node('bonds-linked-section').hidden = !this.syncEnabled || (!linked.length && this.rosterCursor < 0);
     node('bonds-sync-more').hidden = this.rosterCursor < 0;
     this.list.scrollTop = scroll;
@@ -259,11 +284,13 @@ export class BondView {
       if (epoch !== this.epoch) return;
       this.relationship = undefined;
       this.customPreview = false;
-      this.syncConflict = false;
+      this.syncError = '';
+      this.disclose('bond-sync-review', 'bond-sync-history-options', false);
+      this.disclose('bond-sync-link-options', 'bond-sync-link-controls', false);
       let relationship: RelationshipState | undefined;
       if (this.syncEnabled && this.relationshipClient && bond.available) {
         try { relationship = await this.readRelationships(bond.id, epoch); }
-        catch (error) { if (epoch === this.epoch) node('bonds-sync-status').textContent = String(error instanceof Error ? error.message : error); }
+        catch (error) { if (epoch === this.epoch) this.syncError = this.errorText(error); }
       }
       if (epoch !== this.epoch) return;
       const linked = relationship?.enrolled || this.linked.has(id);
@@ -277,7 +304,7 @@ export class BondView {
     this.nature.value = bond.kind === 'custom' ? bond.nature : '';
     this.history.value = bond.history;
     node('bond-name').textContent = bond.name;
-    node('bond-state').textContent = !bond.available ? 'Established bond · Character unavailable' : bond.revision > 0 ? 'Established bond' : this.relationship?.enrolled ? 'Relationships link' : 'New bond';
+    node('bond-state').textContent = !bond.available ? 'Established bond · Character unavailable' : bond.revision > 0 ? 'Established bond' : this.relationship?.enrolled ? 'Imported link' : 'New bond';
     node('bond-remove').hidden = bond.revision <= 0;
     this.updateEditor();
     this.show('editor', focus);
@@ -329,8 +356,7 @@ export class BondView {
       this.edit(saved, false);
       this.status.textContent = 'Bond saved.';
       if (this.syncEnabled && saved.available && this.relationshipClient) {
-        if (!this.relationship) await this.readRelationships(saved.id, epoch);
-        if (epoch === this.epoch && this.relationship && !this.relationship.detached) await this.applyRelationships(saved, epoch);
+        await this.transfer(saved, epoch);
       }
     });
   }
@@ -363,14 +389,18 @@ export class BondView {
         this.linked.clear();
         this.relationship = undefined;
         this.rosterCursor = -1;
+        this.connectionError = '';
+        this.syncError = '';
         if (accepted) {
           await this.readRoster(epoch, true);
           if (epoch === this.epoch && this.current?.available) await this.readRelationships(this.current.id, epoch);
         } else {
-          node('bonds-sync-status').textContent = '';
+          this.reportRoster();
           this.renderList();
         }
         if (epoch === this.epoch) this.status.textContent = '';
+      } catch (error) {
+        if (epoch === this.epoch) this.showConnectionError(error);
       } finally {
         if (epoch === this.epoch) node<HTMLInputElement>('bonds-sync-enabled').checked = this.syncEnabled;
       }
@@ -379,8 +409,23 @@ export class BondView {
 
   private refreshRoster(reset = true): void {
     void this.run('Reading the Relationships roster…', async epoch => {
-      await this.readRoster(epoch, reset);
-      if (reset && epoch === this.epoch && this.current?.available) await this.readRelationships(this.current.id, epoch);
+      try {
+        await this.readRoster(epoch, reset);
+      } catch (error) {
+        if (epoch === this.epoch) this.showConnectionError(error);
+        return;
+      }
+      if (reset && epoch === this.epoch && this.current?.available) {
+        try {
+          await this.readRelationships(this.current.id, epoch);
+          if (epoch === this.epoch) {
+            this.reportRoster();
+            this.renderList();
+          }
+        } catch (error) {
+          if (epoch === this.epoch) this.syncError = this.errorText(error);
+        }
+      }
       if (epoch === this.epoch) this.status.textContent = '';
     });
   }
@@ -407,15 +452,34 @@ export class BondView {
     this.rosterCursor = cursor;
     this.rosterTotal = total;
     this.rosterSkipped = skipped;
+    this.connectionError = '';
     this.reportRoster();
     this.renderList();
   }
 
+  private errorText(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+  }
+
+  private showConnectionError(error: unknown): void {
+    this.connectionError = this.errorText(error);
+    this.reportRoster();
+    this.status.textContent = '';
+  }
+
   private reportRoster(): void {
+    node('bonds-sync-connection').textContent = this.connectionError
+      ? 'Relationships unavailable'
+      : this.syncEnabled ? 'Relationships connected' : 'Relationships sync off';
+    if (!this.syncEnabled) {
+      node('bonds-sync-status').textContent = this.connectionError;
+      return;
+    }
     const progress = this.rosterCursor < 0 ? this.rosterTotal : this.rosterCursor;
-    const remaining = this.rosterCursor < 0 ? '' : ' More entries are available.';
-    const skipped = this.rosterSkipped ? ' ' + this.rosterSkipped + ' unsupported or unavailable.' : '';
-    node('bonds-sync-status').textContent = progress + ' of ' + this.rosterTotal + ' roster entries checked.' + skipped + remaining + ' The game runs while sync is enabled.';
+    const skipped = this.rosterSkipped ? ' · ' + this.rosterSkipped + ' unsupported or unavailable' : '';
+    const count = this.linked.size + (this.linked.size === 1 ? ' linked character' : ' linked characters');
+    const roster = this.rosterCursor >= 0 ? ' · ' + progress + ' of ' + this.rosterTotal + ' checked' : '';
+    node('bonds-sync-status').textContent = (this.connectionError || count + roster + skipped) + ' · Game running';
   }
 
   private async readRelationships(id: string, epoch: number): Promise<RelationshipState | undefined> {
@@ -424,32 +488,61 @@ export class BondView {
     const state = await client.read(id);
     if (epoch !== this.epoch) return;
     this.relationship = state;
-    this.updateRelationships();
+    this.syncError = '';
+    const actor = this.linked.get(id) ?? this.entries.find(entry => entry.id === id);
+    if (actor && state.enrolled && !state.detached) {
+      this.linked.set(id, { id, name: actor.name, standing: state.standing });
+    }
     return state;
   }
 
   private updateRelationships(): void {
     const state = this.relationship;
     const bond = this.current;
-    const usable = !!(state && bond && this.syncEnabled);
-    node('bond-sync-details').hidden = !usable;
-    if (!usable || !state || !bond) return;
+    const details = !!(state && bond && this.syncEnabled);
+    node('bond-standing').hidden = !details || !state?.enrolled || state.detached;
+    node('bond-standing-name').textContent = state?.standing ?? '';
+    node('bond-relationships').hidden = !this.relationshipClient || !bond;
+    node('bond-sync-details').hidden = !details;
+    node('bond-sync-state').textContent = this.syncError ? 'Sync error' : 'Local only';
+    node('bond-relationships-status').textContent = this.syncError || (this.syncEnabled
+      ? 'The current Relationships record is unavailable.' : 'Sharing is off for this playthrough.');
+    if (!details || !state || !bond) return;
+
     node<HTMLInputElement>('bond-sync-linked').checked = !state.detached;
-    node('bond-sync-standing').textContent = state.enrolled
-      ? 'Current standing: ' + state.standing + '. Sharing changed history can trigger a re-read and raise standing.'
-      : 'Saving a linked bond shares its history and enrolls this character in Relationships.';
     node('bond-sync-existing').hidden = !state.history;
     node('bond-sync-history').textContent = state.history;
     node('bond-sync-preview').hidden = state.detached;
+    node('bond-sync-review').hidden = state.detached && !state.history;
     const preview = node<HTMLTextAreaElement>('bond-sync-text');
     if (!this.customPreview) preview.value = bondHistoryPreview(bond);
-    const length = bytes(sanitizeRelationshipHistory(preview.value));
+    const normalized = sanitizeRelationshipHistory(preview.value);
+    const length = bytes(normalized);
+    const localHistory = bond.revision > 0 || this.drafts.has(bond.id);
+    const conflict = !state.detached && localHistory && hasHistoryConflict(state, normalized);
+    const tooLong = !state.detached && length > 400;
+    const synced = state.enrolled && !!normalized && state.history === normalized;
     node('bond-sync-length').textContent = length + ' / 400 bytes. '
-      + (length > 400 ? 'Shorten this preview before sharing. Your full Living Past story is preserved.' : 'Relationships shares this history across saves of the same playthrough.');
-    const conflict = hasHistoryConflict(state, sanitizeRelationshipHistory(preview.value));
-    node('bond-sync-replace').hidden = !(this.syncConflict && conflict);
-    node<HTMLButtonElement>('bond-sync-retry').disabled = this.busy || bond.revision <= 0 || this.drafts.has(bond.id) || state.detached;
-    node<HTMLButtonElement>('bond-sync-replace').disabled = this.busy || bond.revision <= 0 || this.drafts.has(bond.id) || state.detached;
+      + (tooLong ? 'Shorten this preview before sharing. Your full Living Past story is preserved.' : 'Relationships shares this history across saves of the same playthrough.');
+    if (conflict || tooLong || (!state.detached && this.syncError)) {
+      this.disclose('bond-sync-review', 'bond-sync-history-options', true);
+    }
+    node('bond-sync-state').textContent = this.syncError ? 'Sync error' : conflict ? 'History conflict'
+      : state.detached ? 'Local only' : tooLong ? 'Preview too long'
+      : !state.enrolled ? 'Enrollment pending' : !localHistory ? 'Imported'
+      : synced ? 'Synchronized' : 'Transfer pending';
+    const effect = state.enrolled
+      ? 'Changing the shared history can trigger a Relationships reassessment and raise standing.'
+      : 'Saving a linked bond shares its history and enrolls this character in Relationships.';
+    const description = state.detached ? 'This bond is detached. Its Relationships record is preserved.'
+      : conflict ? (state.history ? 'The current Relationships history differs. Review both accounts before replacing it.' : 'The Relationships history was cleared. Confirm before sharing again.') + ' ' + effect
+      : synced ? 'Shared history is up to date. ' + effect
+      : state.enrolled && !localHistory ? 'Imported from Relationships. Save a bond to add your own chronicle account. ' + effect : effect;
+    node('bond-relationships-status').textContent = [this.syncError, description].filter(Boolean).join(' ');
+    const cannotShare = this.busy || bond.revision <= 0 || this.drafts.has(bond.id) || state.detached || tooLong || !normalized;
+    node('bond-sync-replace').hidden = !conflict;
+    node<HTMLButtonElement>('bond-sync-retry').disabled = !!cannotShare || conflict;
+    node<HTMLButtonElement>('bond-sync-replace').disabled = !!cannotShare;
   }
 
   private detach(): void {
@@ -461,8 +554,10 @@ export class BondView {
       const state = await client.detach(bond.id, flag);
       if (epoch !== this.epoch) return;
       this.relationship = state;
+      this.syncError = '';
       if (flag) this.linked.delete(bond.id);
       else if (state.enrolled) this.linked.set(bond.id, { id: bond.id, name: bond.name, standing: state.standing });
+      this.reportRoster();
       this.renderList();
       this.status.textContent = flag ? 'Detached from Living Past sync. The Relationships record remains.' : 'Linked. Save or sync this bond to share the preview.';
     });
@@ -481,7 +576,23 @@ export class BondView {
   private retrySync(replace = false): void {
     const bond = this.current;
     if (!bond || bond.revision <= 0 || this.drafts.has(bond.id)) return;
-    void this.run('Syncing with Relationships…', epoch => this.applyRelationships(bond, epoch, replace));
+    void this.run('Syncing with Relationships…', epoch => this.transfer(bond, epoch, replace));
+  }
+
+  private async transfer(bond: Bond, epoch: number, replace = false): Promise<void> {
+    this.syncError = '';
+    try {
+      if (!this.relationship) {
+        await this.readRelationships(bond.id, epoch);
+        if (epoch !== this.epoch) return;
+        this.updateRelationships();
+      }
+      await this.applyRelationships(bond, epoch, replace);
+    } catch (error) {
+      if (epoch !== this.epoch) return;
+      this.syncError = this.errorText(error);
+      this.status.textContent = 'Bond saved locally. ' + this.syncError;
+    }
   }
 
   private async applyRelationships(bond: Bond, epoch: number, replace = false): Promise<void> {
@@ -498,8 +609,7 @@ export class BondView {
     }
     const normalized = sanitizeRelationshipHistory(preview);
     // A replacement authorizes only the upstream value shown in the confirmation.
-    if (hasHistoryConflict(state, normalized) && (!replace || state.history !== seenHistory)) {
-      this.syncConflict = true;
+    if ((replace && state.history !== seenHistory) || (!replace && hasHistoryConflict(state, normalized))) {
       this.status.textContent = state.history
         ? 'Bond saved locally. Review the current Relationships history before replacing it.'
         : 'Bond saved locally. The Relationships history was cleared. Confirm before sharing again.';
@@ -508,8 +618,8 @@ export class BondView {
     const verified = await client.apply(bond, state.history, preview);
     if (epoch !== this.epoch) return;
     this.relationship = verified;
-    this.syncConflict = false;
     if (verified.enrolled) this.linked.set(bond.id, { id: bond.id, name: bond.name, standing: verified.standing });
+    this.reportRoster();
     this.renderList();
     this.status.textContent = verified.enrolled ? 'Relationships history and enrollment verified.' : 'Relationships enrollment could not be verified.';
   }

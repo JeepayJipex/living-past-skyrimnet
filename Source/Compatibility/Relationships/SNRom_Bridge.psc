@@ -26,6 +26,9 @@ EndFunction
 String Function TierName(Int aiTier) Global
     Return ""
 EndFunction
+String Function ShownTierName(Actor akActor, Int aiTier)
+    Return ""
+EndFunction
 String Function StoreGetText(Actor akActor, String asField, String asStoreName = "", Int aiFormId = 0) Global
     Return ""
 EndFunction

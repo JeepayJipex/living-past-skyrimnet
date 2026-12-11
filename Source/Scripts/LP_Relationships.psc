@@ -34,21 +34,19 @@ String Function Store(String playthrough) Global
     Return ""
 EndFunction
 
-String Function Standing(Actor subject) Global
-    Int points = SNRom_Bridge.PointsOf(subject)
-    Int tier = SNRom_Bridge.TierForPoints(points)
-    String label = "Tier " + tier
-    If tier <= 3
-        label = SNRom_Bridge.TierName(tier)
+String Function Standing(Actor subject, SNRom_Bridge bridge) Global
+    Int tier = SNRom_Bridge.TierForPoints(SNRom_Bridge.PointsOf(subject))
+    If tier >= 4
+        Return bridge.ShownTierName(subject, tier)
     EndIf
-    Return label + " (" + points + " pts)"
+    Return SNRom_Bridge.TierName(tier)
 EndFunction
 
 String Function Pack(String value) Global
     Return LP_FamilyBridge.FrameField(value)
 EndFunction
 
-String Function Roster(Actor player, Int cursor) Global
+String Function Roster(Actor player, Int cursor, SNRom_Bridge bridge) Global
     Int total = StorageUtil.FormListCount(None, "SNRom_Roster")
     If cursor < 0 || cursor > total
         Return "E|The Relationships roster changed. Refresh it before continuing."
@@ -62,7 +60,7 @@ String Function Roster(Actor player, Int cursor) Global
         If bondId == "" || !SNRom_Bridge.IsEnrolled(subject)
             skipped += 1
         ElseIf StorageUtil.GetIntValue(player, KeyFor(bondId, "Detached"), 0) == 0
-            rows += Pack(bondId) + Pack(LP_Bonds.NameOf(subject)) + Pack(Standing(subject))
+            rows += Pack(bondId) + Pack(LP_Bonds.NameOf(subject)) + Pack(Standing(subject, bridge))
         EndIf
         cursor += 1
     EndWhile
@@ -72,13 +70,13 @@ String Function Roster(Actor player, Int cursor) Global
     Return "S|" + Pack(cursor as String) + Pack(total as String) + Pack(skipped as String) + rows
 EndFunction
 
-String Function ReadState(Actor player, String bondId, Actor subject, String activeStore, String playthrough) Global
+String Function ReadState(Actor player, String bondId, Actor subject, String activeStore, String playthrough, SNRom_Bridge bridge) Global
     Bool enrolled = SNRom_Bridge.IsEnrolled(subject)
     String flag = "0"
     String standingName = ""
     If enrolled
         flag = "1"
-        standingName = Standing(subject)
+        standingName = Standing(subject, bridge)
         StorageUtil.SetIntValue(player, KeyFor(bondId, "SeenEnrolled"), 1)
     EndIf
     String history = SNRom_Bridge.StoreGetText(subject, "History", activeStore)
@@ -157,7 +155,7 @@ String Function WriteHistory(Actor player, Actor subject, String bondId, String 
     Else
         StorageUtil.UnsetIntValue(player, KeyFor(bondId, "FullShareRevision"))
     EndIf
-    Return ReadState(player, bondId, subject, activeStore, playthrough)
+    Return ReadState(player, bondId, subject, activeStore, playthrough, bridge)
 EndFunction
 
 String Function Run(String arg, LP_S0_PlayerAlias journal, String sessionId) Global
@@ -195,7 +193,7 @@ String Function Run(String arg, LP_S0_PlayerAlias journal, String sessionId) Glo
     EndIf
     StorageUtil.SetIntValue(player, "LivingPast.Relationships.ProjectionReady", 1)
     If operation == "P"
-        Return Roster(player, payload as Int)
+        Return Roster(player, payload as Int, bridge)
     EndIf
     Int separator = StringUtil.Find(payload, "|")
     String bondId = payload
@@ -207,12 +205,12 @@ String Function Run(String arg, LP_S0_PlayerAlias journal, String sessionId) Glo
         Return "E|This character is unavailable for Relationships synchronization."
     EndIf
     If operation == "G" && separator < 0
-        Return ReadState(player, bondId, subject, activeStore, playthrough)
+        Return ReadState(player, bondId, subject, activeStore, playthrough, bridge)
     ElseIf operation == "T" && separator >= 1
         String setting = StringUtil.Substring(payload, separator + 1)
         If setting == "0" || setting == "1"
             StorageUtil.SetIntValue(player, KeyFor(bondId, "Detached"), setting as Int)
-            Return ReadState(player, bondId, subject, activeStore, playthrough)
+            Return ReadState(player, bondId, subject, activeStore, playthrough, bridge)
         EndIf
     ElseIf operation == "A" && separator >= 1 && StorageUtil.GetIntValue(player, KeyFor(bondId, "Detached"), 0) == 0
         Return WriteHistory(player, subject, bondId, StringUtil.Substring(payload, separator + 1), bridge, activeStore, playthrough, journal, sessionId)

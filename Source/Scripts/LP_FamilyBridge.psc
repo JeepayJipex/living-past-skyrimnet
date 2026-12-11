@@ -87,6 +87,23 @@ String Function Run(String op, String arg) Global
     EndIf
     If op == "O"
         Reset()
+        String familyId = LP_FamilyState.Read("FamilyId")
+        If arg == "home"
+            String familyName = ""
+            String activeFile = LP_FamilyPacks.ActiveFile(player, familyId)
+            If activeFile != ""
+                familyName = JsonUtil.GetPathStringValue(activeFile, "........name", "")
+            ElseIf familyId != ""
+                familyName = "Saved origin unavailable"
+            EndIf
+            String story = "0"
+            If LP_FamilyState.HasPersonal()
+                story = "1"
+            EndIf
+            Return "S|" + FrameField(story) + FrameField(familyName)
+        ElseIf arg == "personal"
+            Return "S|-1|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision() + "||-1"
+        EndIf
         If arg == "refresh"
             LP_FamilyPacks.ClearIndex(player)
         EndIf
@@ -98,7 +115,6 @@ String Function Run(String op, String arg) Global
         ElseIf arg == "refresh"
             LP_FamilyState.Reconcile()
         EndIf
-        String familyId = LP_FamilyState.Read("FamilyId")
         Return "S|" + LP_FamilyPacks.IndexCount(player) + "|" + LP_FamilyState.Revision() + "|" + LP_FamilyState.PersonalRevision() + "|" + LP_FamilyState.ProfileRevision() + "|" + LP_HouseholdRights.RecordedFamily(player) + "|" + LP_FamilyPacks.IndexOf(player, familyId)
     ElseIf op == "F"
         PutWork("File", "")
@@ -148,13 +164,23 @@ String Function Run(String op, String arg) Global
         EndWhile
         Return "S|" + FrameField(index as String) + result
     ElseIf op == "V"
-        String chosen = Run("F", arg)
-        If StringUtil.Substring(chosen, 0, 2) != "S|"
-            Return chosen
+        String id = ""
+        If arg == "active"
+            id = LP_FamilyState.Read("FamilyId")
+            PutWork("File", LP_FamilyPacks.ActiveFile(player, id))
+        Else
+            String chosen = Run("F", arg)
+            If StringUtil.Substring(chosen, 0, 2) != "S|"
+                Return chosen
+            EndIf
+            id = StringUtil.Substring(chosen, 2)
         EndIf
         String file = SelectedFile()
+        If file == ""
+            Return "E|Family pack unavailable"
+        EndIf
         Int count = JsonUtil.PathCount(file, "........members")
-        String result = FrameField(StringUtil.Substring(chosen, 2))
+        String result = FrameField(id)
         result += FrameField(JsonUtil.GetPathStringValue(file, "........description", ""))
         result += FrameField(JsonUtil.GetPathStringValue(file, "........home.name", ""))
         result += FrameField(KeyStatus(player, file))
@@ -294,10 +320,17 @@ String Function Run(String op, String arg) Global
             Return "E|Invalid draft chunk"
         EndIf
         String field = StringUtil.Substring(arg, 0, separator)
+        Bool replaceDraft = StringUtil.Substring(field, 0, 1) == "="
+        If replaceDraft
+            field = StringUtil.Substring(field, 1)
+        EndIf
         If field != "Role" && field != "History" && field != "SharedPersonal" && field != "Personal" && field != "Profile" && field != "AIContext" && field != "BondHistory"
             Return "E|Unknown draft field"
         EndIf
-        String value = GetWork(field) + StringUtil.Substring(arg, separator + 1)
+        String value = StringUtil.Substring(arg, separator + 1)
+        If !replaceDraft
+            value = GetWork(field) + value
+        EndIf
         If (field != "AIContext" && StringUtil.GetLength(value) > 2048) || (field == "AIContext" && StringUtil.GetLength(value) > 12000) || (field == "Role" && StringUtil.GetLength(value) > 96)
             Return "E|Draft exceeds its limit"
         EndIf

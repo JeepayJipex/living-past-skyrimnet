@@ -18,6 +18,7 @@ function setup() {
     bridgeBusy = false;
     constructor(discard, mark) { family = this; markDirty = mark; }
     open(mode) { calls.push(['open',mode]); }
+    invalidateCatalog() {}
     close() { calls.push(['close']); }
     receive(frame) { calls.push(['receive',frame]); this.bridgeBusy = false; }
   }
@@ -56,7 +57,7 @@ test('chapter selection and initialization show status until the bridge is ready
   view.elements['family-open'].fire('click');
   assert.equal(view.elements['bridge-wait'].hidden, false);
   view.window.lpBridgePending();
-  assert.match(view.elements['bridge-message'].textContent, /Preparing/);
+  assert.match(view.elements['bridge-message'].textContent, /Checking your saved chronicle/);
   assert.equal(view.timers.at(-1), 65000);
   assert.deepEqual(view.calls, []);
   view.window.lpBridgeReady();

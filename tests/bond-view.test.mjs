@@ -57,6 +57,7 @@ function journal(RelationshipsClient) {
     FamilyClient: class {},
     Option: class {},
     randomSession: () => '0123456789abcdef',
+    requestAnimationFrame: () => {},
     bondIcon: () => new Element(),
     bondKinds, BondClient, bytes, RelationshipsClient, bondHistoryPreview, hasHistoryConflict, sanitizeRelationshipHistory,
   };

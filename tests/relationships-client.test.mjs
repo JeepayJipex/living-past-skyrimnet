@@ -62,12 +62,12 @@ test('the adapter confirms current history before enrollment and leaves upstream
   const source = readFileSync(new URL('../Source/Scripts/LP_Relationships.psc', import.meta.url), 'utf8');
   const write = source.slice(source.indexOf('String Function WriteHistory('), source.indexOf('String Function Run('));
   assert.match(write, /!LP_FamilyState\.ExactText\(expected, currentHistory\)/);
-  assert.match(write, /!samePreview\s+bridge\.SetPlayerHistory/);
+  assert.match(write, /If !samePreview\s+(?:Float shareStarted[^\n]*\s+)?bridge\.SetPlayerHistory/);
   const writeAt = write.indexOf('bridge.SetPlayerHistory');
   const verifyAt = write.indexOf('LP_FamilyState.ExactText(SNRom_Bridge.StoreGetText');
   const enrollAt = write.indexOf('bridge.EnrollByHand');
   assert.ok(writeAt >= 0 && verifyAt > writeAt && enrollAt > verifyAt);
-  assert.match(write, /If !SNRom_Bridge\.IsEnrolled\(subject\)\s+String refusal = bridge\.EnrollByHand/);
+  assert.match(write, /If !SNRom_Bridge\.IsEnrolled\(subject\)\s+(?:Float enrollStarted[^\n]*\s+)?String refusal = bridge\.EnrollByHand/);
   assert.match(write, /CanSyncRelationships\(sessionId\)/);
   assert.doesNotMatch(source, /\bJsonUtil\./);
   assert.doesNotMatch(source, /StorageUtil\.(?:Set|Unset)\w+\([^)]*"SNRom_/);

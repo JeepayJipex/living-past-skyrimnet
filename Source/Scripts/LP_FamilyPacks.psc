@@ -179,6 +179,7 @@ EndFunction
 Function ClearIndex(Actor player) Global
     StorageUtil.ClearObjIntValuePrefix(player, CatalogKey(""))
     StorageUtil.ClearObjStringListPrefix(player, CatalogKey(""))
+    StorageUtil.UnsetStringValue(player, CatalogKey("ActiveFile"))
 EndFunction
 
 Int Function IndexCount(Actor player) Global
@@ -204,6 +205,42 @@ Int Function IndexOf(Actor player, String id) Global
         Return -1
     EndIf
     Return index
+EndFunction
+
+String Function ActiveFile(Actor player, String id) Global
+    If IndexCount(player) >= 0
+        Return IndexFile(player, IndexOf(player, id))
+    EndIf
+    String file = StorageUtil.GetStringValue(player, CatalogKey("ActiveFile"), "")
+    If file != "" && JsonUtil.GetPathStringValue(file, "........id", "") == id
+        Return file
+    EndIf
+    Return ""
+EndFunction
+
+String Function FindActiveFile(String id) Global
+    Float started = Utility.GetCurrentRealTime()
+    String[] files = Discover()
+    String selected = ""
+    Int index = 0
+    While files && index < files.Length
+        String filename = files[index]
+        String file = FilePath(filename)
+        JsonUtil.Unload(file, False)
+        JsonUtil.Load(file)
+        ; Only a second valid pack with the same ID invalidates a match.
+        If JsonUtil.GetPathStringValue(file, "........id", "") == id && Error(filename) == ""
+            If selected != ""
+                selected = ""
+                index = files.Length
+            Else
+                selected = file
+            EndIf
+        EndIf
+        index += 1
+    EndWhile
+    Debug.Trace("[LivingPast performance] active_origin_lookup_ms=" + ((Utility.GetCurrentRealTime() - started) * 1000.0))
+    Return selected
 EndFunction
 
 Bool Function BuildIndex(Actor player) Global

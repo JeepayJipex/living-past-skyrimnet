@@ -37,6 +37,10 @@ export class BondView {
   private connected = false;
   private screen: 'intro' | 'picker' | 'editor' = 'intro';
   private busy = false;
+  private listing = false;
+  private listingFailed = false;
+  private rosterLoading = false;
+  private rosterRefreshing = false;
 
   get bridgeBusy(): boolean { return this.busy || this.client?.bridge.inFlight === true; }
 
@@ -90,6 +94,10 @@ export class BondView {
     this.client?.bridge.close();
     this.client = undefined;
     this.connected = false;
+    this.listing = false;
+    this.listingFailed = false;
+    this.rosterLoading = false;
+    this.rosterRefreshing = false;
     this.relationshipClient = undefined;
     this.relationship = undefined;
     this.syncEnabled = false;
@@ -116,18 +124,41 @@ export class BondView {
   }
 
   async open(): Promise<void> {
+    const previous = this.listingFailed ? this.entries : [];
     this.close(true);
+    this.entries = previous;
     this.panel.hidden = false;
+    this.listing = true;
     this.show('intro', false);
-    if (!window.magelight) { this.status.textContent = 'Available in Skyrim.'; this.controls(); return; }
+    if (!window.magelight) {
+      this.listing = false; this.renderList(); this.status.textContent = 'Available in Skyrim.'; this.controls(); return;
+    }
     const client = new BondClient(new FamilyClient(randomSession(), frame => window.magelight!.send('lpEvent', frame)));
     this.client = client;
+    const started = Date.now();
     await this.run('Reading your bonds…', async epoch => {
-      const relationships = await client.open();
-      const entries = await client.list();
+      let relationships: string;
+      try {
+        relationships = await client.open();
+        const received: BondSummary[] = [];
+        const entries = await client.list((page, next) => {
+          if (epoch !== this.epoch) return;
+          if (!received.length && (page.length || next < 0)) this.milestone('bonds_first_content', started, epoch);
+          received.push(...page);
+          this.entries = received;
+          this.renderList();
+        });
+        if (epoch !== this.epoch) return;
+        this.entries = entries;
+      } catch (error) {
+        if (epoch !== this.epoch) return;
+        this.listingFailed = true;
+        throw error;
+      } finally {
+        if (epoch === this.epoch) { this.listing = false; this.renderList(); }
+      }
       if (epoch !== this.epoch) return;
       this.connected = true;
-      this.entries = entries;
       node('bonds-relationships-controls').hidden = !relationships;
       node('bonds-sync-actions').hidden = !client.relationshipsVersionSupported;
       node('bonds-sync-connection').textContent = relationships;
@@ -136,6 +167,7 @@ export class BondView {
       this.status.textContent = '';
       if (client.relationshipsVersionSupported) {
         this.relationshipClient = new RelationshipsClient(client.bridge);
+        this.status.textContent = 'Checking Relationships settings…';
         try {
           const enabled = await this.relationshipClient.setting();
           if (epoch !== this.epoch) return;
@@ -144,11 +176,18 @@ export class BondView {
           node('bonds-relationships-controls').hidden = false;
           node('bonds-sync-refresh').hidden = !enabled;
           this.reportRoster();
+          this.status.textContent = '';
           if (enabled) await this.readRoster(epoch, true);
         } catch (error) {
           if (epoch === this.epoch) this.showConnectionError(error);
         }
       }
+    });
+  }
+
+  private milestone(name: string, started: number, epoch: number): void {
+    requestAnimationFrame(() => {
+      if (epoch === this.epoch) console.debug(`[LivingPast performance] operation=${name} elapsed_ms=${Date.now() - started}`);
     });
   }
 
@@ -169,7 +208,7 @@ export class BondView {
   }
 
   private controls(): void {
-    const unavailable = !this.connected || !this.client?.bridge.available;
+    const unavailable = !this.connected || !this.client?.bridge.available || this.listingFailed;
     for (const control of Array.from(this.panel.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('button, input, select, textarea'))) {
       control.disabled = this.busy || (control !== this.retry && control.id !== 'bond-discard' && unavailable);
     }
@@ -197,6 +236,7 @@ export class BondView {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = candidate ? 'bond-row bond-candidate' : 'bond-row';
+    button.disabled = this.busy;
     button.title = actor.id;
     const copy = document.createElement('span');
     const name = document.createElement('strong');
@@ -222,19 +262,28 @@ export class BondView {
     const drafts = Array.from(this.drafts.values()).filter(bond => !savedIds.has(bond.id));
     const linked = [...this.linked.values()].filter(actor => !savedIds.has(actor.id) && !this.drafts.has(actor.id));
     const rows = [...this.entries, ...drafts, ...linked];
-    const sameName = (bond: Candidate) => rows.some(other => other.id !== bond.id && other.name === bond.name);
+    const firstId = new Map<string, string>();
+    const sharedNames = new Set<string>();
+    for (const {id, name} of rows) {
+      const previous = firstId.get(name);
+      if (previous === undefined) firstId.set(name, id);
+      else if (previous !== id) sharedNames.add(name);
+    }
     this.established.replaceChildren(...this.entries.map(bond => this.makeRow(
-      bond, bond.kind, [bond.nature, this.drafts.has(bond.id) ? 'Draft' : ''].filter(Boolean).join(' · '), sameName(bond), false, this.linked.get(bond.id)?.standing,
+      bond, bond.kind, [bond.nature, this.drafts.has(bond.id) ? 'Draft' : ''].filter(Boolean).join(' · '), sharedNames.has(bond.name), false, this.linked.get(bond.id)?.standing,
     )));
     this.unsaved.replaceChildren(...drafts.map(bond => this.makeRow(
-      bond, bond.kind, 'Draft · ' + (bond.nature || bondKinds[bond.kind]), sameName(bond),
+      bond, bond.kind, 'Draft · ' + (bond.nature || bondKinds[bond.kind]), sharedNames.has(bond.name),
     )));
     node('bonds-draft-section').hidden = !drafts.length;
-    node('bonds-linked').replaceChildren(...linked.map(actor => this.makeRow(actor, 'person', 'Imported from Relationships', sameName(actor), false, actor.standing)));
+    node('bonds-linked').replaceChildren(...linked.map(actor => this.makeRow(actor, 'person', 'Imported from Relationships', sharedNames.has(actor.name), false, actor.standing)));
     node('bonds-linked-section').hidden = !this.syncEnabled || (!linked.length && this.rosterCursor < 0);
     node('bonds-sync-more').hidden = this.rosterCursor < 0;
     this.list.scrollTop = scroll;
-    node('bonds-intro-copy').textContent = this.entries.length || linked.length
+    node('bonds-skeleton').hidden = !this.listing || this.entries.length > 0;
+    node('bonds-intro-copy').textContent = this.listing || this.listingFailed
+      ? this.entries.length + ' saved bonds loaded' + (this.listing ? ' so far.' : ' · list incomplete.')
+      : this.entries.length || linked.length
       ? 'Choose an established bond or start a new one.'
       : 'Your journal has no established bonds yet.';
   }
@@ -344,21 +393,28 @@ export class BondView {
   private save(): void {
     const bond = this.current;
     const client = this.client;
-    if (!bond || !client) return;
-    void this.run('Saving bond…', async epoch => {
+    if (!bond || !client || this.busy) return;
+    const button = node('bond-save');
+    const idle = button.textContent;
+    const started = Date.now();
+    button.textContent = 'Saving bond…';
+    void this.run('Saving your bond…', async epoch => {
       const saved = await client.save(bond);
       if (epoch !== this.epoch) return;
+      this.milestone('bond_saved_locally', started, epoch);
       this.drafts.delete(saved.id);
       this.markDirty(this.drafts.size > 0);
       const index = this.entries.findIndex(entry => entry.id === saved.id);
       if (index >= 0) this.entries[index] = saved;
       else this.entries.push(saved);
       this.edit(saved, false);
-      this.status.textContent = 'Bond saved.';
+      this.status.textContent = 'Bond saved locally. Save your game to keep it.';
       if (this.syncEnabled && saved.available && this.relationshipClient) {
+        button.textContent = 'Syncing…';
+        this.status.textContent = 'Bond saved locally. Syncing with Relationships… Save your game to keep your bond.';
         await this.transfer(saved, epoch);
       }
-    });
+    }).finally(() => { button.textContent = idle; });
   }
 
   private remove(): void {
@@ -438,23 +494,36 @@ export class BondView {
     const rows = new Map(reset ? [] : this.linked);
     let total = reset ? 0 : this.rosterTotal;
     let skipped = reset ? 0 : this.rosterSkipped;
-    // Load in bounded groups. More roster entries remain reachable through Load more.
-    for (let pageIndex = 0; pageIndex < 8 && cursor >= 0; pageIndex++) {
-      const page = await client.page(cursor);
-      if (epoch !== this.epoch) return;
-      total = page.total;
-      skipped += page.skipped;
-      cursor = page.next;
-      for (const actor of page.actors) rows.set(actor.id, actor);
-    }
-    this.linked.clear();
-    for (const [id, actor] of rows) this.linked.set(id, actor);
-    this.rosterCursor = cursor;
-    this.rosterTotal = total;
-    this.rosterSkipped = skipped;
+    const started = Date.now();
+    this.rosterLoading = true;
+    this.rosterRefreshing = reset && this.linked.size > 0;
     this.connectionError = '';
     this.reportRoster();
-    this.renderList();
+    // Load in bounded groups. More roster entries remain reachable through Load more.
+    try {
+      for (let pageIndex = 0; pageIndex < 8 && cursor >= 0; pageIndex++) {
+        const page = await client.page(cursor);
+        if (epoch !== this.epoch) return;
+        total = page.total;
+        skipped += page.skipped;
+        cursor = page.next;
+        for (const actor of page.actors) rows.set(actor.id, actor);
+        this.linked.clear();
+        for (const [id, actor] of rows) this.linked.set(id, actor);
+        this.rosterCursor = cursor;
+        this.rosterTotal = total;
+        this.rosterSkipped = skipped;
+        this.reportRoster();
+        this.renderList();
+        if (pageIndex === 0) this.milestone('relationships_first_page', started, epoch);
+      }
+    } finally {
+      if (epoch === this.epoch) {
+        this.rosterLoading = false;
+        this.rosterRefreshing = false;
+        this.reportRoster();
+      }
+    }
   }
 
   private errorText(error: unknown): string {
@@ -479,7 +548,9 @@ export class BondView {
     const skipped = this.rosterSkipped ? ' · ' + this.rosterSkipped + ' unsupported or unavailable' : '';
     const count = this.linked.size + (this.linked.size === 1 ? ' linked character' : ' linked characters');
     const roster = this.rosterCursor >= 0 ? ' · ' + progress + ' of ' + this.rosterTotal + ' checked' : '';
-    node('bonds-sync-status').textContent = (this.connectionError || count + roster + skipped) + ' · Game running';
+    const loading = this.rosterLoading ? (this.rosterRefreshing ? 'Refreshing roster… · ' : 'Loading roster… · ') : '';
+    const issue = this.connectionError ? 'Roster incomplete · ' + this.connectionError + ' · ' : '';
+    node('bonds-sync-status').textContent = loading + issue + count + roster + skipped + ' · Game running';
   }
 
   private async readRelationships(id: string, epoch: number): Promise<RelationshipState | undefined> {
@@ -621,7 +692,9 @@ export class BondView {
     if (verified.enrolled) this.linked.set(bond.id, { id: bond.id, name: bond.name, standing: verified.standing });
     this.reportRoster();
     this.renderList();
-    this.status.textContent = verified.enrolled ? 'Relationships history and enrollment verified.' : 'Relationships enrollment could not be verified.';
+    this.status.textContent = verified.enrolled
+      ? 'Synchronized with Relationships. Save your game to keep your bond.'
+      : 'Bond saved locally. Relationships enrollment could not be verified.';
   }
 
   private scribe(target: 'bondNature' | 'bondHistory', editor: HTMLInputElement | HTMLTextAreaElement): void {

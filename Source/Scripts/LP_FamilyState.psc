@@ -158,15 +158,15 @@ Function Reconcile() Global
         Return
     EndIf
     ClearStagedMembers(player, Slot(revision))
-    If !LP_FamilyPacks.BuildIndex(player) || Revision() != revision
+    String selected = LP_FamilyPacks.ActiveFile(player, familyId)
+    If LP_FamilyPacks.IndexCount(player) < 0
+        selected = LP_FamilyPacks.FindActiveFile(familyId)
+    EndIf
+    If selected == "" || Revision() != revision
         Return
     EndIf
-    Int selectedIndex = LP_FamilyPacks.IndexOf(player, familyId)
-    String selected = LP_FamilyPacks.IndexFile(player, selectedIndex)
+    StorageUtil.SetStringValue(player, LP_FamilyPacks.CatalogKey("ActiveFile"), selected)
     Int index = 0
-    If selected == ""
-        Return
-    EndIf
     Int active = Slot(revision)
     Int count = JsonUtil.PathCount(selected, "........members")
     String marker = SlotKey("MemberRevision", active)
@@ -193,6 +193,11 @@ String Function ReadPersonal() Global
         Return ""
     EndIf
     Return Decode(StorageUtil.GetStringValue(Game.GetPlayer(), "LivingPast.Personal.History" + active, ""))
+EndFunction
+
+Bool Function HasPersonal() Global
+    Int active = Slot(PersonalRevision())
+    Return active > 0 && StorageUtil.GetStringValue(Game.GetPlayer(), "LivingPast.Personal.History" + active, "") != ""
 EndFunction
 
 Bool Function SavePersonal(String history, Int expectedRevision) Global

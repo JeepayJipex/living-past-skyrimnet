@@ -30,11 +30,13 @@ function setup(initial = {}) {
     close() { this.closed = true; }
     receive() {}
     async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
-    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:familyIds[index], description:'A family ' + familyIds[index], home:'House', keyStatus:state.hasKey ? '2' : '1', members:['Relative ' + familyIds[index]]}; }
+    async familyDetails(index) { state.calls.push('details'); this.selected = index === 'active' ? familyIds.indexOf(state.active) : index; const id = familyIds[this.selected]; return {id, description:'A family ' + id, home:'House', keyStatus:state.hasKey ? '2' : '1', members:['Relative ' + id]}; }
     async familyPage(cursor) {
       state.calls.push('summary');
+      state.cursors ??= [];
+      state.cursors.push(cursor);
       if (state.holdPage) await state.holdPage;
-      if (state.pageFailure) throw Error('Index unavailable');
+      if (state.pageFailure || state.failAt === cursor) throw Error('Index unavailable');
       const entries = familyIds.slice(cursor, cursor + 12).map((id, offset) => ({index:cursor + offset, id, name:state.familyNames?.[cursor + offset] ?? 'Test family', location:cursor % 2 ? 'Riften' : 'Whiterun', region:cursor % 2 ? 'Rift' : 'Whiterun', category:'Household', emblem:'sun', accent:'gold', keywords:'Forge', provenance:'community'}));
       return {next:cursor + entries.length, entries, unavailable:0};
     }
@@ -88,7 +90,7 @@ function setup(initial = {}) {
     open(target) { state.context = this.context(target, '', '', 'generate'); }
     close() {}
   }
-  const context = {makeCrest: () => new Element(), WritingAssistant, FamilyClient: Client, randomSession: () => "0123456789abcdef", bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
+  const context = {makeCrest: () => new Element(), WritingAssistant, FamilyClient: Client, randomSession: () => "0123456789abcdef", bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, requestAnimationFrame: () => {}, Uint8Array, Error};
   runInNewContext(js, context);
   let dirty = false;
   const view = new context.View(action => action(), value => { dirty = value; });
@@ -387,6 +389,23 @@ test('opening another chapter during index loading waits for the current transpo
   finishPage();
   await Promise.all([first,next]);
   assert.equal(v.el('personal-editor').hidden,false);
+});
+
+test('register keeps a verified prefix, resumes the missing page, and drops it on save load', async () => {
+  const familyIds = Array.from({length: 25}, (_, index) => 'test.household-' + index);
+  const v = setup({familyIds, failAt: 12});
+  await v.view.open('families');
+  assert.match(v.el('family-catalog-problem').textContent, /12 loaded of 25/);
+  assert.deepEqual(v.state.cursors, [0, 12]);
+  v.state.failAt = undefined;
+  v.el('family-retry').fire('click');
+  await tick();
+  assert.deepEqual(v.state.cursors, [0, 12, 12, 24]);
+  assert.equal(v.el('family-results').textContent, '25 of 25 families · A–Z');
+  v.view.close(); await v.view.open('families');
+  assert.deepEqual(v.state.cursors, [0, 12, 12, 24]);
+  v.view.close(); v.view.invalidateCatalog(); await v.view.open('families');
+  assert.deepEqual(v.state.cursors, [0, 12, 12, 24, 0, 12, 24]);
 });
 
 test('folder indexing errors leave the personal editor and rights recovery usable', async () => {

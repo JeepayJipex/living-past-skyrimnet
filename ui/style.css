@@ -931,3 +931,25 @@ body.home-active #family-panel { display:none !important; }
   #bonds-entries { max-height: 165px; }
   .bonds-scroll { overflow: visible; }
 }
+.journal-skeleton {
+  display: grid;
+  gap: .75rem;
+  margin: .8rem 0;
+  pointer-events: none;
+}
+.journal-skeleton[hidden] { display: none; }
+.journal-skeleton span {
+  display: block;
+  min-width: 0;
+  border: 1px solid rgba(200, 167, 107, .18);
+  border-radius: .4rem;
+  background:
+    linear-gradient(rgba(200, 167, 107, .10), rgba(200, 167, 107, .10)) 1rem 1rem / 38% .65rem no-repeat,
+    linear-gradient(rgba(230, 219, 194, .06), rgba(230, 219, 194, .06)) 1rem 2.2rem / 62% .55rem no-repeat,
+    rgba(230, 219, 194, .035);
+}
+.skeleton-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.skeleton-cards span { min-height: 5.2rem; }
+.skeleton-rows span { min-height: 3.75rem; }
+.skeleton-editor span { min-height: 3.6rem; }
+.skeleton-editor span:last-child { min-height: 11rem; }

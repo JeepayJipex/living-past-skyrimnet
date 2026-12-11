@@ -109,7 +109,7 @@ export class FamilyClient {
     });
     return {next, entries, unavailable};
   }
-  async familyDetails(index: number): Promise<{id:string; description:string; home:string; keyStatus:string; members:string[]}> {
+  async familyDetails(index: number | 'active'): Promise<{id:string; description:string; home:string; keyStatus:string; members:string[]}> {
     const response = await this.request('V', String(index));
     const [id, description, home, key, count, ...members] = decodeFields(response, 21);
     if (!id || !/^[012]$/.test(key) || !/^(?:[1-9]|1[0-6])$/.test(count) || Number(count) !== members.length || members.some(value => !/^[01]\|/.test(value))) throw new Error('Invalid family details');
@@ -148,11 +148,10 @@ export class FamilyClient {
     return this.request('N');
   }
   async write(field: 'Role' | 'History' | 'SharedPersonal' | 'Personal' | 'Profile' | 'BondHistory', value: string): Promise<void> {
-    const chunks = value ? splitNarrative(value, 1024) : [];
+    const chunks = value ? splitNarrative(value, 1024) : [''];
     if (field === 'Role' && bytes(value) > 96) throw new Error('Keep the relationship to 96 UTF-8 bytes or fewer.');
-    await this.request('B', field);
-    for (const chunk of chunks) {
-      const payload = field + '|' + chunk;
+    for (const [index, chunk] of chunks.entries()) {
+      const payload = (index === 0 ? '=' : '') + field + '|' + chunk;
       if (await this.request('D', payload) !== payload) throw new Error('Draft transfer could not be verified');
     }
   }

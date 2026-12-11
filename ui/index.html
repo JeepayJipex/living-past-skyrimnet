@@ -70,6 +70,9 @@
                   <p class="eyebrow">Shared memories</p>
                   <h2 class="bonds-title" id="bonds-intro-title" tabindex="-1">My bonds</h2>
                   <p id="bonds-intro-copy">Choose an established bond or start a new one.</p>
+                  <div id="bonds-skeleton" class="journal-skeleton skeleton-rows" aria-hidden="true" hidden>
+                    <span></span><span></span><span></span>
+                  </div>
                 </section>
                 <section id="bonds-picker" hidden>
                   <p class="eyebrow">New connection</p>
@@ -199,6 +202,9 @@
                   <div id="family-loading" class="register-loading" hidden>
                     <p id="family-progress-text" role="status">Loading the register…</p>
                     <progress id="family-progress" aria-label="Family register loading progress"></progress>
+                    <div id="family-skeleton" class="journal-skeleton skeleton-cards" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span>
+                    </div>
                   </div>
                   <div id="family-catalog-notice" class="register-notice register-notice-inline" hidden>
                     <p id="family-catalog-problem" class="feedback" role="status"></p>
@@ -208,6 +214,7 @@
                   <div class="register-results">
                     <p id="family-results" class="hint" role="status"></p>
                     <button id="family-clear-filters" class="secondary" type="button">Clear filters</button>
+                    <button id="family-refresh" class="secondary" type="button">Refresh register</button>
                     <nav id="family-pagination" class="register-pagination" aria-label="Family register pages" hidden>
                       <button id="family-previous" class="secondary" type="button">Previous</button>
                       <span id="family-page" aria-live="polite"></span>
@@ -390,6 +397,10 @@
             </div>
               </div>
             </div>
+            <div id="personal-loading" class="journal-skeleton skeleton-editor" aria-hidden="true" hidden>
+              <span></span><span></span><span></span>
+            </div>
+            <button id="personal-retry" class="secondary" type="button" hidden>Reload My Character</button>
             <div id="personal-editor" hidden>
               <h2>My Character</h2>
               <p class="hint">

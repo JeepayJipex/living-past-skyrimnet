@@ -22,7 +22,7 @@ function showBridgeStatus(message: string): void {
 }
 function waitForBridge(initializing = false): void {
   clearTimeout(connectionTimer);
-  showBridgeStatus(initializing ? 'Preparing your family register…' : 'Connecting to Skyrim…');
+  showBridgeStatus(initializing ? 'Checking your saved chronicle…' : 'Connecting to Skyrim…');
   connectionTimer = setTimeout(() => {
     if (!ready) showBridgeStatus('Connection unavailable. Press Escape and reopen the journal.');
   }, initializing ? 65000 : 10000);
@@ -39,13 +39,13 @@ function resetHomeSummary(): void {
     if (item) item.textContent = 'Reading your chronicle…';
   }
 }
-function loadHome(): void { if (home && ready) { resetHomeSummary(); void view.open('families'); } }
+function loadHome(): void { if (home && ready) { resetHomeSummary(); void view.openHome(); } }
 function showHome(): void {
   if (!canLeaveChapter()) return;
   onHome = true;
   bridgeWait.hidden = true;
   bonds.close(true);
-  view.close(true);
+  view.close(true, true);
   if (home) home.hidden = false;
   document.body.classList.add('home-active');
   loadHome();
@@ -110,6 +110,7 @@ window.lpGameLoaded = () => {
   dismiss();
   bonds.close();
   view.close();
+  view.invalidateCatalog();
   waitForBridge();
 };
 const sections = [['family-open', 'families'], ['personal-open', 'personal'], ['bonds-open', 'bonds']] as const;

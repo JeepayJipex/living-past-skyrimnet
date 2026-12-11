@@ -52,7 +52,7 @@ export class BondClient {
     return 'Relationships detected' + label + '. Bond state is managed in Relationships.';
   }
 
-  async list(): Promise<BondSummary[]> {
+  async list(onPage?: (page: BondSummary[], next: number) => void): Promise<BondSummary[]> {
     const result: BondSummary[] = [];
     let cursor = 0;
     do {
@@ -61,9 +61,12 @@ export class BondClient {
       const previous = cursor;
       cursor = Number(next);
       if (cursor !== -1 && (cursor <= previous || cursor > 128)) throw new Error('Invalid bond cursor.');
+      const page: BondSummary[] = [];
       for (let i = 0; i < rows.length; i += 4) {
-        result.push({ ...candidate(rows[i], rows[i + 1]), kind: bondKind(rows[i + 2]), nature: rows[i + 3] });
+        page.push({ ...candidate(rows[i], rows[i + 1]), kind: bondKind(rows[i + 2]), nature: rows[i + 3] });
       }
+      result.push(...page);
+      onPage?.(page, cursor);
     } while (cursor !== -1);
     return result;
   }

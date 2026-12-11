@@ -123,7 +123,9 @@ String Function WriteHistory(Actor player, Actor subject, String bondId, String 
         Return "E|The active playthrough changed. Reopen the journal before syncing."
     EndIf
     If !samePreview
+        Float shareStarted = Utility.GetCurrentRealTime()
         bridge.SetPlayerHistory(subject, preview)
+        Debug.Trace("[LivingPast performance] relationships_history_ms=" + ((Utility.GetCurrentRealTime() - shareStarted) * 1000.0))
     EndIf
     If !journal.CanSyncRelationships(sessionId) || SNRom_Bridge.PlaythroughId() != playthrough || Store(playthrough) != activeStore
         Return "E|The playthrough changed during the transfer. Reopen to check Relationships before retrying."
@@ -135,7 +137,9 @@ String Function WriteHistory(Actor player, Actor subject, String bondId, String 
     StorageUtil.SetStringValue(player, KeyFor(bondId, "Store"), activeStore)
     StorageUtil.SetStringValue(player, KeyFor(bondId, "Shared"), LP_FamilyState.Encode(preview))
     If !SNRom_Bridge.IsEnrolled(subject)
+        Float enrollStarted = Utility.GetCurrentRealTime()
         String refusal = bridge.EnrollByHand(subject)
+        Debug.Trace("[LivingPast performance] relationships_enroll_ms=" + ((Utility.GetCurrentRealTime() - enrollStarted) * 1000.0))
         If !SNRom_Bridge.IsEnrolled(subject)
             Return "E|Relationships history is saved, but enrollment was not verified. " + refusal
         EndIf

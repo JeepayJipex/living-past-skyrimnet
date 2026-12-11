@@ -40,6 +40,11 @@ try {
       const missingIndex = installed.findIndex(pack => pack.id === 'jeepayjipex.gray-mane');
       let selected = -1;
       let recovered = false;
+      let interrupted = false;
+      let bondHistory = 'We met near Whiterun.';
+      let bondRevision = 1;
+      let sharedHistory = '';
+      const rosterTotal = 137;
       const bytes = value => new TextEncoder().encode(value).length;
       const field = value => bytes(value) + ':' + value;
       const fields = values => values.map(field).join('');
@@ -49,9 +54,20 @@ try {
           const [, id, op, , , ...rest] = frame.split('|');
           const arg = rest.join('|');
           let reply = '';
+          let delay = 15;
           if (op === 'O' && arg === 'refresh') recovered = true;
-          if (op === 'O') reply = [installed.length, 1, 0, 0, fixture === 'missing' ? activeId : '', activeIndex].join('|');
+          if (op === 'O') {
+            reply = arg === 'home' ? fields(['0', installed[originalIndex].name])
+              : arg === 'bonds' ? String(0x02060010)
+              : arg === 'personal' ? '-1|1|0|0||-1'
+              : [installed.length, 1, 0, 0, fixture === 'missing' ? activeId : '', activeIndex].join('|');
+          }
           if (op === 'Q') {
+            if (fixture === 'timeout' && Number(arg) > 0 && !interrupted) {
+              interrupted = true;
+              return;
+            }
+            if (fixture === 'loading') delay = 350;
             let cursor = Number(arg);
             let rows = '';
             while (cursor < installed.length && cursor < Number(arg) + 12) {
@@ -66,7 +82,7 @@ try {
             reply = field(String(cursor)) + rows;
           }
           if (op === 'V') {
-            selected = Number(arg);
+            selected = arg === 'active' ? activeIndex : Number(arg);
             const pack = installed[selected];
             reply = fields([pack.id, pack.description, pack.home.name, pack.home.key ? '1' : '0', String(pack.members.length), ...pack.members.map(actor => '1|' + actor.name)]);
           }
@@ -77,25 +93,57 @@ try {
             reply = bytes(value) + '|' + value;
           }
           if (op === 'H') reply = 'available';
+          if (op === 'D') {
+            if (arg.startsWith('=BondHistory|')) bondHistory = arg.slice('=BondHistory|'.length);
+            reply = arg;
+          }
+          if (op === 'J') {
+            const profile = () => fields([String(bondRevision), '1', 'A traveller', 'friend', 'Childhood friend', bondHistory]);
+            if (arg === 'L0') {
+              delay = 300;
+              reply = fields(['-1', '201:Skyrim.esm', 'A traveller', 'friend', 'Childhood friend']);
+            }
+            if (arg === 'ZI') reply = '1';
+            if (arg.startsWith('ZP')) {
+              delay = Number(arg.slice(2)) < 64 ? 120 : 20;
+              const start = Number(arg.slice(2));
+              const end = Math.min(start + 8, rosterTotal);
+              const rows = Array.from({length: end - start}, (_, i) =>
+                [String(201 + start + i) + ':Skyrim.esm', 'Traveller ' + (start + i + 1), 'Acquaintance']).flat();
+              reply = fields([end < rosterTotal ? String(end) : '-1', String(rosterTotal), '0', ...rows]);
+            }
+            if (arg.startsWith('R')) reply = profile();
+            if (arg.startsWith('S')) { bondRevision++; reply = profile(); }
+            if (arg.startsWith('ZG')) reply = fields(['1', 'Acquaintance', sharedHistory, sharedHistory, '0']);
+            if (arg.startsWith('ZA')) {
+              sharedHistory = 'Childhood friend: ' + bondHistory;
+              reply = fields(['1', 'Acquaintance', sharedHistory, sharedHistory, '0']);
+            }
+          }
           const envelope = ['5',id,op,'S',String(bytes(reply)).padStart(4,'0'),reply].join('|');
-          setTimeout(() => window.lpReceive?.(envelope), fixture === 'loading' && op === 'Q' ? 350 : 15);
+          if (fixture === 'bonds' && op === 'J' && (arg.startsWith('S') || arg.startsWith('ZA'))) {
+            const release = arg.startsWith('S') ? 'releaseBondSave' : 'releaseBondSync';
+            window[release] = () => window.lpReceive?.(envelope);
+            return;
+          }
+          setTimeout(() => window.lpReceive?.(envelope), delay);
         }
       };
       addEventListener('load', () => setTimeout(() => window.lpBridgeReady?.(), 25));
     }, packs);
-    const open = async fixture => {
+    const open = async (fixture, chapter = 'family') => {
       await page.goto('http://127.0.0.1:' + server.address().port + '/?fixture=' + fixture);
-      await page.waitForFunction(() => document.querySelector('#status').textContent === 'Your journal');
-      await page.locator('#chapter-family').click();
+      await page.waitForFunction(() => document.querySelector('#home-character-state').textContent === 'Your story awaits');
+      await page.locator('#chapter-' + chapter).click();
     };
     const expectVisible = async locator => locator.waitFor({state:'visible'});
-    const sidebar = page.locator('.family-sidebar');
+    const sidebar = page.locator('#family-layout .family-sidebar');
     const capture = async name => {
       const layout = await page.evaluate(() => {
         const box = selector => document.querySelector(selector).getBoundingClientRect();
-        const outer = box('.family-layout');
-        const sidebar = box('.family-sidebar');
-        const content = box('.family-content');
+        const outer = box('#family-layout');
+        const sidebar = box('#family-layout .family-sidebar');
+        const content = box('#family-layout .family-content');
         return {
           sidebar: sidebar.width / outer.width,
           overlap: sidebar.right >= content.left || sidebar.top !== content.top,
@@ -109,9 +157,11 @@ try {
       await page.screenshot({path:join(output,width+'-'+name+'.png'),fullPage:true});
     };
     await open('loading');
-    await page.getByText('Loading the register…', { exact:false }).waitFor();
-    if (await page.locator('progress').getAttribute('max') !== String(packs.length)) throw new Error('Missing known progress');
+    await page.locator('#family-skeleton').waitFor();
     await capture('loading');
+    await page.getByText(/families loaded so far/).waitFor();
+    if (await page.locator('progress').getAttribute('max') !== String(packs.length)) throw new Error('Missing known progress');
+    await capture('streaming');
     await page.getByText(packs.length + ' of ' + packs.length + ' families · A–Z', {exact:true}).waitFor();
     await capture('dense');
     const list = page.locator('#families');
@@ -192,6 +242,12 @@ try {
     await page.locator('#family-open-register').click();
     await page.locator('#family-open-active').click();
     await page.waitForFunction(() => document.querySelector('#family-history').value === 'Unsaved family history.');
+    await page.locator('#family-open-register').click();
+    await page.locator('#family-clear-filters').click();
+    await page.locator('#family-refresh').click();
+    await page.getByText(/Refreshing the register/).waitFor();
+    await list.locator('.family-entry').first().waitFor();
+    await capture('refreshing');
 
     await open('partial');
     await page.getByText((packs.length - 1) + ' loaded of ' + packs.length + ' · 1 skipped.').waitFor();
@@ -205,9 +261,48 @@ try {
       await expectVisible(recovery);
     }
     await capture('missing');
+
+    await open('timeout');
+    await page.locator('#family-retry').waitFor();
+    if (!(await list.locator('.family-entry').count())) throw new Error('Timeout cleared verified register pages');
+    await capture('timeout');
+    await page.locator('#family-retry').click();
+    await page.getByText(packs.length + ' of ' + packs.length + ' families · A–Z', {exact:true}).waitFor();
+
+    await open('bonds', 'bonds');
+    const bondCapture = async name => {
+      const layout = await page.locator('#bonds-panel').evaluate(panel => {
+        const bounds = panel.getBoundingClientRect();
+        return bounds.width > 0 && bounds.right <= innerWidth && bounds.bottom <= innerHeight;
+      });
+      if (!layout) throw new Error('Bond panel clipped in ' + name);
+      await page.screenshot({path:join(output,width+'-'+name+'.png'),fullPage:true});
+    };
+    await page.locator('#bonds-skeleton').waitFor();
+    await bondCapture('bonds-loading');
+    await page.getByText(/of 137 checked/).first().waitFor();
+    await bondCapture('bonds-partial');
+    const more = page.locator('#bonds-sync-more');
+    await more.click();
+    await more.click();
+    await page.getByText(/137 linked characters/).first().waitFor();
+    await bondCapture('bonds-ready');
+    await page.locator('#bonds-established button').first().click();
+    await page.locator('#bond-history').fill('We travelled together again.');
+    await page.locator('#bond-save').click();
+    await page.getByRole('button', {name:'Saving bond…'}).waitFor();
+    await bondCapture('bonds-saving');
+    await page.waitForFunction(() => typeof window.releaseBondSave === 'function');
+    await page.evaluate(() => window.releaseBondSave());
+    await page.getByText(/Bond saved locally\. Syncing/).waitFor();
+    await bondCapture('bonds-syncing');
+    await page.waitForFunction(() => typeof window.releaseBondSync === 'function');
+    await page.evaluate(() => window.releaseBondSync());
+    await page.getByText(/Synchronized with Relationships/).waitFor();
+    await bondCapture('bonds-synchronized');
     if (errors.length) throw new Error(errors.join('\n'));
     await page.close();
-    console.log(width + 'px: eight production states captured');
+    console.log(width + 'px: register production states captured');
   }
 } finally {
   await browser.close();

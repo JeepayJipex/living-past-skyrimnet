@@ -51,9 +51,10 @@ test('writes verified UTF-8 chunks and carries the expected revision on save and
   const bond = { id: a, name: 'Édda', available: true, revision: 5, kind: 'custom', nature: 'Former ally', history };
   const saved = await client.save(bond);
   assert.equal(saved.history, history);
-  assert.deepEqual(requests[0], ['B', 'BondHistory']);
+  assert.equal(requests[0][0], 'D');
+  assert.match(requests[0][1], /^=BondHistory\|/);
   assert.deepEqual(requests.at(-1), ['J', 'S' + a + '|5|custom|Former ally']);
-  assert.equal(requests.filter(([op]) => op === 'D').map(([,value]) => value.slice(12)).join(''), history);
+  assert.equal(requests.filter(([op]) => op === 'D').map(([,value]) => value.slice(value.indexOf('|') + 1)).join(''), history);
   await assert.rejects(client.remove(bond), /bond changed/);
   assert.deepEqual(requests.at(-1), ['J', 'X' + a + '|5']);
 });
@@ -61,7 +62,7 @@ test('writes verified UTF-8 chunks and carries the expected revision on save and
 test('an invalid history echo prevents the commit and a repeated list cursor is rejected', async () => {
   const { client, requests } = connect(op => ['S', op === 'D' ? 'different' : op === 'J' ? frames(0) : '']);
   await assert.rejects(client.save({ id: a, name: 'Édda', available: true, revision: 1, kind: 'friend', nature: '', history: 'Shared past' }), /could not be verified/);
-  assert.deepEqual(requests.map(([op]) => op), ['B', 'D']);
+  assert.deepEqual(requests.map(([op]) => op), ['D']);
   await assert.rejects(client.list(), /Invalid bond cursor/);
 });
 

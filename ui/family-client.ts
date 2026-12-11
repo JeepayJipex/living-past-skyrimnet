@@ -55,7 +55,7 @@ export class FamilyClient {
     if (this.closed || this.pending || !/^[OFGMLRBDKXPUYNQTVHJ]$/.test(op) || bytes(value) > 1200 || this.sequence >= 9999) return Promise.reject(new Error('Family bridge unavailable'));
     const id = this.session + String(++this.sequence).padStart(4, '0');
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, op === 'N' ? 120000 : op === 'O' ? 60000 : op === 'J' ? 15000 : 5000);
+      const timer = setTimeout(() => { this.pending = undefined; this.closed = true; reject(new Error('No response; reopen to check saved data')); }, op === 'N' ? 120000 : op === 'O' ? 60000 : op === 'J' ? (value.startsWith('Z') ? 45000 : 15000) : 5000);
       this.pending = {id, op, resolve, reject, timer, started: Date.now(), requestBytes: bytes(value)};
       try { this.send(`5|${id}|${op}|Q|${String(bytes(value)).padStart(4, '0')}|${value}`); }
       catch { this.close(); }

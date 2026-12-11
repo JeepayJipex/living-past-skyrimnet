@@ -14,10 +14,23 @@
 {% set bondNature = replace(replace(replace(replace(replace(bondNature, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
 {% set bondHistory = replace(replace(replace(replace(replace(bondHistory, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
 {% if length(bondNature) > 0 and bondRevision == papyrus_util("GetIntValue", player.UUID, bondRevisionKey, 0) %}
+{% set sharedBondHistory = false %}
+{% if papyrus_util("GetIntValue", player.UUID, "LivingPast.Relationships.ProjectionReady", 0) == 1 and papyrus_util("GetIntValue", player.UUID, "LivingPast.Relationships.Enabled", 0) == 1 and papyrus_util("GetIntValue", player.UUID, "LivingPast.Relationships.Detached." + bondId, 0) == 0 %}
+{% if bondRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Relationships.FullShareRevision." + bondId, 0) and (is_plugin_loaded("SNRom_Integration.esp") or is_plugin_loaded("SNRom_Integration.esl")) %}
+{% set liveBond = get_romance(npc.UUID) %}
+{% set sharedText = papyrus_util("GetStringValue", player.UUID, "LivingPast.Relationships.Shared." + bondId, "") %}
+{% set sharedText = replace(replace(replace(replace(replace(sharedText, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
+{% if liveBond and default(liveBond.enrolled, false) and length(sharedText) > 0 and default(liveBond.history, "") == sharedText %}
+{% set sharedBondHistory = true %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% if not sharedBondHistory %}
 ## Your established bond with the player
 You know the player from your past. The nature of that past bond is: {{ replace(replace(bondNature, "[", "("), "]", ")") }}.
 {% if length(bondHistory) > 0 %}Your shared history: {{ replace(replace(bondHistory, "[", "("), "]", ")") }}{% endif %}
-Treat the bond as a fact about your past. Your personality and what has happened since then guide how you feel and act now.
+Treat this chronicle account as the player's established past with you. If another account describes the same events, treat them as one history. Your personality and what has happened since then guide how you feel and act now.
+{% endif %}
 {% endif %}
 {% endif %}
 {% endif %}

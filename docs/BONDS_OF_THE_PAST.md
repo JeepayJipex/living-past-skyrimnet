@@ -30,56 +30,58 @@ Closing the UI or loading a save clears unsaved drafts.
   imports in addition to the usual Living Past sources.
 - [Relationships 2.6.1](https://fateless.ai/plugins/deadohiosky/relationships)
   exposes general bond state to third-party SKSE plugins through its public
-  read-only C++ API. The installed Papyrus sources expose internal dashboard
-  and marriage operations. Living Past detects the loaded version through
-  SKSE and leaves mechanical relationship state under Relationships' control.
+  read-only C++ API. The optional Living Past adapter uses the v2.6.1
+  Papyrus quest methods for history and enrollment. Relationships owns
+  standing and its current roster.
 
 Each playthrough holds up to 128 bonds. The custom nature supports 96 UTF-8 bytes
 and shared history supports 2,048 UTF-8 bytes.
 
-## Sharing a history with Relationships
+## Sync with Relationships 2.6.1
 
-In Relationships, open the character's card and use **Your history with them**
-when the field is available. Enter the nature of the bond and the shared events
-you want Relationships to consider. Keep any existing history you want to carry
-forward, and include a duration only if it is part of the authored story.
-Relationships 2.6.1 trims the entry, replaces braces, and caps it at 400
-`StringUtil` length units. For an enrolled character, applying a nonempty entry
-can re-read the record and raise standing. It cannot lower standing, grant
-romantic consent, or set a marriage through this path. Living Past remains the
-source of the narrative bond, and edits in either journal are independent.
-[Relationships player instructions](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/README.md#troubleshooting)
-and [history setter](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L8704-L8736).
+Enable **Sync with Relationships** in My Bonds. This setting is saved with the
+current Skyrim save. The integration checks the v2.6.1 SKSE build and quest
+before accessing the roster. The journal keeps Skyrim running while sync is
+enabled because Relationships calls SkyrimNet to identify the active store.
+**Refresh Relationships** reads current standing
+and roster membership. **Load more** continues large rosters, and the sidebar
+reports unsupported placed references. Linked rows use the live standing.
+Reading the roster creates no local story or prompt.
 
-### Integration qualification
+Open a linked actor to see their current **History in Relationships**. Use
+**Use this history in my draft** to adopt it into your full Living Past story.
+An actor with no authored past starts with an empty editor. Choose a nature
+before saving a new established bond.
 
-The installed 2.6.1 quest `SNRom_Quest` attaches `SNRom_Bridge`.
-Its dashboard calls `SetPlayerHistory(Actor, String)`, which can store history
-before enrollment. Later, the seed assessment passes that history and the
-`PLAYER_STATED` bucket to its own prompt.
-[Dashboard dispatch](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L10066-L10073)
-and [seed assessment](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L9205-L9232).
+For linked records, **Save bond** saves the full Living Past story and sends
+the shown history preview to Relationships. A preview combines the bond
+nature and shared history. Edit or shorten it explicitly when it exceeds
+400 UTF-8 bytes. The local story retains up to 2,048 UTF-8 bytes. Apply checks
+the current upstream history, preserves a conflicting value until you confirm
+replacement, and verifies the stored text before enrolling a new actor.
+Existing enrollees can be reassessed through Relationships when the history
+changes. Standing is measured by that mod. Preserving or retrying the same
+verified text does not request another re-read.
 
-Living Past leaves transfer manual because the setter resolves its own store
-when writing and saving. The store belongs to a SkyrimNet playthrough across
-its older and newer saves, and an unavailable playthrough ID can send the
-write to the legacy file. The readiness check in the dashboard sits outside
-the setter. The callable method takes neither an expected playthrough nor
-an expected history value and returns no write receipt. A caller that reads the
-history before setting it cannot bind those checks to the write.
-[Store selection](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L3380-L3409),
-[write and save](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L3565-L3573)
-and [dashboard readiness check](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L10009-L10015).
+Uncheck **Link this bond to Relationships** to save a local-only bond. Detaching
+also removes an imported row from My Bonds. Reopen a local entry or select the
+actor again to reattach. **Remove bond** deletes the Living Past story. It does
+not remove the actor or history from Relationships. Characters deliberately
+removed from Relationships stay removed until you enroll them in its own UI.
 
-A future Relationships interface could expose a versioned preview and apply
-operation. Preview would return the initialized playthrough identity, current
-history, sanitized text and whether applying can queue a re-read. Apply would
-verify the same store and expected history before writing and return the
-verified saved value plus the re-read status. A call would fail on a store
-change or an uninitialized identity. Qualification would exercise applying
-before and after enrollment, preserving existing history, absent or incompatible
-installation, and saves A/B/A plus an older branch of A. The seed request and
-any resulting change in standing would be checked separately.
+Relationships history is shared by saves within the same SkyrimNet
+playthrough. Older branches can see the history saved by a later branch.
+Living Past keeps its full text and synchronization choices in the current
+save. When a complete export is still identical to the live Relationships
+history, the direct-dialogue prompt avoids injecting that account a second
+time. A shortened export leaves the full chronicle account available.
+
+The adapter uses the installed v2.6.1 quest's internal methods. Its compile-only
+declarations are excluded from the package, and the core never calls the
+adapter without the matching SKSE build and integration plugin.
+[Relationships setter](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L8704-L8736),
+[enrollment](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L1181-L1210)
+and [store selection](https://github.com/deadohiosky48/SkyrimNet-Relationships/blob/v2.6.1/src/scripts/SNRom_Bridge.psc#L3380-L3409).
 
 ## In-game verification
 
@@ -102,5 +104,11 @@ any resulting change in standing would be checked separately.
 4. Switch between two bonds and the other chapters while using The Scribe.
    Cancel a pending proposal, then accept an edited proposal on the correct
    target. Confirm manual writing still works if generation is unavailable.
-5. Check the original character and family chapters. Exercise Relationships
-   both absent and detected if supported by your test setup.
+5. In a disposable playthrough, enable sync and check that an enrolled NPC with
+   no authored history appears with live standing and no Living Past projection.
+   Save a new linked bond for a never-enrolled NPC. Confirm their roster entry
+   and inspect the first seed request for the supplied history and PLAYER_STATED.
+   Check the resulting standing separately. Refresh repeatedly, edit each
+   journal, test conflicting and shortened previews, and detach or remove a
+   local entry. Load A/B/A and an older branch of A. Test the original chapters
+   and a profile with Relationships absent or at an incompatible version.

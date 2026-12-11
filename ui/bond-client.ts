@@ -39,12 +39,14 @@ function readBond(id: string, response: string): Bond {
 
 export class BondClient {
   readonly bridge: FamilyClient;
+  relationshipsVersionSupported = false;
   constructor(bridge: FamilyClient) { this.bridge = bridge; }
 
   async open(): Promise<string> {
     const version = Number(await this.bridge.request('O', 'bonds'));
     if (!Number.isInteger(version) || version <= 0) return '';
     const packed = version >>> 0;
+    this.relationshipsVersionSupported = packed === 0x02060010;
     const numbers = [packed >>> 24, (packed >>> 16) & 255, (packed >>> 4) & 4095];
     const label = numbers[0] > 0 ? ' (' + numbers.join('.') + ')' : '';
     return 'Relationships detected' + label + '. Bond state is managed in Relationships.';

@@ -835,3 +835,13 @@ body.home-active #family-panel { display:none !important; }
   #bonds-entries { max-height: 165px; }
   .bonds-content { overflow: visible; }
 }
+
+#bonds-relationships-controls { padding: 8px 0 0; }
+.bond-check { display: flex; align-items: center; gap: .45rem; }
+#bond-sync-details .bond-check { display: flex; margin-top: .5rem; }
+#bond-sync-details input[type="checkbox"] { width: auto; margin: 0; }
+#bonds-relationships-controls .hint { margin: 5px 0; }
+#bonds-sync-refresh, #bonds-sync-more { padding: 4px 8px; font-size: 13px; }
+#bond-sync-details h4 { margin: .5rem 0 .1rem; }
+#bond-sync-history { white-space: pre-wrap; overflow-wrap: anywhere; }
+#bond-sync-text { font-size: 14px; }

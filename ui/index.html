@@ -36,6 +36,11 @@
                 <button id="bonds-list" type="button" aria-current="page">My bonds</button>
                 <button id="bonds-new" type="button">New bond</button>
               </nav>
+              <section id="bonds-relationships-controls" hidden>
+                <label class="bond-check"><input id="bonds-sync-enabled" type="checkbox" /> Sync with Relationships</label>
+                <button id="bonds-sync-refresh" class="secondary" type="button" hidden>Refresh Relationships</button>
+                <p id="bonds-sync-status" class="hint" role="status"></p>
+              </section>
               <div id="bonds-entries">
                 <section aria-labelledby="bonds-established-label">
                   <p class="eyebrow bonds-list-label" id="bonds-established-label">Established bonds</p>
@@ -44,6 +49,11 @@
                 <section id="bonds-draft-section" aria-labelledby="bonds-draft-label" hidden>
                   <p class="eyebrow bonds-list-label" id="bonds-draft-label">New drafts</p>
                   <div class="bond-rows" id="bonds-drafts"></div>
+                </section>
+                <section id="bonds-linked-section" aria-labelledby="bonds-linked-label" hidden>
+                  <p class="eyebrow bonds-list-label" id="bonds-linked-label">Relationships roster</p>
+                  <div class="bond-rows" id="bonds-linked"></div>
+                  <button id="bonds-sync-more" class="secondary" type="button" hidden>Load more</button>
                 </section>
               </div>
               <p class="sidebar-footer">Your chronicle · Current playthrough</p>
@@ -94,6 +104,24 @@
                 <section id="bond-relationships" class="bond-relationships" hidden>
                   <h3>Relationships integration</h3>
                   <p id="bond-relationships-status" class="hint"></p>
+                  <div id="bond-sync-details" hidden>
+                    <label class="bond-check"><input id="bond-sync-linked" type="checkbox" /> Link this bond to Relationships</label>
+                    <p id="bond-sync-standing" class="hint"></p>
+                    <div id="bond-sync-existing" hidden>
+                      <h4>History in Relationships</h4>
+                      <p id="bond-sync-history"></p>
+                      <button id="bond-sync-import" class="secondary" type="button">Use this history in my draft</button>
+                    </div>
+                    <div id="bond-sync-preview" hidden>
+                      <label for="bond-sync-text">History to share on save</label>
+                      <textarea id="bond-sync-text" rows="3" aria-describedby="bond-sync-length"></textarea>
+                      <p id="bond-sync-length" class="hint"></p>
+                      <div class="bond-actions">
+                        <button id="bond-sync-retry" class="secondary" type="button">Sync saved bond</button>
+                        <button id="bond-sync-replace" class="secondary" type="button" hidden>Review and replace history</button>
+                      </div>
+                    </div>
+                  </div>
                 </section>
                 <div class="bond-actions">
                   <button id="bond-save" type="button">Save bond</button>

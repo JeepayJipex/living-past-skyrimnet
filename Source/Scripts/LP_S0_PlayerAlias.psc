@@ -8,6 +8,7 @@ bool familyOperationBusy
 bool familyInitializing
 bool bondSession
 bool openingJournal
+bool relationshipsLiveMode
 Actor openingTarget
 
 Event OnInit()
@@ -23,6 +24,7 @@ Function Setup()
     familySequence = 0
     bondSession = False
     openingJournal = False
+    relationshipsLiveMode = False
     openingTarget = None
     familyOperationBusy = True
     familyInitializing = True
@@ -34,6 +36,7 @@ Function Setup()
     RegisterForModEvent("Magelight_JS_lpClose", "OnLivingPastClose")
     RegisterForModEvent("LivingPast_WritingResponse", "OnWritingResponse")
     LP_FamilyBridge.Reset()
+    StorageUtil.UnsetIntValue(Game.GetPlayer(), "LivingPast.Relationships.ProjectionReady")
     If viewId != 0
         Magelight.Call(viewId, "lpGameLoaded", "")
     EndIf
@@ -96,7 +99,9 @@ Event OnKeyDown(Int keyCode)
     If viewId != 0 && !Magelight.IsUIModeActive()
         ; Capture before Magelight takes focus and pauses the game. The bridge can still be preparing.
         openingTarget = Game.GetCurrentCrosshairRef() as Actor
-        If !Magelight.RequestUIMode(viewId, True)
+        relationshipsLiveMode = RelationshipsAvailable() && StorageUtil.GetIntValue(Game.GetPlayer(), "LivingPast.Relationships.Enabled", 0) == 1
+        If !Magelight.RequestUIMode(viewId, !relationshipsLiveMode)
+            relationshipsLiveMode = False
             openingTarget = None
             Debug.Trace("[LivingPast] Could not open journal: " + Magelight.GetLastError("LivingPast"))
         EndIf
@@ -136,6 +141,26 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
         Magelight.ShowView(viewId, False)
     EndIf
 EndEvent
+
+Bool Function RelationshipsAvailable()
+    Return SKSE.GetPluginVersion("SkyrimNetRelationships") == 0x02060010 && (Game.IsPluginInstalled("SNRom_Integration.esp") || Game.IsPluginInstalled("SNRom_Integration.esl"))
+EndFunction
+
+Bool Function OwnsBondSession(String sessionId)
+    Return !familyInitializing && bondSession && familySession == sessionId && Magelight.GetUIModeView() == viewId && Magelight.IsVisible(viewId)
+EndFunction
+
+Bool Function SetRelationshipsMode(String sessionId, Bool enabled)
+    If !OwnsBondSession(sessionId) || !Magelight.RequestUIMode(viewId, !enabled)
+        Return False
+    EndIf
+    relationshipsLiveMode = enabled
+    Return True
+EndFunction
+
+Bool Function CanSyncRelationships(String sessionId)
+    Return relationshipsLiveMode && OwnsBondSession(sessionId)
+EndFunction
 
 Function FamilyEvent(string frame)
     If !Magelight.IsVisible(viewId) || StringUtil.GetLength(frame) < 32
@@ -213,7 +238,14 @@ Function FamilyEvent(string frame)
     float operationStart = Utility.GetCurrentRealTime()
     familyOperationBusy = True
     string response
-    If op == "J"
+    If op == "J" && StringUtil.Substring(arg, 0, 1) == "Z"
+        ; Keep the optional script out of the core path. The DLL version is the v2.6.1 SKSE build.
+        If RelationshipsAvailable()
+            response = LP_Relationships.Run(StringUtil.Substring(arg, 1), Self, session)
+        Else
+            response = "E|Relationships 2.6.1 with the integration plugin is required."
+        EndIf
+    ElseIf op == "J"
         response = LP_Bonds.Run(arg, openingTarget)
     Else
         response = LP_FamilyBridge.Run(op, arg)

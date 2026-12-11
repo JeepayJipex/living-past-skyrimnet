@@ -23,7 +23,7 @@ test('Insert can recover a missing view and captures a fresh target before openi
   assert.doesNotMatch(hotkey, /familyInitializing/);
   assert.equal((hotkey.match(/\bConnect\(\)/g) || []).length, 1);
   assert.match(hotkey, /openingTarget = None\s+If viewId == 0[\s\S]+?Connect\(\)\s+EndIf/);
-  assert.match(hotkey, /If viewId != 0 && !Magelight\.IsUIModeActive\(\)[\s\S]+?GetCurrentCrosshairRef\(\)[\s\S]+?RequestUIMode\(viewId, True\)\s+openingTarget = None/);
+  assert.match(hotkey, /If viewId != 0 && !Magelight\.IsUIModeActive\(\)[\s\S]+?GetCurrentCrosshairRef\(\)[\s\S]+?RequestUIMode\(viewId, !relationshipsLiveMode\)\s+relationshipsLiveMode = False\s+openingTarget = None/);
   assert.match(hotkey, /openingJournal = False\s+EndEvent/);
 });
 

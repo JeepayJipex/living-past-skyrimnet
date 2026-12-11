@@ -11,9 +11,7 @@
       "layer": "panel",
       "fullscreen": true,
       "startVisible": false,
-      "loadOnShow": true,
-      "hotkey": "Insert",
-      "hotkeyPause": true
+      "loadOnShow": true
     }
   }
 }

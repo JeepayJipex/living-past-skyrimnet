@@ -116,5 +116,5 @@ test('summary rejects a field cut off at a Unicode boundary', async () => {
     const id = frame.split('|')[1];
     queueMicrotask(() => client.receive(`5|${id}|Q|S|${String(Buffer.byteLength(value)).padStart(4,'0')}|${value}`));
   });
-  await assert.rejects(client.familyPage(0, 1), /Incomplete family response/);
+  await assert.rejects(client.familyPage(0, 1), /Incomplete journal response/);
 });

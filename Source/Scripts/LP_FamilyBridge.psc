@@ -283,7 +283,7 @@ String Function Run(String op, String arg) Global
         EndIf
         Return "S|" + StringUtil.Substring(value, offset, take)
     ElseIf op == "B"
-        If arg != "Role" && arg != "History" && arg != "SharedPersonal" && arg != "Personal" && arg != "Profile" && arg != "AIContext"
+        If arg != "Role" && arg != "History" && arg != "SharedPersonal" && arg != "Personal" && arg != "Profile" && arg != "AIContext" && arg != "BondHistory"
             Return "E|Unknown draft field"
         EndIf
         PutWork(arg, "")
@@ -294,7 +294,7 @@ String Function Run(String op, String arg) Global
             Return "E|Invalid draft chunk"
         EndIf
         String field = StringUtil.Substring(arg, 0, separator)
-        If field != "Role" && field != "History" && field != "SharedPersonal" && field != "Personal" && field != "Profile" && field != "AIContext"
+        If field != "Role" && field != "History" && field != "SharedPersonal" && field != "Personal" && field != "Profile" && field != "AIContext" && field != "BondHistory"
             Return "E|Unknown draft field"
         EndIf
         String value = GetWork(field) + StringUtil.Substring(arg, separator + 1)

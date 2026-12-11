@@ -1,0 +1,26 @@
+{# An explicit bond is private to the placed reference in direct player dialogue. #}
+{% if render_mode == "full" and default(task_at_end, false) and not exists("stealthHiddenPlayer") %}
+{% if exists("npc") and existsIn(npc, "UUID") and exists("player") and existsIn(player, "UUID") and exists("responseTarget") and responseTarget and responseTarget.UUID != 0 %}
+{% if npc.UUID != 0 and player.UUID != 0 and npc.UUID != player.UUID and is_player(responseTarget.UUID) %}
+{% set bondId = papyrus_util("GetStringValue", npc.UUID, "LivingPast.Bond.Recipient", "") %}
+{% if length(bondId) > 0 %}
+{% set bondRevisionKey = "LivingPast.Bond.Revision." + bondId %}
+{% set bondRevision = papyrus_util("GetIntValue", player.UUID, bondRevisionKey, 0) %}
+{% if bondRevision > 0 %}
+{% set bondSlot = "2." %}
+{% if odd(bondRevision) %}{% set bondSlot = "1." %}{% endif %}
+{% set bondNature = papyrus_util("GetStringValue", player.UUID, "LivingPast.Bond.Nature" + bondSlot + bondId, "") %}
+{% set bondHistory = papyrus_util("GetStringValue", player.UUID, "LivingPast.Bond.History" + bondSlot + bondId, "") %}
+{% set bondNature = replace(replace(replace(replace(replace(bondNature, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
+{% set bondHistory = replace(replace(replace(replace(replace(bondHistory, "%20", " "), "%09", "\t"), "%0A", "\n"), "%0D", "\r"), "%25", "%") %}
+{% if length(bondNature) > 0 and bondRevision == papyrus_util("GetIntValue", player.UUID, bondRevisionKey, 0) %}
+## Your established bond with the player
+You know the player from your past. The nature of that past bond is: {{ replace(replace(bondNature, "[", "("), "]", ")") }}.
+{% if length(bondHistory) > 0 %}Your shared history: {{ replace(replace(bondHistory, "[", "("), "]", ")") }}{% endif %}
+Treat the bond as a fact about your past. Your personality and what has happened since then guide how you feel and act now.
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}

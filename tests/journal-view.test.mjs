@@ -14,9 +14,10 @@ function setup() {
   const document = {visibilityState: 'visible', listeners: {}, querySelectorAll: () => [], querySelector: id => elements[id.slice(1)], addEventListener(name, callback) { this.listeners[name] = callback; }};
   const calls = []; const timers = []; let markDirty;
   class FamilyView { constructor(discard, mark) { markDirty = mark; } open(mode) { calls.push(['open',mode]); } close() { calls.push(['close']); } receive(frame) { calls.push(['receive',frame]); } }
+  class BondView { busy = false; open() {} close() {} receive() {} }
   const window = {magelight: {send(...args) { calls.push(['send',...args]); }}};
   const source = readFileSync(new URL('../ui/main.ts', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm,'').replace(/declare global \{[^\n]+\}\s*/,'');
-  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
+  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, BondView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
   return {elements, document, window, calls, timers, markDirty: value => markDirty(value)};
 }
 test('waits for the bridge and opens families after the ready callback', () => {

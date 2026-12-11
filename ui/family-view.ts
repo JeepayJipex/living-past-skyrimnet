@@ -1,4 +1,4 @@
-import { FamilyClient, type FamilySummary } from './family-client';
+import { FamilyClient, randomSession, type FamilySummary } from './family-client';
 import { makeCrest } from './heraldry';
 import { WritingAssistant } from './writing-assistant';
 import type { WritingAction, WritingTarget } from './writing-session';
@@ -7,11 +7,6 @@ import { splitNarrative } from './narrative';
 import { validateLabel } from './chronicle-client';
 
 const element = <T extends HTMLElement>(id: string): T => document.querySelector<T>(`#${id}`)!;
-const randomSession = (): string => {
-  const random = new Uint8Array(8);
-  crypto.getRandomValues(random);
-  return Array.from(random, value => value.toString(16).padStart(2, '0')).join('');
-};
 
 type Family = FamilySummary;
 const rightsLabels: Readonly<Record<string, string>> = {
@@ -41,7 +36,7 @@ export class FamilyView {
   private catalogProblem = '';
   private catalogTotal = 0;
   private layout = element<HTMLElement>('family-layout');
-  private readonly writing: WritingAssistant;
+  readonly writing: WritingAssistant;
   private writingAbort?: AbortController;
   private selected?: Family;
   private families: Family[] = [];
@@ -149,9 +144,10 @@ export class FamilyView {
     else if (this.selected) this.familyDrafts.set(this.selected.id, {role: this.role.value, custom: this.custom.value, history: this.history.value, shared: this.shared.value});
   }
   private updateDirty(): void { this.markDirty(this.dirty || !!this.personalDraft || this.familyDrafts.size > 0); }
-  close(preserveDrafts = false): void {
+  close(preserveDrafts = false, releaseBridge = false): void {
+    if (releaseBridge) this.navigation++;
     if (preserveDrafts) this.captureDraft();
-    const retain = preserveDrafts && this.cachedIndex && !this.busy && !!this.client;
+    const retain = preserveDrafts && !releaseBridge && this.cachedIndex && !this.busy && !!this.client;
     ++this.generation; this.writing.close();
     if (!retain) { this.client?.close(); this.client = undefined; this.cachedIndex = false; this.cachedProfile = false; }
     this.panel.hidden = true; this.layout.hidden = true; this.editor.hidden = true; this.personal.hidden = true;

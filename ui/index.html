@@ -18,14 +18,83 @@
             ><button id="family-open" type="button">
               My Family
             </button>
+            <button id="bonds-open" type="button">My Bonds</button>
           </nav>
           <span id="status" class="status" role="status">Opening chronicle</span
           ><button id="close" class="secondary" type="button">Close</button>
         </header>
-        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
+        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button><button class="chapter" id="chapter-bonds" type="button"><span class="chapter-art bonds-art"></span><span class="chapter-copy"><small>CHAPTER III</small><strong>Bonds of the Past</strong><span>Old friends, rivals and the memories you share.</span><em>Open your bonds <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
           <section id="bridge-wait" hidden>
             <h2>Living Past</h2>
             <p id="bridge-message" role="status">Connecting to Skyrim…</p>
+          </section>
+          <section id="bonds-panel" class="family-layout bonds-layout" aria-labelledby="bonds-chapter" hidden>
+            <aside class="family-sidebar bonds-sidebar">
+              <p class="eyebrow">Chapter III</p>
+              <h2 id="bonds-chapter">Bonds of the Past</h2>
+              <nav aria-label="Bonds of the Past">
+                <button id="bonds-list" type="button" aria-current="page">My bonds</button>
+                <button id="bonds-new" type="button">New bond</button>
+              </nav>
+              <p class="eyebrow bonds-list-label">Established bonds</p>
+              <div id="bonds-entries" aria-label="Established bonds"></div>
+              <p class="sidebar-footer">Your chronicle · Current playthrough</p>
+            </aside>
+            <div class="bonds-content">
+              <section id="bonds-intro">
+                <p class="eyebrow">Shared memories</p>
+                <h2 class="bonds-title" id="bonds-intro-title" tabindex="-1">My bonds</h2>
+                <p id="bonds-intro-copy">Choose an established bond or start a new one.</p>
+              </section>
+              <section id="bonds-picker" hidden>
+                <p class="eyebrow">New connection</p>
+                <h2 class="bonds-title" id="bonds-picker-title" tabindex="-1">Establish a bond</h2>
+                <p>Choose someone who was part of your past.</p>
+                <div class="bond-target">
+                  <p class="eyebrow">Targeted character</p>
+                  <div id="bond-crosshair"></div>
+                </div>
+                <div class="bond-nearby-heading">
+                  <h3>Nearby characters</h3>
+                  <button class="secondary" id="bond-refresh" type="button">Refresh</button>
+                </div>
+                <div id="bond-nearby"></div>
+                <p id="bond-nearby-note" class="hint" role="status"></p>
+              </section>
+              <section id="bond-editor" hidden>
+                <p class="eyebrow">Shared memories</p>
+                <header class="bond-editor-header">
+                  <span id="bond-emblem" aria-hidden="true"></span>
+                  <div><h2 class="bonds-title" id="bond-name" tabindex="-1"></h2><p id="bond-state"></p></div>
+                </header>
+                <label for="bond-kind">Nature of your bond</label>
+                <select id="bond-kind"></select>
+                <div id="bond-custom" hidden>
+                  <div class="bond-field-title">
+                    <label for="bond-nature">Custom nature</label>
+                    <button class="bond-scribe secondary" id="bond-scribe-nature" type="button">✧ The Scribe</button>
+                  </div>
+                  <input id="bond-nature" type="text" aria-describedby="bond-nature-count" />
+                  <p id="bond-nature-count" class="hint bond-count"></p>
+                </div>
+                <div class="bond-field-title">
+                  <label for="bond-history">Your shared history <small>Optional</small></label>
+                  <button class="bond-scribe secondary" id="bond-scribe-history" type="button">✧ The Scribe</button>
+                </div>
+                <textarea id="bond-history" rows="5" aria-describedby="bond-history-count"></textarea>
+                <p id="bond-history-count" class="hint bond-count"></p>
+                <section id="bond-relationships" class="bond-relationships" hidden>
+                  <h3>Relationships integration</h3>
+                  <p id="bond-relationships-status" class="hint"></p>
+                </section>
+                <div class="bond-actions">
+                  <button id="bond-save" type="button">Save bond</button>
+                  <button class="secondary" id="bond-remove" type="button" hidden>Remove bond</button>
+                </div>
+              </section>
+              <button id="bonds-retry" class="secondary" type="button" hidden>Reconnect</button>
+              <p id="bonds-status" role="status" class="feedback"></p>
+            </div>
           </section>
           <div id="family-panel" hidden>
             <div id="family-layout" class="family-layout" hidden>
@@ -453,7 +522,7 @@
       >
         <div class="confirmation-card">
           <h2 id="discard-title">Discard unsaved changes?</h2>
-          <p>Your edits have not been saved.</p>
+          <p id="discard-message">Your edits have not been saved.</p>
           <div class="actions">
             <button id="discard-cancel" class="secondary" type="button">
               Keep editing</button

@@ -697,3 +697,132 @@ body.home-active #family-panel { display:none !important; }
   #families, .register-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #families { grid-template-columns: 1fr; }
 }
+
+/* Bonds of the Past */
+@media (min-width: 701px) {
+  .chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.chapter { display: flex; flex-direction: column; }
+.chapter-copy { flex: 1; width: 100%; }
+.chapter-copy em { margin-top: auto; }
+.chapter-art { width: 100%; flex: 0 0 auto; }
+.bonds-art { background-image: url('./art/bonds-illustration.png'); }
+
+.bonds-layout {
+  grid-template-columns: minmax(215px, 25%) minmax(0, 1fr);
+  font-family: Georgia, 'Times New Roman', serif;
+  height: min(584px, calc(100vh - 184px));
+}
+.bonds-sidebar { overflow: hidden; }
+.bonds-layout .bonds-list-label {
+  margin-top: 12px;
+  padding: 14px 0 3px;
+  border-top: 1px solid var(--register-line);
+}
+#bonds-entries {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 3px;
+  margin: 0 -3px;
+  scrollbar-gutter: stable;
+}
+.bonds-sidebar .sidebar-footer { flex: 0 0 auto; margin-bottom: 0; }
+.bonds-content {
+  min-height: 0;
+  overflow: auto;
+  padding: 3px 7px 5px 3px;
+  scrollbar-gutter: stable;
+  scroll-padding: 7px;
+}
+.bonds-content p { margin: 3px 0 12px; }
+.bonds-title:focus { outline: none; }
+.bonds-content h2 { font-size: 32px; line-height: 1.14; margin: 0 0 4px; overflow-wrap: anywhere; }
+.bonds-content h3 { font-size: 22px; margin: 0; }
+.bond-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  width: 100%;
+  min-height: 51px;
+  padding: 6px 9px;
+  background: transparent;
+  color: var(--register-ivory);
+  border: 1px solid transparent;
+}
+.bond-row:hover, .bond-row[aria-current] {
+  background: var(--register-selected);
+  border-color: var(--register-gold);
+}
+.bond-row :is(strong,small) { display: block; overflow-wrap: anywhere; }
+.bond-row strong { font-size: 16px; }
+.bond-row small { font-size: 12px; color: var(--register-muted); }
+.bond-row-icon { color: var(--register-gold); font-size: 21px; text-align: center; }
+.bond-target {
+  padding: 10px 12px;
+  margin-top: 15px;
+  background: var(--register-control);
+  border: 1px solid var(--register-gold);
+  border-radius: 6px;
+}
+.bond-target .bond-row { padding: 0 4px; }
+.bond-target .bond-row strong { font-size: 21px; }
+.bond-nearby-heading, .bond-field-title, .bond-actions { display: flex; align-items: center; gap: 10px; }
+.bond-nearby-heading, .bond-field-title { justify-content: space-between; }
+.bond-nearby-heading { margin: 14px 0 6px; }
+#bond-nearby { display: grid; gap: 5px; }
+#bond-nearby .bond-row { background: var(--register-surface); border-color: var(--register-line); }
+#bond-nearby .bond-row:hover { background: var(--register-selected); border-color: var(--register-gold); }
+.bond-candidate::after { content: '›'; color: var(--register-gold); font-size: 23px; }
+.bond-candidate { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+.bond-editor-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--register-line);
+  margin-bottom: 10px;
+}
+.bond-editor-header p { color: var(--register-muted); margin: 0; }
+#bond-emblem {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--register-gold);
+  background: var(--register-control);
+  border: 1px solid var(--register-gold);
+  border-radius: 5px;
+  font-size: 29px;
+}
+#bond-editor label { display: block; margin: 0; font-size: 15px; }
+#bond-editor label small { color: var(--register-muted); font-weight: normal; margin-left: 5px; }
+#bond-editor :is(input, select, textarea) {
+  width: 100%;
+  padding: 8px 11px;
+  margin: 3px 0 0;
+  background: var(--register-control);
+  color: var(--register-ivory);
+  border: 1px solid var(--register-line);
+  border-radius: 5px;
+}
+#bond-editor textarea { min-height: 90px; height: 100px; background: #141b1d; resize: vertical; }
+.bond-field-title { margin-top: 8px; }
+.bond-field-title .bond-scribe { padding: 4px 8px; font-size: 13px; color: var(--register-light-gold); }
+.bonds-content .bond-count { margin: 2px 0; text-align: right; font-size: 12px; }
+.bond-relationships { background: var(--register-surface); border: 1px solid var(--register-line); border-radius: 5px; padding: 8px 12px; margin: 8px 0; }
+.bond-relationships h3 { font-size: 18px; }
+.bond-relationships p { margin: 3px 0 0; }
+.bond-actions { flex-wrap: wrap; margin-top: 9px; }
+#bonds-status { margin-top: 8px; }
+#bonds-status:empty { display: none; }
+@media (max-width: 780px) {
+  .bonds-layout { grid-template-columns: minmax(0, 1fr); height: auto; }
+  #bonds-entries { max-height: 165px; }
+  .bonds-content { overflow: visible; }
+}

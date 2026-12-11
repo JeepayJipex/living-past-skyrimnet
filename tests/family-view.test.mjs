@@ -87,7 +87,7 @@ function setup(initial = {}) {
     open(target) { state.context = this.context(target, '', '', 'generate'); }
     close() {}
   }
-  const context = {makeCrest: () => new Element(), WritingAssistant, FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
+  const context = {makeCrest: () => new Element(), WritingAssistant, FamilyClient: Client, randomSession: () => "0123456789abcdef", bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
   runInNewContext(js, context);
   let dirty = false;
   const view = new context.View(action => action(), value => { dirty = value; });

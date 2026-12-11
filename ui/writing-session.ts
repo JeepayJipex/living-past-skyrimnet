@@ -1,8 +1,8 @@
 import { bytes } from './protocol.ts';
 
 export type WritingAction = 'generate' | 'improve' | 'expand' | 'alternative';
-export type WritingTarget = 'personal' | 'family' | 'shared' | 'relationship' | 'profile';
-export type WritingContext = { target: WritingTarget; action: WritingAction; draft: string; guidance: string; familyId: string; saveEpoch: number; section?: number; sectionCount?: number; maxBytes?: number; previousSections?: string };
+export type WritingTarget = 'personal' | 'family' | 'shared' | 'relationship' | 'profile' | 'bondNature' | 'bondHistory';
+export type WritingContext = { target: WritingTarget; action: WritingAction; draft: string; guidance: string; familyId?: string; bondId?: string; saveEpoch: number; section?: number; sectionCount?: number; maxBytes?: number; previousSections?: string };
 
 /** Keeps asynchronous proposals separate from the editor until the player accepts them. */
 export class WritingSession {
@@ -41,7 +41,7 @@ export class WritingSession {
 
   accept(current: WritingContext): string {
     const proposal = this.proposal;
-    if (!proposal || proposal.editorRevision !== this.editorRevision || proposal.context.saveEpoch !== current.saveEpoch || proposal.context.familyId !== current.familyId || proposal.context.target !== current.target || proposal.context.draft !== current.draft) {
+    if (!proposal || proposal.editorRevision !== this.editorRevision || proposal.context.saveEpoch !== current.saveEpoch || proposal.context.familyId !== current.familyId || proposal.context.bondId !== current.bondId || proposal.context.target !== current.target || proposal.context.draft !== current.draft) {
       throw new Error('The proposal is no longer current.');
     }
     this.proposal = undefined;

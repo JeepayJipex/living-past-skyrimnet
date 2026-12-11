@@ -39,6 +39,8 @@ The JSON report retains marker counts, timing, preview size, and control outcome
 
 All payloads must exclude `HiddenLantern43` and `HiddenLantern53`. Use the same actor/target combinations across lifecycle phases. Capture checks before actors say any fixture marker aloud so event history cannot confound the source check. Route metadata and prompt previews are distinct from an actual generated request. For approved trace evidence, correlate the local request logs and count markers in the complete payload. Score narrative behavior separately. A character can share an account in play. Prior conversations and derived memories may persist after retraction.
 
+For the explicitly authorized native Thoughts trace, the qualification quest adds `FirstEchoFixtureThought(target, expectedRevision)`. Use target 0, 1 or 2 for A, B or C. The operation makes a real provider request when SkyrimNet accepts it. Match `FirstEchoThoughtProbeA/B/C` in the local request logs and count the six fixture markers in that payload. Restart with the latest qualification archive before using this command.
+
 ## Prepare the qualification ZIP
 
 Build the ordinary MO2 archive with the [existing pipeline](../tooling/procedures.md). Set `$compiler`, `$flags` and ordered `$imports` as for that build, and set `$scratch` to a new local directory outside the repo.

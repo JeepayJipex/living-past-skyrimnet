@@ -31,7 +31,7 @@ function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent 
             'Magelight/LivingPast/views/spike/assets/app.css' = 'fixture'
         }
         if ($Qualification) {
-            $entries['Scripts/LP_WritingQuest.pex'] = 'FirstEchoFixtureRevision FirstEchoFixtureCheckpoint FirstEchoFixtureSeed FirstEchoFixtureEdit FirstEchoFixtureRetract'
+            $entries['Scripts/LP_WritingQuest.pex'] = 'FirstEchoFixtureRevision FirstEchoFixtureCheckpoint FirstEchoFixtureSeed FirstEchoFixtureEdit FirstEchoFixtureRetract FirstEchoFixtureThought'
         }
         if ($includeJs) { $entries['Magelight/LivingPast/views/spike/assets/app.js'] = 'fixture' }
         if ($includePex) { $entries['Scripts/LP_S0_PlayerAlias.pex'] = 'fixture only' }

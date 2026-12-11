@@ -28,3 +28,35 @@ EndFunction
 Bool Function FirstEchoFixtureRetract(Int expectedRevision)
     Return FirstEchoFixtureArmed() && LP_FirstEcho.Retract(expectedRevision)
 EndFunction
+
+Int Function FirstEchoFixtureThought(Int target, Int expectedRevision)
+    Actor player = Game.GetPlayer()
+    If !FirstEchoFixtureArmed() || expectedRevision <= 0 || LP_FirstEcho.Revision() != expectedRevision
+        Return -1
+    EndIf
+    Int slot = LP_FamilyState.Slot(expectedRevision)
+    If StorageUtil.GetIntValue(player, LP_FirstEcho.SlotKey("Ready", slot), 0) != expectedRevision
+        Return -1
+    EndIf
+
+    Int refId
+    String traceTag
+    If target == 0
+        refId = 0x0001A6DA ; Njada Stonearm
+        traceTag = "FirstEchoThoughtProbeA"
+    ElseIf target == 1
+        refId = 0x0001A697 ; Aela the Huntress
+        traceTag = "FirstEchoThoughtProbeB"
+    ElseIf target == 2
+        refId = 0x0001A69A ; Ysolda
+        traceTag = "FirstEchoThoughtProbeC"
+    Else
+        Return -1
+    EndIf
+
+    Actor subject = Game.GetFormFromFile(refId, "Skyrim.esm") as Actor
+    If !subject
+        Return -1
+    EndIf
+    Return SkyrimNetApi.GenerateNPCThought(subject, "Notice an ordinary object nearby. Diagnostic label: " + traceTag)
+EndFunction

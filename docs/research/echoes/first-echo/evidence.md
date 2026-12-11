@@ -48,3 +48,17 @@ The next qualification build removes the test-only ConsoleUtil save and load met
 A live preview probe seeded revision 15, used the production submodule, and retracted to revision 16. The direct system-head Thoughts render with an explicit empty `promptForThoughts` selected one account for each eligible speaker and none for the third actor. Stable-split and hidden-player controls were empty. The named NPC Thoughts root remained empty even when invoked with a supplied topic that was visible elsewhere in the root. The Dialogue positive control selected the expected account. The request log length stayed constant during this probe. This isolates an observed context or rendering boundary between the root and system head and leaves actual generated NPC Thoughts pending.
 
 The qualification-only fixture offers an explicit targeted step through SkyrimNet's [native NPC Thoughts API](https://goncalo22.github.io/SkyrimNet-GamePlugin/Features/npc-thoughts/#papyrus-api). It is isolated from the production package. Test each fixed actor, record the tagged outbound payload when present, check new projection separately from event history, and retract the fixture. The installed qualification build used for the preview probe predates this command.
+
+## Native Thoughts requests on the disposable advanced save
+
+The latest qualification writing-quest PEX was loaded and matched the staged archive. Skyrim's load event identified Save 11. Both the ESS and SKSE files were copied and hash-checked before the fixture was activated. The fixture dispatched one native thought per test actor at active revision 17.
+
+| Diagnostic target | New First Echo section in logged request | Fixture markers in the complete logged request |
+| --- | --- | --- |
+| A (Companions) | One occurrence of `CopperLantern41` | `CopperLantern41` once |
+| B (Circle) | One occurrence of `SilverLantern42` | `SilverLantern42` once |
+| C (unaffiliated) | Absent | Zero |
+
+The initial extractor missed the three requests because their log headers have an empty variant field. A second extraction identified each complete textual frame by its request boundary and diagnostic topic label. A and B each included one section and only the expected account marker. The third frame had no First Echo section. Neither private source markers nor the edited-version markers appeared in these frames. These are native outbound request observations for the three tagged thoughts. The preview discrepancy remains reproducible, and the observations do not establish provider response behavior or retraction freshness for native requests.
+
+Loading Save 11 restored the previously retracted revision 16 with both ready stamps absent. The native Thoughts test then retracted the active copy to revision 18. Fresh storage reads showed both ready stamps absent, and twelve subsequent read-only previews showed no fixture marker or heading. The controlled active-versus-inactive A/B/A save round trip remains pending.

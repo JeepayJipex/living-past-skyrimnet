@@ -10,7 +10,6 @@ const { values } = parseArgs({ options: {
   'evidence-dir': { type: 'string' },
   'save-dir': { type: 'string' },
   'authorized-session': { type: 'boolean' },
-  'operator-checkpoints': { type: 'boolean' },
   ipv4: { type: 'boolean' },
 } });
 if (!isAbsolute(values['evidence-dir'] ?? '')) throw new Error('Provide an absolute private evidence directory');
@@ -30,8 +29,6 @@ const fixture = new Map([
   ['FirstEchoFixtureSeed', ['int']],
   ['FirstEchoFixtureEdit', ['int']],
   ['FirstEchoFixtureRetract', ['int']],
-  ['FirstEchoFixtureSave', ['string']],
-  ['FirstEchoFixtureLoad', ['string']],
 ]);
 const markers = ['CopperLantern41', 'SilverLantern42', 'HiddenLantern43', 'CopperLantern51', 'SilverLantern52', 'HiddenLantern53'];
 const heading = '## An account you have heard';
@@ -153,7 +150,7 @@ async function readState() {
 }
 
 async function waitFor(test, error) {
-  const deadline = Date.now() + (values['operator-checkpoints'] ? 180000 : 45000);
+  const deadline = Date.now() + 180000;
   do {
     try {
       const result = await test();
@@ -182,7 +179,6 @@ async function invoke(name, argument) {
   const types = fixture.get(name);
   assert.equal(args.length, types.length, 'Fixture argument count');
   if (types[0] === 'int') assert.ok(Number.isSafeInteger(argument) && argument >= 0, 'Invalid fixture revision or token');
-  if (types[0] === 'string') assert.match(argument, /^FirstEchoQA_[a-f0-9]{12}_(Baseline|Active|Retracted)$/);
   await session(call => call('execute_quest_function', { ...quest, function_name: name, arguments: args }));
 }
 
@@ -196,15 +192,7 @@ async function runLive(actors) {
 
   async function consoleCheckpoint(command, label) {
     assert.ok((command === 'save' || command === 'load') && Object.hasOwn(names, label), 'Console call outside checkpoint allowlist');
-    if (values['operator-checkpoints']) {
-      await record({ operatorCheckpoint: command, label, name: names[label] });
-      return;
-    }
-    try {
-      await invoke(command === 'save' ? 'FirstEchoFixtureSave' : 'FirstEchoFixtureLoad', names[label]);
-    } catch {
-      await record({ checkpointDispatch: command, label, status: 'unconfirmed; waiting for independent evidence' });
-    }
+    await record({ operatorCheckpoint: command, label, name: names[label] });
   }
 
   async function save(label) {

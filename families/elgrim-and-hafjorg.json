@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.elgrim-and-hafjorg",
+  "name": "Elgrim and Hafjorg",
+  "description": "Elgrim and Hafjorg are a married pair associated with Riften.",
+  "location": "Riften",
+  "home": {
+    "name": "Elgrim's Elixirs"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Elgrim",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78679
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105979
+      }
+    },
+    {
+      "name": "Hafjorg",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78688
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105980
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "bronze"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Household",
+    "keywords": "Elgrim Hafjorg",
+    "provenance": "official"
+  }
+}

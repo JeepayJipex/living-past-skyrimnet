@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.lemkils-family",
+  "name": "Lemkil's Family",
+  "description": "Lemkil, Sissel, and Britte are part of a family associated with Rorikstead.",
+  "location": "Rorikstead",
+  "home": {
+    "name": "Lemkil's Farmhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Lemkil",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79544
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108205
+      }
+    },
+    {
+      "name": "Sissel",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79546
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108206
+      }
+    },
+    {
+      "name": "Britte",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79545
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108204
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "wheat",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Farm",
+    "keywords": "Lemkil Sissel Britte",
+    "provenance": "official"
+  }
+}

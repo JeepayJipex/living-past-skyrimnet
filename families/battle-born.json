@@ -104,5 +104,11 @@
   "visual": {
     "emblem": "sun",
     "accent": "gold"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Clan",
+    "keywords": "Whiterun",
+    "provenance": "official"
   }
 }

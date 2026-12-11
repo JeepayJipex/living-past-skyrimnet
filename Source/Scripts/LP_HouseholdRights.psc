@@ -34,6 +34,11 @@ Faction Function VerifiedFaction(String file, String familyId) Global
         factionId = 0x093B1C
         cellId = 0x0165B2
         witnessId = 0x016617
+    ElseIf familyId == "jeepayjipex.fellstar-farm-family"
+        ; IvarsteadFellstarFarmFaction, Fellstar Farm interior and owned persistent interior door.
+        factionId = 0x084409
+        cellId = 0x013A48
+        witnessId = 0x01709B
     ElseIf familyId != "jeepayjipex.battle-born"
         Return None
     EndIf

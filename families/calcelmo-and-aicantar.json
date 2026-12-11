@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.calcelmo-and-aicantar",
+  "name": "Calcelmo and Aicantar",
+  "description": "Calcelmo and Aicantar are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Calcelmo",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78734
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104712
+      }
+    },
+    {
+      "name": "Aicantar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 81966
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104713
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Calcelmo Aicantar",
+    "provenance": "official"
+  }
+}

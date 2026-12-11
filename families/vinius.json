@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.vinius",
+  "name": "Vinius",
+  "description": "Sorex Vinius, Minette Vinius, Corpulus Vinius, and Faida are part of a family associated with Solitude.",
+  "location": "Solitude",
+  "home": {
+    "name": "The Winking Skeever"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Sorex Vinius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78503
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104611
+      }
+    },
+    {
+      "name": "Minette Vinius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78491
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104612
+      }
+    },
+    {
+      "name": "Corpulus Vinius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78438
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104608
+      }
+    },
+    {
+      "name": "Faida",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 105000
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105001
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Kinship",
+    "keywords": "Sorex Vinius Minette Vinius Corpulus Vinius Faida",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.ienth",
+  "name": "Ienth",
+  "description": "Garyn Ienth and Milore Ienth are a married pair associated with Raven Rock.",
+  "location": "Raven Rock",
+  "home": {
+    "name": "Ienth Farm"
+  },
+  "requiredPlugins": [
+    "Dragonborn.esm"
+  ],
+  "members": [
+    {
+      "name": "Garyn Ienth",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98975
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98976
+      }
+    },
+    {
+      "name": "Milore Ienth",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98977
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98978
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "wheat",
+    "accent": "teal"
+  },
+  "catalog": {
+    "region": "Solstheim",
+    "category": "Farm",
+    "keywords": "Garyn Ienth Milore Ienth",
+    "provenance": "official"
+  }
+}

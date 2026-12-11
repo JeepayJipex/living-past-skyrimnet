@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.radiant-raiment-sisters",
+  "name": "Radiant Raiment Sisters",
+  "description": "Taarie and Endarie are siblings with ties to Solitude.",
+  "location": "Solitude",
+  "home": {
+    "name": "Radiant Raiment"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Taarie",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78507
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104620
+      }
+    },
+    {
+      "name": "Endarie",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78447
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104621
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "scales",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Taarie Endarie",
+    "provenance": "official"
+  }
+}

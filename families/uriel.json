@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.uriel",
+  "name": "Uriel",
+  "description": "Gemma Uriel and Ganna Uriel are siblings with ties to Kynesgrove.",
+  "location": "Kynesgrove",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Gemma Uriel",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 81984
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110730
+      }
+    },
+    {
+      "name": "Ganna Uriel",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79453
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110729
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "teal"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Kinship",
+    "keywords": "Gemma Uriel Ganna Uriel",
+    "provenance": "official"
+  }
+}

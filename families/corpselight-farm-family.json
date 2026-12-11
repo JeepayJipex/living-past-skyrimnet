@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.corpselight-farm-family",
+  "name": "Corpselight Farm Family",
+  "description": "Indara Caerellia and Mathies are a married pair associated with Falkreath.",
+  "location": "Falkreath",
+  "home": {
+    "name": "Corpselight Farm"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Indara Caerellia",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79439
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104473
+      }
+    },
+    {
+      "name": "Mathies",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79438
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104474
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "wheat"
+  },
+  "catalog": {
+    "region": "Falkreath",
+    "category": "Farm",
+    "keywords": "Indara Caerellia Mathies",
+    "provenance": "official"
+  }
+}

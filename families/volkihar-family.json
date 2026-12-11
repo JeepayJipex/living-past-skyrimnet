@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.volkihar-family",
+  "name": "Volkihar Family",
+  "description": "Lord Harkon, Valerica, and Serana are part of a family associated with Castle Volkihar.",
+  "location": "Castle Volkihar",
+  "home": {
+    "name": "Castle Volkihar"
+  },
+  "requiredPlugins": [
+    "Dawnguard.esm"
+  ],
+  "members": [
+    {
+      "name": "Lord Harkon",
+      "base": {
+        "plugin": "Dawnguard.esm",
+        "formId": 15271
+      },
+      "reference": {
+        "plugin": "Dawnguard.esm",
+        "formId": 15272
+      }
+    },
+    {
+      "name": "Valerica",
+      "base": {
+        "plugin": "Dawnguard.esm",
+        "formId": 15243
+      },
+      "reference": {
+        "plugin": "Dawnguard.esm",
+        "formId": 15246
+      }
+    },
+    {
+      "name": "Serana",
+      "base": {
+        "plugin": "Dawnguard.esm",
+        "formId": 11116
+      },
+      "reference": {
+        "plugin": "Dawnguard.esm",
+        "formId": 11124
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "briar",
+    "accent": "red"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Clan",
+    "keywords": "Lord Harkon Valerica Serana",
+    "provenance": "official"
+  }
+}

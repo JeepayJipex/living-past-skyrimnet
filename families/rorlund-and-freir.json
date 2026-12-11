@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.rorlund-and-freir",
+  "name": "Rorlund and Freir",
+  "description": "Rorlund and Freir are a married pair associated with Solitude.",
+  "location": "Solitude",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Rorlund",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78498
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104613
+      }
+    },
+    {
+      "name": "Freir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78455
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104614
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Rorlund Freir",
+    "provenance": "official"
+  }
+}

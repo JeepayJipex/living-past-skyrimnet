@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.loreius",
+  "name": "Loreius",
+  "description": "Curwe and Vantus Loreius are a married pair associated with Loreius Farm.",
+  "location": "Loreius Farm",
+  "home": {
+    "name": "Loreius Farmhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Curwe",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 108211
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108212
+      }
+    },
+    {
+      "name": "Vantus Loreius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 108209
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108210
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "wheat",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Pale",
+    "category": "Farm",
+    "keywords": "Curwe Vantus Loreius",
+    "provenance": "official"
+  }
+}

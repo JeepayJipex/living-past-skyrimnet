@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.imedhnain-and-cosnach",
+  "name": "Imedhnain and Cosnach",
+  "description": "Imedhnain and Cosnach are part of a family associated with Markarth.",
+  "location": "Markarth",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Imedhnain",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78753
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104683
+      }
+    },
+    {
+      "name": "Cosnach",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78736
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104698
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Kinship",
+    "keywords": "Imedhnain Cosnach",
+    "provenance": "official"
+  }
+}

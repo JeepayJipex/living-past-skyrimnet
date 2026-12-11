@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.solitude-stable-family",
+  "name": "Solitude Stable Family",
+  "description": "Fridrika, Horm, and Geimund are part of a family associated with Solitude Stables.",
+  "location": "Solitude Stables",
+  "home": {
+    "name": "Solitude Stables"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Fridrika",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78456
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104662
+      }
+    },
+    {
+      "name": "Horm",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78472
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104663
+      }
+    },
+    {
+      "name": "Geimund",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78461
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104661
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "wheat",
+    "accent": "bronze"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Fridrika Horm Geimund",
+    "provenance": "official"
+  }
+}

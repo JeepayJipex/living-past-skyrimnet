@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.alvor-and-sigrid",
+  "name": "Alvor and Sigrid",
+  "description": "Dorthe, Hadvar, Sigrid, and Alvor are part of a family associated with Riverwood.",
+  "location": "Riverwood",
+  "home": {
+    "name": "Alvor and Sigrid's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Dorthe",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78967
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78980
+      }
+    },
+    {
+      "name": "Hadvar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 180127
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 180130
+      }
+    },
+    {
+      "name": "Sigrid",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78966
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78979
+      }
+    },
+    {
+      "name": "Alvor",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78965
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 78978
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Dorthe Hadvar Sigrid Alvor",
+    "provenance": "official"
+  }
+}

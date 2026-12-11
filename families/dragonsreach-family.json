@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.dragonsreach-family",
+  "name": "Dragonsreach Family",
+  "description": "Balgruuf the Greater, Nelkir, Hrongar, Frothar, and Dagny are part of a family associated with Whiterun.",
+  "location": "Whiterun",
+  "home": {
+    "name": "Dragonsreach"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Balgruuf the Greater",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80829
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108151
+      }
+    },
+    {
+      "name": "Nelkir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82765
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108155
+      }
+    },
+    {
+      "name": "Hrongar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80828
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108152
+      }
+    },
+    {
+      "name": "Frothar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82764
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108153
+      }
+    },
+    {
+      "name": "Dagny",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82763
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108154
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "split-shield",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Clan",
+    "keywords": "Balgruuf the Greater Nelkir Hrongar Frothar Dagny",
+    "provenance": "official"
+  }
+}

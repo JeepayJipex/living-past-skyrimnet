@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.honey-hand",
+  "name": "Honey-Hand",
+  "description": "Drifa and Bersi Honey-Hand are a married pair associated with Riften.",
+  "location": "Riften",
+  "home": {
+    "name": "The Pawned Prawn"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Drifa",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78676
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105935
+      }
+    },
+    {
+      "name": "Bersi Honey-Hand",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78669
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105936
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "bronze"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Household",
+    "keywords": "Drifa Bersi Honey-Hand",
+    "provenance": "official"
+  }
+}

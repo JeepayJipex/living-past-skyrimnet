@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.shatter-shield",
+  "name": "Shatter-Shield",
+  "description": "Torbjorn Shatter-Shield, Nilsine Shatter-Shield, and Tova Shatter-Shield are part of a family associated with Windhelm.",
+  "location": "Windhelm",
+  "home": {
+    "name": "House of Clan Shatter-Shield"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Torbjorn Shatter-Shield",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82239
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110891
+      }
+    },
+    {
+      "name": "Nilsine Shatter-Shield",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82220
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110890
+      }
+    },
+    {
+      "name": "Tova Shatter-Shield",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82213
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110892
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "split-shield",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Clan",
+    "keywords": "Torbjorn Shatter-Shield Nilsine Shatter-Shield Tova Shatter-Shield",
+    "provenance": "official"
+  }
+}

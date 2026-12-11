@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.addvar-and-greta",
+  "name": "Addvar and Greta",
+  "description": "Greta, Svari, and Addvar are part of a family associated with Solitude.",
+  "location": "Solitude",
+  "home": {
+    "name": "Addvar's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Greta",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78467
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108087
+      }
+    },
+    {
+      "name": "Svari",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78505
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108086
+      }
+    },
+    {
+      "name": "Addvar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78421
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104660
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "scales",
+    "accent": "teal"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Greta Svari Addvar",
+    "provenance": "official"
+  }
+}

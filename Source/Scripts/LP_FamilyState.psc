@@ -157,25 +157,17 @@ Function Reconcile() Global
     If !player || revision <= 0 || familyId == ""
         Return
     EndIf
-    String[] files = LP_FamilyPacks.Discover()
-    If !files || files.Length > 32
-        ClearStagedMembers(player, Slot(revision))
+    ClearStagedMembers(player, Slot(revision))
+    If !LP_FamilyPacks.BuildIndex(player) || Revision() != revision
         Return
     EndIf
-    String selected = ""
+    Int selectedIndex = LP_FamilyPacks.IndexOf(player, familyId)
+    String selected = LP_FamilyPacks.IndexFile(player, selectedIndex)
     Int index = 0
-    While index < files.Length
-        If LP_FamilyPacks.DiscoveryError(files, index) == "" && JsonUtil.GetPathStringValue(LP_FamilyPacks.FilePath(files[index]), "........id", "") == familyId
-            selected = LP_FamilyPacks.FilePath(files[index])
-        EndIf
-        index += 1
-    EndWhile
     If selected == ""
-        ClearStagedMembers(player, Slot(revision))
         Return
     EndIf
     Int active = Slot(revision)
-    ClearStagedMembers(player, active)
     Int count = JsonUtil.PathCount(selected, "........members")
     String marker = SlotKey("MemberRevision", active)
     index = 0

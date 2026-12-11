@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.astrid-and-arnbjorn",
+  "name": "Astrid and Arnbjorn",
+  "description": "Astrid and Arnbjorn are a married pair associated with Falkreath Sanctuary.",
+  "location": "Falkreath Sanctuary",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Astrid",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 114100
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 114152
+      }
+    },
+    {
+      "name": "Arnbjorn",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 114096
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 114151
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot"
+  },
+  "catalog": {
+    "region": "Falkreath",
+    "category": "Kinship",
+    "keywords": "Astrid Arnbjorn",
+    "provenance": "official"
+  }
+}

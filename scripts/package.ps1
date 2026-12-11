@@ -34,8 +34,8 @@ node (Join-Path $PSScriptRoot 'attach-writing-quest.mjs') $Plugin (Join-Path $st
 if ($LASTEXITCODE -ne 0) { throw 'Quest callback attachment failed.' }
 New-Item -ItemType Directory -Force -Path (Join-Path $stage "SKSE/Plugins/SkyrimNet/external") | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "../content/jeepayjipex.living-past") -Destination (Join-Path $stage "SKSE/Plugins/SkyrimNet/external") -Recurse
-$output = Join-Path $PSScriptRoot '../dist/LivingPast-Roots-of-Skyrim-v0.7.0.zip'
+$output = Join-Path $PSScriptRoot '../dist/LivingPast-The-Family-Register.zip'
 New-Item -ItemType Directory -Force -Path (Split-Path $output) | Out-Null
 Compress-Archive -Path (Join-Path $stage 'Magelight'), (Join-Path $stage 'Scripts'), (Join-Path $stage 'LivingPastStage0.esp'), (Join-Path $stage 'SKSE') -DestinationPath $output -Force
-& (Join-Path $PSScriptRoot 'validate-package.ps1') -Archive $output
+& (Join-Path $PSScriptRoot 'validate-package.ps1') -Archive $output -FamilyDirectory (Join-Path $PSScriptRoot '../families')
 Write-Output "Created $output."

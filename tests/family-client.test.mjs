@@ -61,16 +61,47 @@ test('cancelling an active writing request ignores its late callback and keeps t
 });
 
 
-test('family summary preserves Unicode and delimiters and rejects truncation', async () => {
-  const values = ['author.house', 'Famille é', 'Vallée', 'A | B: home', '', 'gold'];
-  const payload = values.map(value => Buffer.byteLength(value) + ':' + value).join('');
+const framed = value => Buffer.byteLength(value) + ':' + value;
+const pageReply = (start, end, rows) => framed(String(end)) + rows.slice(start,end).map(row=>framed(row.map(framed).join(''))).join('');
+test('paged catalog preserves 100 UTF-8 entries with bounded replies and rejects skipped indices', async () => {
+  const rows = Array.from({length:100},(_,index)=>[String(index),'author.house-'+index,'Famille é '+index,'Vallée','sun','gold','Hjaalmarch','Household','A | B: home','community']);
+  let requests=0;
+  let max=0;
   const client = new FamilyClient('0123456789abcdef', frame => {
-    const id = frame.split('|')[1];
+    const [,id,,,...rest] = frame.split('|');
+    const start=Number(rest[1]);
+    let end=Math.min(start+12,rows.length);
+    let payload=pageReply(start,end,rows);
+    while(Buffer.byteLength(payload)>4000)payload=pageReply(start,--end,rows);
+    max=Math.max(max,Buffer.byteLength(payload));
+    requests++;
     queueMicrotask(() => client.receive(`5|${id}|Q|S|${String(Buffer.byteLength(payload)).padStart(4,'0')}|${payload}`));
   });
-  assert.deepEqual(await client.familySummary(0), values);
+  const result=[];
+  for(let cursor=0;cursor<rows.length;){
+    const page=await client.familyPage(cursor,rows.length);
+    result.push(...page.entries);
+    cursor=page.next;
+  }
+  assert.deepEqual(result.map(entry=>entry.id),rows.map(row=>row[1]));
+  assert.equal(result[0].keywords,'A | B: home');
+  assert.equal(requests,9);
+  assert.ok(max<4096);
+  rows[0][0]='1';
+  await assert.rejects(client.familyPage(0,rows.length),/Unexpected family entry/);
 });
 
+test('catalog retains good entries beside an unavailable file', async () => {
+  const rows=[['0'],['1','test.good','Good','Windhelm','','','','','','community']];
+  const payload=pageReply(0,2,rows);
+  const client=new FamilyClient('0123456789abcdef',frame=>{
+    const id=frame.split('|')[1];
+    queueMicrotask(()=>client.receive(`5|${id}|Q|S|${String(Buffer.byteLength(payload)).padStart(4,'0')}|${payload}`));
+  });
+  const page=await client.familyPage(0,2);
+  assert.equal(page.unavailable,1);
+  assert.deepEqual(page.entries.map(entry=>entry.id),['test.good']);
+});
 test('large narrative reply rejects truncated payload even when the frame length matches', async () => {
   const client = new FamilyClient('0123456789abcdef', frame => {
     const id = frame.split('|')[1]; const value = '7|short';
@@ -85,5 +116,5 @@ test('summary rejects a field cut off at a Unicode boundary', async () => {
     const id = frame.split('|')[1];
     queueMicrotask(() => client.receive(`5|${id}|Q|S|${String(Buffer.byteLength(value)).padStart(4,'0')}|${value}`));
   });
-  await assert.rejects(client.familySummary(0), /Incomplete family summary/);
+  await assert.rejects(client.familyPage(0, 1), /Incomplete family response/);
 });

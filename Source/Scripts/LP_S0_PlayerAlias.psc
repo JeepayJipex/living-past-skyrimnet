@@ -5,6 +5,7 @@ int viewId
 string familySession = ""
 int familySequence = 0
 bool familyOperationBusy
+bool familyInitializing
 
 Event OnInit()
     Setup()
@@ -14,15 +15,13 @@ Event OnPlayerLoadGame()
     Setup()
 EndEvent
 
-Event OnLocationChange(Location oldLocation, Location newLocation)
-    LP_FamilyState.Reconcile()
-EndEvent
-
 Function Setup()
     familySession = ""
     familySequence = 0
-    familyOperationBusy = False
+    familyOperationBusy = True
+    familyInitializing = True
     RegisterForModEvent("Magelight_ViewDomReady", "OnLivingPastDomReady")
+    RegisterForModEvent("Magelight_UIModeEntered", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_JS_lpEvent", "OnLivingPastEvent")
     RegisterForModEvent("Magelight_JS_lpClose", "OnLivingPastClose")
     RegisterForModEvent("LivingPast_WritingResponse", "OnWritingResponse")
@@ -30,8 +29,18 @@ Function Setup()
     If viewId != 0
         Magelight.Call(viewId, "lpGameLoaded", "")
     EndIf
+    viewId = 0
+    ; Adopt the manifest before the view opens or the reconciliation can yield.
     Connect()
+    LP_FamilyPacks.ClearIndex(Game.GetPlayer())
     LP_FamilyState.Reconcile()
+    familyInitializing = False
+    familyOperationBusy = False
+    If viewId != 0
+        AnnounceBridge()
+    Else
+        Connect()
+    EndIf
 EndFunction
 
 Function Connect(int readyView = 0)
@@ -54,12 +63,20 @@ Function Connect(int readyView = 0)
         Return
     EndIf
     viewId = foundView
-    Magelight.Call(viewId, "lpBridgeReady", "")
-    Debug.Trace("[LivingPast] Bridge ready for view " + viewId)
+    AnnounceBridge()
+EndFunction
+
+Function AnnounceBridge()
+    If familyInitializing
+        Magelight.Call(viewId, "lpBridgePending", "")
+    Else
+        Magelight.Call(viewId, "lpBridgeReady", "")
+        Debug.Trace("[LivingPast] Bridge ready for view " + viewId)
+    EndIf
 EndFunction
 
 Event OnLivingPastDomReady(string eventName, string strArg, float numArg, Form sender)
-    If strArg == "LivingPast"
+    If (strArg == "LivingPast" || StringUtil.Find(strArg, "LivingPast|") == 0) && numArg > 0.0
         Connect(numArg as int)
     EndIf
 EndEvent

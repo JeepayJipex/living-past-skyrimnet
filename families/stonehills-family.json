@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.stonehills-family",
+  "name": "Stonehills Family",
+  "description": "Pactur, Sirgar, and Sorli the Builder are part of a family associated with Stonehills.",
+  "location": "Stonehills",
+  "home": {
+    "name": "Sorli's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Pactur",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79365
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109144
+      }
+    },
+    {
+      "name": "Sirgar",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79367
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109145
+      }
+    },
+    {
+      "name": "Sorli the Builder",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79366
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109143
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "bronze"
+  },
+  "catalog": {
+    "region": "Hjaalmarch",
+    "category": "Household",
+    "keywords": "Pactur Sirgar Sorli the Builder",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.falion-and-jonna",
+  "name": "Falion and Jonna",
+  "description": "Falion and Jonna are siblings with ties to Morthal.",
+  "location": "Morthal",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Falion",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79337
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109150
+      }
+    },
+    {
+      "name": "Jonna",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79341
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 109154
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "bronze"
+  },
+  "catalog": {
+    "region": "Hjaalmarch",
+    "category": "Kinship",
+    "keywords": "Falion Jonna",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.deor-and-yrsa",
+  "name": "Deor and Yrsa",
+  "description": "Deor Woodcutter and Yrsa are a married pair associated with Skaal Village.",
+  "location": "Skaal Village",
+  "home": {
+    "name": "Deor's House"
+  },
+  "requiredPlugins": [
+    "Dragonborn.esm"
+  ],
+  "members": [
+    {
+      "name": "Deor Woodcutter",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102309
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102312
+      }
+    },
+    {
+      "name": "Yrsa",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102329
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102334
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "teal"
+  },
+  "catalog": {
+    "region": "Solstheim",
+    "category": "Household",
+    "keywords": "Deor Woodcutter Yrsa",
+    "provenance": "official"
+  }
+}

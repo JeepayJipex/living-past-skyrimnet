@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.bujolds-family",
+  "name": "Bujold's Family",
+  "description": "Bujold the Intrepid, Hilund, and Kuvar are part of a family associated with Thirsk.",
+  "location": "Thirsk",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Dragonborn.esm"
+  ],
+  "members": [
+    {
+      "name": "Bujold the Intrepid",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 107793
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 107794
+      }
+    },
+    {
+      "name": "Hilund",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 107797
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 107798
+      }
+    },
+    {
+      "name": "Kuvar",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 107800
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 107801
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "teal"
+  },
+  "catalog": {
+    "region": "Solstheim",
+    "category": "Kinship",
+    "keywords": "Bujold the Intrepid Hilund Kuvar",
+    "provenance": "official"
+  }
+}

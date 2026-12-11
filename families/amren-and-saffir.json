@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.amren-and-saffir",
+  "name": "Amren and Saffir",
+  "description": "Amren, Braith, and Saffir are part of a family associated with Whiterun.",
+  "location": "Whiterun",
+  "home": {
+    "name": "Amren's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Amren",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80810
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108138
+      }
+    },
+    {
+      "name": "Braith",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80809
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108139
+      }
+    },
+    {
+      "name": "Saffir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80792
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108140
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Household",
+    "keywords": "Amren Braith Saffir",
+    "provenance": "official"
+  }
+}

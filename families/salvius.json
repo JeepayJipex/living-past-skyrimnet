@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.salvius",
+  "name": "Salvius",
+  "description": "Rogatus Salvius, Leontius Salvius, and Vigdis Salvius are part of a family associated with Salvius Farm.",
+  "location": "Salvius Farm",
+  "home": {
+    "name": "Salvius Farmhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Rogatus Salvius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78773
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104759
+      }
+    },
+    {
+      "name": "Leontius Salvius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80758
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 418402
+      }
+    },
+    {
+      "name": "Vigdis Salvius",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78783
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104760
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "wheat",
+    "accent": "silver"
+  },
+  "catalog": {
+    "region": "Reach",
+    "category": "Farm",
+    "keywords": "Rogatus Salvius Leontius Salvius Vigdis Salvius",
+    "provenance": "official"
+  }
+}

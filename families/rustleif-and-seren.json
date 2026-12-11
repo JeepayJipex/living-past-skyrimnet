@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.rustleif-and-seren",
+  "name": "Rustleif and Seren",
+  "description": "Rustleif and Seren are a married pair associated with Dawnstar.",
+  "location": "Dawnstar",
+  "home": {
+    "name": "Rustleif's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Rustleif",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79390
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108222
+      }
+    },
+    {
+      "name": "Seren",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79391
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108223
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Pale",
+    "category": "Household",
+    "keywords": "Rustleif Seren",
+    "provenance": "official"
+  }
+}

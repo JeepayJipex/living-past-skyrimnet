@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.anoriath-and-elrindir",
+  "name": "Anoriath and Elrindir",
+  "description": "Anoriath and Elrindir are siblings with ties to Whiterun.",
+  "location": "Whiterun",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Anoriath",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80791
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108160
+      }
+    },
+    {
+      "name": "Elrindir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 80798
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108161
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Kinship",
+    "keywords": "Anoriath Elrindir",
+    "provenance": "official"
+  }
+}

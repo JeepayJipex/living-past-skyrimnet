@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.dengeirs-family",
+  "name": "Dengeir's Family",
+  "description": "Thadgeir, Siddgeir, and Dengeir of Stuhn are part of a family associated with Falkreath.",
+  "location": "Falkreath",
+  "home": {
+    "name": "Dengeir's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Thadgeir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 321001
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 321002
+      }
+    },
+    {
+      "name": "Siddgeir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79443
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104482
+      }
+    },
+    {
+      "name": "Dengeir of Stuhn",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79450
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104475
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot"
+  },
+  "catalog": {
+    "region": "Falkreath",
+    "category": "Kinship",
+    "keywords": "Thadgeir Siddgeir Dengeir of Stuhn",
+    "provenance": "official"
+  }
+}

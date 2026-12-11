@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.frozen-hearth-family",
+  "name": "Frozen Hearth Family",
+  "description": "Haran, Eirid, and Dagur are part of a family associated with Winterhold.",
+  "location": "Winterhold",
+  "home": {
+    "name": "The Frozen Hearth"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Haran",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115076
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115086
+      }
+    },
+    {
+      "name": "Eirid",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115077
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115087
+      }
+    },
+    {
+      "name": "Dagur",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115075
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115085
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Winterhold",
+    "category": "Household",
+    "keywords": "Haran Eirid Dagur",
+    "provenance": "official"
+  }
+}

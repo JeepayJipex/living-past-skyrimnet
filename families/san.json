@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.san",
+  "name": "San",
+  "description": "Octieve San and Evette San are part of a family associated with Solitude.",
+  "location": "Solitude",
+  "home": {
+    "name": "Evette San's House"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Octieve San",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78493
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104628
+      }
+    },
+    {
+      "name": "Evette San",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78451
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 104627
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "gold"
+  },
+  "catalog": {
+    "region": "Haafingar",
+    "category": "Household",
+    "keywords": "Octieve San Evette San",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.largash",
+  "name": "Largash",
+  "description": "Mul gro-Largash and Gadba gro-Largash are siblings with ties to Gloombound Mine.",
+  "location": "Gloombound Mine",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Mul gro-Largash",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 110714
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110748
+      }
+    },
+    {
+      "name": "Gadba gro-Largash",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 110746
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110747
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "teal"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Kinship",
+    "keywords": "Mul gro-Largash Gadba gro-Largash",
+    "provenance": "official"
+  }
+}

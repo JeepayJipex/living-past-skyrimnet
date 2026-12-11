@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.windpeak-inn-family",
+  "name": "Windpeak Inn Family",
+  "description": "Thoring and Karita are part of a family associated with Dawnstar.",
+  "location": "Dawnstar",
+  "home": {
+    "name": "Windpeak Inn"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Thoring",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79393
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108232
+      }
+    },
+    {
+      "name": "Karita",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79386
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108231
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "bronze"
+  },
+  "catalog": {
+    "region": "Pale",
+    "category": "Household",
+    "keywords": "Thoring Karita",
+    "provenance": "official"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.birna-and-ranmir",
+  "name": "Birna and Ranmir",
+  "description": "Birna and Ranmir are siblings with ties to Winterhold.",
+  "location": "Winterhold",
+  "home": {
+    "name": "Birna's Oddments"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Birna",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115079
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115084
+      }
+    },
+    {
+      "name": "Ranmir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115078
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115083
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Winterhold",
+    "category": "Household",
+    "keywords": "Birna Ranmir",
+    "provenance": "official"
+  }
+}

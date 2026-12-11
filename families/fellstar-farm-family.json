@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.fellstar-farm-family",
+  "name": "Fellstar Farm Family",
+  "description": "Boti, Fastred, and Jofthor are part of a family associated with Ivarstead.",
+  "location": "Ivarstead",
+  "home": {
+    "name": "Fellstar Farm",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 541705
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80456
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 94363
+      },
+      "rank": 0
+    }
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Boti",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79550
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105989
+      }
+    },
+    {
+      "name": "Fastred",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79551
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105990
+      }
+    },
+    {
+      "name": "Jofthor",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79549
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105988
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "wheat",
+    "accent": "bronze"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Farm",
+    "keywords": "Boti Fastred Jofthor",
+    "provenance": "official"
+  }
+}

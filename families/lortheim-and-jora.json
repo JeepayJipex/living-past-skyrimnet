@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.lortheim-and-jora",
+  "name": "Lortheim and Jora",
+  "description": "Lortheim and Jora are a married pair associated with Windhelm.",
+  "location": "Windhelm",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Lortheim",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82245
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110880
+      }
+    },
+    {
+      "name": "Jora",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 82208
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 110879
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "teal"
+  },
+  "catalog": {
+    "region": "Eastmarch",
+    "category": "Household",
+    "keywords": "Lortheim Jora",
+    "provenance": "official"
+  }
+}

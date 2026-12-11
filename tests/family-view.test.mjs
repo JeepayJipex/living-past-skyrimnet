@@ -15,6 +15,7 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   querySelectorAll() { return []; }
   setAttribute() {}
+  removeAttribute() {}
   focus() {}
   fire(type) { this.listeners[type]?.(); }
 }
@@ -28,16 +29,23 @@ function setup(initial = {}) {
     close() { this.closed = true; }
     receive() {}
     async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
-    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:familyIds[index], description:'A family', home:'House', keyStatus:state.hasKey ? '2' : '1', members:['Relative']}; }
-    async familySummary(index) { state.calls.push('summary'); this.selected = index; return [familyIds[index], 'Test family', 'Whiterun', 'A family', 'sun', 'gold']; }
+    async familyDetails(index) { state.calls.push('details'); this.selected = index; return {id:familyIds[index], description:'A family ' + familyIds[index], home:'House', keyStatus:state.hasKey ? '2' : '1', members:['Relative ' + familyIds[index]]}; }
+    async familyPage(cursor) {
+      state.calls.push('summary');
+      if (state.holdPage) await state.holdPage;
+      if (state.pageFailure) throw Error('Index unavailable');
+      const entries = familyIds.slice(cursor, cursor + 12).map((id, offset) => ({index:cursor + offset, id, name:state.familyNames?.[cursor + offset] ?? 'Test family', location:cursor % 2 ? 'Riften' : 'Whiterun', region:cursor % 2 ? 'Rift' : 'Whiterun', category:'Household', emblem:'sun', accent:'gold', keywords:'Forge', provenance:'community'}));
+      return {next:cursor + entries.length, entries, unavailable:0};
+    }
     async write(field, value) { this.work[field] = value; if (state.holdWrite) await state.holdWrite; }
     async request(op, arg) {
       state.calls.push(op);
-      if (op === 'O') return `${familyIds.length}|${state.revision}|${state.personalRevision}|${state.profileRevision}${state.recorded ? '|' + state.recorded : ''}`;
+      if (op === 'O' && state.folderUnavailable) return '-1|0|0|0|test.orphan|-1';
+      if (op === 'O') return `${familyIds.length}|${state.revision}|${state.personalRevision}|${state.profileRevision}|${state.recorded ?? ''}|${familyIds.indexOf(state.active)}`;
       if (op === 'F') { this.selected = Number(arg); return familyIds[this.selected]; }
       if (op === 'G') {
         if (arg === 'key' && state.keyStatusError) throw Error('House key unavailable');
-        return ({name: 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1', 'visual.emblem': 'sun', 'visual.accent': 'gold'})[arg];
+        return ({name: state.familyNames?.[this.selected] ?? 'Test family', location: 'Whiterun', description: 'A family', 'home.name': 'House', members: '1', key: '1', 'visual.emblem': 'sun', 'visual.accent': 'gold'})[arg];
       }
       if (op === 'M') return '1|Relative';
       if (op === 'K') {
@@ -74,8 +82,12 @@ function setup(initial = {}) {
   }
   const source = readFileSync(new URL('../ui/family-view.ts', import.meta.url), 'utf8');
   const js = stripTypeScriptTypes(source.replace(/^import .*;\r?\n/gm, '').replace('export class FamilyView', 'class FamilyView') + '\nglobalThis.View = FamilyView;');
-  class WritingAssistant { open() {} close() {} }
-  const context = {WritingAssistant, FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
+  class WritingAssistant {
+    constructor(_send, context) { this.context = context; }
+    open(target) { state.context = this.context(target, '', '', 'generate'); }
+    close() {}
+  }
+  const context = {makeCrest: () => new Element(), WritingAssistant, FamilyClient: Client, bytes, splitNarrative, validateLabel, document, window: {magelight: {send() {}}}, crypto: {getRandomValues: array => array.fill(1)}, Uint8Array, Error};
   runInNewContext(js, context);
   let dirty = false;
   const view = new context.View(action => action(), value => { dirty = value; });
@@ -285,4 +297,106 @@ test('edits made during profile save are not marked saved', async () => {
   v.el('profile-history').value='Newer profile'; v.el('profile-history').fire('input');
   release(); await tick();
   assert.equal(v.state.profile,'Original profile'); assert.equal(v.el('profile-history').value,'Newer profile'); assert.equal(v.dirty,true);
+});
+
+test('Scribe uses the family in the editor and uses the active origin for personal targets', async () => {
+  const v = setup({familyIds:['test.origin','test.other'], familyNames:['Origin','Other'], active:'test.origin', role:'Cousin'});
+  await v.view.open('families');
+  v.el('families').children[1].fire('click');
+  await tick();
+  v.el('write-family').fire('click');
+  assert.equal(v.state.context.familyId,'test.other');
+  assert.equal(v.state.context.familyContext,'A family test.other');
+  await v.view.open('personal');
+  v.el('write-profile').fire('click');
+  assert.equal(v.state.context.familyName,'Origin');
+  assert.equal(v.state.context.familyMembers,'Relative test.origin');
+  assert.equal(v.state.context.role,'Cousin');
+
+  await v.view.open('families');
+  v.el('families').children[1].fire('click');
+  await tick();
+  v.el('family-save').fire('click');
+  v.el('family-replace-accept').fire('click');
+  await tick();
+  await v.view.open('personal');
+  v.el('write-personal').fire('click');
+  assert.equal(v.state.context.familyId,'test.other');
+  assert.equal(v.state.context.familyContext,'A family test.other');
+
+  await v.view.open('families');
+  v.el('families').children[1].fire('click');
+  await tick();
+  v.el('family-deactivate-accept').fire('click');
+  await tick();
+  await v.view.open('personal');
+  v.el('write-personal').fire('click');
+  assert.equal(v.state.context.familyId,'');
+  assert.equal(v.state.context.familyMembers,'');
+
+  v.state.active = 'test.origin';
+  v.view.close();
+  await v.view.open('personal');
+  v.el('write-profile').fire('click');
+  assert.equal(v.state.context.familyId,'test.origin');
+  assert.equal(v.state.context.familyContext,'A family test.origin');
+});
+
+test('filters and pages a 100-pack register locally and keeps drafts across a failed refresh', async () => {
+  const familyIds = Array.from({length: 100}, (_, index) => 'test.family-' + String(index).padStart(3, '0'));
+  const v = setup({familyIds, familyNames:familyIds.map(id=>id.split('.')[1])});
+  await v.view.open('families');
+  assert.equal(v.state.calls.filter(call=>call==='summary').length,9);
+  assert.equal(v.el('family-results').textContent,'100 of 100 families · A–Z');
+  const before = v.state.calls.length;
+  v.el('family-next').fire('click');
+  v.el('family-search').value = 'mare';
+  v.el('family-search').fire('input');
+  assert.equal(v.el('families').children.length,0);
+  v.el('family-search').value = 'family-000';
+  v.el('family-search').fire('input');
+  assert.equal(v.el('families').children.length,1);
+  assert.equal(v.state.calls.length,before);
+  v.el('families').children[0].fire('click');
+  await tick();
+  v.el('family-history').value='Keep this draft';
+  v.el('family-history').fire('input');
+  v.el('family-back').fire('click');
+  v.state.pageFailure=true;
+  v.el('family-retry').fire('click');
+  await tick();
+  assert.match(v.el('family-catalog-problem').textContent,/could not finish/);
+  assert.equal(v.dirty,true);
+  v.state.pageFailure=false;
+  v.el('family-retry').fire('click');
+  await tick();
+  v.el('families').children[0].fire('click');
+  await tick();
+  assert.equal(v.el('family-history').value,'Keep this draft');
+});
+
+test('opening another chapter during index loading waits for the current transport', async () => {
+  let finishPage;
+  const v=setup({holdPage:new Promise(resolve=>{finishPage=resolve;})});
+  const first=v.view.open('families');
+  await tick();
+  const next=v.view.open('personal');
+  await tick();
+  assert.equal(v.state.calls.filter(call=>call==='O').length,1);
+  finishPage();
+  await Promise.all([first,next]);
+  assert.equal(v.el('personal-editor').hidden,false);
+});
+
+test('folder indexing errors leave the personal editor and rights recovery usable', async () => {
+  const v=setup({folderUnavailable:true,active:'test.orphan',recorded:'test.orphan'});
+  await v.view.open('families');
+  assert.match(v.el('family-catalog-problem').textContent,/could not index/);
+  assert.equal(v.el('household-recovery').hidden,false);
+  assert.equal(v.el('missing-family').hidden,false);
+  v.el('household-recover').fire('click');
+  await tick();
+  assert.deepEqual(v.state.rightsRequests,['release|0|test.orphan']);
+  await v.view.open('personal');
+  assert.equal(v.el('personal-editor').hidden,false);
 });

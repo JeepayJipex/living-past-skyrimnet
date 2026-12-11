@@ -102,7 +102,13 @@
     }
   ],
   "visual": {
-    "emblem": "forge",
+    "emblem": "anvil",
     "accent": "silver"
+  },
+  "catalog": {
+    "region": "Whiterun",
+    "category": "Clan",
+    "keywords": "Fralia Gray-Mane Olfina Gray-Mane Eorlund Gray-Mane Avulstein Gray-Mane",
+    "provenance": "official"
   }
 }

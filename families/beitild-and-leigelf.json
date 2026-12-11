@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.beitild-and-leigelf",
+  "name": "Beitild and Leigelf",
+  "description": "Beitild and Leigelf are a married pair associated with Dawnstar.",
+  "location": "Dawnstar",
+  "home": {
+    "name": "No single residence recorded"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Beitild",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79378
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108214
+      }
+    },
+    {
+      "name": "Leigelf",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 79387
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 108221
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "knot",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Pale",
+    "category": "Kinship",
+    "keywords": "Beitild Leigelf",
+    "provenance": "official"
+  }
+}

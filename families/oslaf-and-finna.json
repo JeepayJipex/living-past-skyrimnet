@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.oslaf-and-finna",
+  "name": "Oslaf and Finna",
+  "description": "Finna, Aeta, and Oslaf are part of a family associated with Skaal Village.",
+  "location": "Skaal Village",
+  "home": {
+    "name": "Oslaf's House"
+  },
+  "requiredPlugins": [
+    "Dragonborn.esm"
+  ],
+  "members": [
+    {
+      "name": "Finna",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102300
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102304
+      }
+    },
+    {
+      "name": "Aeta",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102346
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102350
+      }
+    },
+    {
+      "name": "Oslaf",
+      "base": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102297
+      },
+      "reference": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102305
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "hearth",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Solstheim",
+    "category": "Household",
+    "keywords": "Finna Aeta Oslaf",
+    "provenance": "official"
+  }
+}

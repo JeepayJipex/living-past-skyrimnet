@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.korir-and-thaena",
+  "name": "Korir and Thaena",
+  "description": "Thaena, Assur, and Korir are part of a family associated with Winterhold.",
+  "location": "Winterhold",
+  "home": {
+    "name": "Jarl's Longhouse"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Thaena",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115081
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115126
+      }
+    },
+    {
+      "name": "Assur",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115082
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115127
+      }
+    },
+    {
+      "name": "Korir",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 115080
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 115125
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "snowflake",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Winterhold",
+    "category": "Clan",
+    "keywords": "Thaena Assur Korir",
+    "provenance": "official"
+  }
+}

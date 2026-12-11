@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "jeepayjipex.snow-shod",
+  "name": "Snow-Shod",
+  "description": "Vulwulf Snow-Shod, Nura Snow-Shod, Asgeir Snow-Shod, and Unmid Snow-Shod are part of a family associated with Riften.",
+  "location": "Riften",
+  "home": {
+    "name": "House of Clan Snow-Shod"
+  },
+  "requiredPlugins": [
+    "Skyrim.esm"
+  ],
+  "members": [
+    {
+      "name": "Vulwulf Snow-Shod",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78721
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105931
+      }
+    },
+    {
+      "name": "Nura Snow-Shod",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78706
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105932
+      }
+    },
+    {
+      "name": "Asgeir Snow-Shod",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 78667
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 105933
+      }
+    },
+    {
+      "name": "Unmid Snow-Shod",
+      "base": {
+        "plugin": "Skyrim.esm",
+        "formId": 225751
+      },
+      "reference": {
+        "plugin": "Skyrim.esm",
+        "formId": 228924
+      }
+    }
+  ],
+  "visual": {
+    "emblem": "snowflake",
+    "accent": "ice"
+  },
+  "catalog": {
+    "region": "Rift",
+    "category": "Clan",
+    "keywords": "Vulwulf Snow-Shod Nura Snow-Shod Asgeir Snow-Shod Unmid Snow-Shod",
+    "provenance": "official"
+  }
+}

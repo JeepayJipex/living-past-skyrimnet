@@ -1,18 +1,27 @@
 import './style.css';
 import { FamilyView } from './family-view';
 
-declare global { interface Window { magelight?: { send(channel: string, payload: string): void }; lpReceive?: (payload: string) => void; lpGameLoaded?: () => void; lpBridgeReady?: () => void } }
+declare global { interface Window { magelight?: { send(channel: string, payload: string): void }; lpReceive?: (payload: string) => void; lpGameLoaded?: () => void; lpBridgeReady?: () => void; lpBridgePending?: () => void } }
 const status = document.querySelector<HTMLElement>('#status')!;
+const bridgeWait = document.querySelector<HTMLElement>('#bridge-wait')!;
+const bridgeMessage = document.querySelector<HTMLElement>('#bridge-message')!;
 const confirmation = document.querySelector<HTMLElement>('#discard-confirmation')!;
 const cancel = document.querySelector<HTMLButtonElement>('#discard-cancel')!;
 const accept = document.querySelector<HTMLButtonElement>('#discard-accept')!;
 let dirty = false;
 let ready = false;
 let connectionTimer: ReturnType<typeof setTimeout> | undefined;
-function waitForBridge(): void {
+function showBridgeStatus(message: string): void {
+  status.textContent = message;
+  bridgeMessage.textContent = message;
+  bridgeWait.hidden = onHome || ready;
+}
+function waitForBridge(initializing = false): void {
   clearTimeout(connectionTimer);
-  status.textContent = 'Connecting to Skyrim';
-  connectionTimer = setTimeout(() => { if (!ready) status.textContent = 'Connection unavailable. Close and reopen the journal.'; }, 10000);
+  showBridgeStatus(initializing ? 'Preparing your family register…' : 'Connecting to Skyrim…');
+  connectionTimer = setTimeout(() => {
+    if (!ready) showBridgeStatus('Connection unavailable. Press Escape and reopen the journal.');
+  }, initializing ? 65000 : 10000);
 }
 let pending: (() => void) | undefined;
 let mode: 'families' | 'personal' = 'families';
@@ -26,7 +35,7 @@ function resetHomeSummary(): void {
   }
 }
 function loadHome(): void { if (home && ready) { resetHomeSummary(); void view.open('families'); } }
-function showHome(): void { onHome = true; view.close(true); if (home) home.hidden = false; document.body.classList.add('home-active'); loadHome(); document.querySelector('#family-open')?.classList.remove('active'); document.querySelector('#personal-open')?.classList.remove('active'); }
+function showHome(): void { onHome = true; bridgeWait.hidden = true; view.close(true); if (home) home.hidden = false; document.body.classList.add('home-active'); loadHome(); document.querySelector('#family-open')?.classList.remove('active'); document.querySelector('#personal-open')?.classList.remove('active'); }
 function dismiss(): void { confirmation.hidden = true; pending = undefined; }
 function confirmDiscard(action: () => void): void {
   if (!dirty) { action(); return; }
@@ -44,9 +53,10 @@ const view = new FamilyView(confirmDiscard, value => {
 cancel.addEventListener('click', dismiss);
 accept.addEventListener('click', () => { const action = pending; dismiss(); action?.(); });
 window.lpReceive = frame => view.receive(frame);
+window.lpBridgePending = () => { if (!ready) waitForBridge(true); };
 window.lpBridgeReady = () => {
   if (ready) return;
-  ready = true; clearTimeout(connectionTimer); status.textContent = 'Your journal';
+  ready = true; bridgeWait.hidden = true; clearTimeout(connectionTimer); status.textContent = 'Your journal';
   if (document.visibilityState === 'visible') { if (onHome) loadHome(); else void view.open(mode); }
 };
 window.lpGameLoaded = () => { if (home) resetHomeSummary(); ready = false; dirty = false; dismiss(); view.close(); waitForBridge(); };
@@ -56,6 +66,7 @@ for (const [id, target] of [['family-open', 'families'], ['personal-open', 'pers
     document.querySelector('#family-open')?.classList.toggle('active', target === 'families');
     document.querySelector('#personal-open')?.classList.toggle('active', target === 'personal');
     if (ready) void view.open(mode);
+    else bridgeWait.hidden = false;
   });
 }
 document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', () => confirmDiscard(() => {

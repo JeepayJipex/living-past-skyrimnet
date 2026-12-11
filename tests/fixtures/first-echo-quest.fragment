@@ -1,19 +1,62 @@
 
 ; Append only to a local test copy of LP_WritingQuest.psc.
 Int Function FirstEchoFixtureRevision()
-    Int revision = LP_FirstEcho.Revision()
-    Debug.Notification("First Echo fixture revision: " + revision)
-    Return revision
+    Return LP_FirstEcho.Revision()
+EndFunction
+
+Bool Function FirstEchoFixtureCheckpoint(Int token)
+    Actor player = Game.GetPlayer()
+    If !player || token <= 0 || LP_FirstEcho.Revision() != 0 || FirstEchoFixtureArmed()
+        Return False
+    EndIf
+    Return StorageUtil.SetIntValue(player, "LivingPast.FirstEchoFixture.Checkpoint", token) == token
+EndFunction
+
+Bool Function FirstEchoFixtureArmed()
+    Actor player = Game.GetPlayer()
+    Return player && StorageUtil.GetIntValue(player, "LivingPast.FirstEchoFixture.Checkpoint", 0) > 0
 EndFunction
 
 Bool Function FirstEchoFixtureSeed(Int expectedRevision)
-    Return LP_FirstEcho.Publish(expectedRevision, "CopperLantern41: A lamp returned to the hall before dawn.", "SilverLantern42: The lamp was found under a bridge at noon.", "HiddenLantern43: The lamp never left the hall.")
+    Return FirstEchoFixtureArmed() && LP_FirstEcho.Publish(expectedRevision, "CopperLantern41: A lamp returned to the hall before dawn.", "SilverLantern42: The lamp was found under a bridge at noon.", "HiddenLantern43: The lamp never left the hall.")
 EndFunction
 
 Bool Function FirstEchoFixtureEdit(Int expectedRevision)
-    Return LP_FirstEcho.Publish(expectedRevision, "CopperLantern51: A courier returned the lamp.", "SilverLantern52: The lamp had been lent to a traveler.", "HiddenLantern53: The hall had two lamps.")
+    Return FirstEchoFixtureArmed() && LP_FirstEcho.Publish(expectedRevision, "CopperLantern51: A courier returned the lamp.", "SilverLantern52: The lamp had been lent to a traveler.", "HiddenLantern53: The hall had two lamps.")
 EndFunction
 
 Bool Function FirstEchoFixtureRetract(Int expectedRevision)
-    Return LP_FirstEcho.Retract(expectedRevision)
+    Return FirstEchoFixtureArmed() && LP_FirstEcho.Retract(expectedRevision)
+EndFunction
+
+Bool Function FirstEchoFixtureSave(String checkpoint)
+    If ConsoleUtil.GetVersion() <= 0 || !FirstEchoFixtureValidName(checkpoint)
+        Return False
+    EndIf
+    ConsoleUtil.ExecuteCommand("save " + checkpoint)
+    Return True
+EndFunction
+
+Bool Function FirstEchoFixtureLoad(String checkpoint)
+    If ConsoleUtil.GetVersion() <= 0 || !FirstEchoFixtureValidName(checkpoint)
+        Return False
+    EndIf
+    ConsoleUtil.ExecuteCommand("load " + checkpoint)
+    Return True
+EndFunction
+
+Bool Function FirstEchoFixtureValidName(String checkpoint)
+    Int size = StringUtil.GetLength(checkpoint)
+    If size < 31 || size > 34 || StringUtil.Find(checkpoint, "FirstEchoQA_") != 0
+        Return False
+    EndIf
+    Int i = 12 ; The first character after the FirstEchoQA_ prefix.
+    While i < 24 ; The ID is twelve hexadecimal characters.
+        If StringUtil.Find("0123456789abcdef", StringUtil.GetNthChar(checkpoint, i)) < 0
+            Return False
+        EndIf
+        i += 1
+    EndWhile
+    String suffix = StringUtil.Substring(checkpoint, 24)
+    Return suffix == "_Baseline" || suffix == "_Active" || suffix == "_Retracted"
 EndFunction

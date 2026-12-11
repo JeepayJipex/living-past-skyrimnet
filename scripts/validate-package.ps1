@@ -1,4 +1,4 @@
-param([Parameter(Mandatory = $true)][string]$Archive, [string]$FamilyDirectory)
+param([Parameter(Mandatory = $true)][string]$Archive, [string]$FamilyDirectory, [switch]$Qualification)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Archive).Path)
@@ -11,6 +11,20 @@ try {
     }
     $required = @('LivingPastStage0.esp', 'Scripts/LP_S0_PlayerAlias.pex', 'Scripts/LP_FamilyPacks.pex', 'Scripts/LP_FamilyState.pex', 'Scripts/LP_FamilyBridge.pex', 'Scripts/LP_HouseholdRights.pex', 'Scripts/LP_WritingQuest.pex', 'Scripts/LP_Bonds.pex', 'Scripts/LP_Relationships.pex', 'Scripts/LP_FirstEcho.pex', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_first_echo.prompt', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0654_living_past_bond.prompt', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/living_past_writing.prompt', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0653_living_past_profile.prompt', 'SKSE/Plugins/StorageUtilData/LivingPast/Families/gray-mane.json', 'SKSE/Plugins/StorageUtilData/LivingPast/Families/battle-born.json', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt', 'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/manifest.json', 'Magelight/LivingPast/manifest.json', 'Magelight/LivingPast/views/spike/index.html')
     foreach ($name in $required) { if ($name -cnotin $names) { throw "Missing archive entry: $name" } }
+    $questEntry = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -ceq 'Scripts/LP_WritingQuest.pex' }
+    $questStream = $questEntry.Open()
+    $questBytes = [IO.MemoryStream]::new()
+    try {
+        $questStream.CopyTo($questBytes)
+        $questStrings = [Text.Encoding]::ASCII.GetString($questBytes.ToArray())
+    } finally {
+        $questStream.Dispose()
+        $questBytes.Dispose()
+    }
+    $fixtureMethods = @('Revision', 'Checkpoint', 'Seed', 'Edit', 'Retract', 'Save', 'Load')
+    $fixtureCount = @($fixtureMethods | Where-Object { $questStrings.Contains("FirstEchoFixture$_") }).Count
+    if ($Qualification -and $fixtureCount -ne $fixtureMethods.Count) { throw 'Qualification PEX is missing fixture methods.' }
+    if (!$Qualification -and $fixtureCount -ne 0) { throw 'The production archive contains First Echo fixture methods.' }
     if ($FamilyDirectory) {
         $prefix = 'SKSE/Plugins/StorageUtilData/LivingPast/Families/'
         $packed = @($names | Where-Object { $_.StartsWith($prefix) } | ForEach-Object { $_.Substring($prefix.Length) })

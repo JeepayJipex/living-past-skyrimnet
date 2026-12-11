@@ -20,4 +20,4 @@ On the intended running game, the following read-only harness runs the projectio
 node docs/research/echoes/first-echo/preview-fixtures.mjs
 ```
 
-See the [advanced-save runbook](runbook.md) for positive native checks and the [evidence report](evidence.md) for boundaries. Keep the prototype limited until positive storage, route and save-isolation evidence is available. Native World Knowledge remains a benchmark for a later design with a verified save boundary and cleanup.
+The single qualification ZIP is an alternative install for the test session. Its operator-owned runner makes the backup, exercises the fixture and records the save, load and prompt assertions. The [advanced-save runbook](runbook.md) covers the player handoff and operator steps. The [evidence report](evidence.md) records which boundaries were tested. Keep the prototype limited until positive storage, route and save-isolation evidence is available. Native World Knowledge remains a benchmark for a later design with a verified save boundary and cleanup.

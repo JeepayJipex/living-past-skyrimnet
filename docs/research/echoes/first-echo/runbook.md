@@ -1,13 +1,34 @@
 # Advanced-save qualification
 
-1. Duplicate an advanced save **and its matching SKSE co-save**, and keep an untouched second save for the B check. Use a disposable MO2 profile and SkyrimNet data directory with the usual modlist. Install the normal ZIP as a separate MO2 mod in the test profile. Keep the original mod available for the everyday profile. Verify the winning ESP, PEX files, SkyrimNet external manifest and `0655_living_past_first_echo.prompt` in MO2 Data. Record the SkyrimNet, PapyrusUtil and Magelight versions and confirm the winning Dialogue, Thoughts and interested profile roots. Launch through MO2 and check one ordinary Profile, Family, Bonds and Relationships operation available in this save. Verify First Echo is absent.
-2. Enable the separate development overlay in the disposable profile above the normal ZIP and restart Skyrim. It replaces only `Scripts/LP_WritingQuest.pex`. The fixture exposes an explicit revision probe, seed, edit and retract on the existing `LP_S0_TestQuest` script. None runs at startup. The source fragment is under `tests/fixtures`; the normal ZIP contains the unmodified writing PEX.
-3. Discover the loopback MCP catalogue and list scripts and functions for `LP_S0_TestQuest` and `LP_WritingQuest`. Require the four fixture members and their exact signatures. Try `FirstEchoFixtureRevision` first and confirm the local revision notification. When MCP dispatch is unavailable, the operator can use the Skyrim console with `cqf LP_S0_TestQuest FirstEchoFixtureRevision`. Seed with `cqf LP_S0_TestQuest FirstEchoFixtureSeed 0` only on the confirmed inactive clone. Use the same actor/save stop conditions for MCP. A dispatch acknowledgement is insufficient without the revision change and prompt markers.
-4. Use the read-only lab client to call `render_template` for `dialogue_response` and `npc_thoughts` with explicit `actor_uuid` and, for dialogue, `response_target_uuid`. Validate live faction membership before choosing actors. The observed placed references are Njada Stonearm (Companions only), Aela (both) and Ysolda (neither). Keep their runtime UUIDs local. Score the matrix below using complete marker counts, never infer visibility from the returned actor metadata alone.
-5. On save A, reload and verify persistence, load untouched B and expect no marker in either actor, then return to A and expect the original counts. Call `FirstEchoFixtureEdit 1` and check for the updated markers with all old markers absent. Repeat the edit with revision 1 and verify revision 2 and markers are unchanged. Call `FirstEchoFixtureRetract 2` and require revision 3 and zero markers, then save and reload again. Repeat the pre-existing features from step 1 on the clone. Stop on cross-save leakage or if the endpoint or winning files change. Restore the disposable profile or disable the overlay after testing.
-6. If separately authorized, capture only local request payloads from ordinary SkyrimNet gameplay. Preview results and actor metadata do not establish which context a generated request used. If a standalone preview omits required route context, record that route as pending until a corresponding trace is available. Score narration independently of prompt marker presence. A character can share an account in play. Prior conversations and derived memories may persist after retraction. Leave native memories, events and shared stores alone.
+## Player handoff
 
-## Expected counts on save A
+Install the single **First Echo Qualification** ZIP in MO2 and enable it in place of the usual Living Past entry for this test. Start Skyrim through the usual modlist, load an advanced manual save, and tell the operator the session is ready for qualification. Leave Skyrim open. The operator owns the tool calls, safety copy, evidence and cleanup. The player supplies feedback on the feature when the operator reaches that check.
+
+## Operator preflight
+
+1. Confirm authorization for the running session and creation of QA-only checkpoints. Identify the selected MO2 profile, active save directory, process owning the loopback MCP listener and enabled/superseded mods. Verify the winning ESP, PEX files, SkyrimNet bundle and effective Dialogue, Thoughts and profile roots. Compare archive bytes to the physical winning files and confirm the fixture member signatures through MCP.
+2. Keep the representative advanced game and modlist. Verify ordinary autosave settings and avoid overwriting the player's regular save. Record the active SkyrimNet data store locally. Quiesce ambient generation with the profile or session controls available to the operator. If the active environment cannot be isolated or quiesced, run read-only preflight and resolve that boundary with the player before seeding. Reserve trace capture or provider calls for separate authorization. First Echo itself adds no provider requests or shared-store writes.
+3. Run the preflight from the repository root. Keep evidence outside the checkout. This discovers actual faction membership and records negative marker checks, operation capabilities and load status. The observed placed references are Njada Stonearm (Companions only), Aela (both) and Ysolda (neither). The runner resolves runtime IDs itself.
+
+```powershell
+node docs/research/echoes/first-echo/qualify.mjs --evidence-dir $scratch
+```
+
+## Automated qualification
+
+Once the operator confirms the authorized loaded session, the correct MO2 save directory, and safe generation settings, use:
+
+```powershell
+node docs/research/echoes/first-echo/qualify.mjs --evidence-dir $scratch --save-dir $saveDirectory --authorized-session
+```
+
+The runner writes only named `FirstEchoQA_` checkpoints and fixture state in the authorized session. It verifies the baseline ESS/SKSE pair, copies it outside MO2, and proves that the clone loaded before seeding any account. It validates the active account list, revision and independent checkpoint token around every transition. It seeds, edits, attempts the stale revision, checks B and A, retracts, and verifies the retracted state after reload. A/B/A compares sibling checkpoints of the advanced playthrough. Independent playthrough isolation requires a separate authorized test.
+
+The test-only quest PEX uses ConsoleUtilSSE NG already present in the representative modlist to save and load bounded checkpoint names through SkyrimNet's existing quest dispatch. Successful dispatch alone is insufficient. New files and observed StorageUtil state are the evidence. A native console, save or load failure requires reconciliation before retrying. If needed, use the normal save/load UI for the specific checkpoint while the operator verifies files and state. Ask the player to perform that single action only when the operator cannot perform it.
+
+The JSON report retains marker counts, timing, preview size, and control outcomes, with raw prompts and UUIDs omitted. It distinguishes missing positive preview context from an unexpected marker. Follow failure recovery in the report. If the endpoint changes, the loaded fixture checkpoint is unknown, or cleanup cannot be verified, abandon the working checkpoints and retain the untouched backup. Leave native memories, events and shared stores alone.
+
+### Expected marker counts
 
 | Effective route and speaker | Initial marker | After edit |
 | --- | --- | --- |
@@ -16,22 +37,17 @@
 | Dialogue C → player; C → eligible target; NPC Thoughts C | None | None |
 | Eligible target or secondary actor biography, short/interject, GameMaster, hidden player, warmup | None | None |
 
-All payloads must exclude `HiddenLantern43` and `HiddenLantern53`. Use the exact same actor/target combinations before enable, after seed, after edit, on B and after retract. Do the checks before actors say any fixture marker aloud so event history cannot confound the source check. Compare size deltas, occurrence counts and wall-clock probe timings. The fixture itself makes no model calls.
+All payloads must exclude `HiddenLantern43` and `HiddenLantern53`. Use the same actor/target combinations across lifecycle phases. Capture checks before actors say any fixture marker aloud so event history cannot confound the source check. Route metadata and prompt previews are distinct from an actual generated request. For approved trace evidence, correlate the local request logs and count markers in the complete payload. Score narrative behavior separately. A character can share an account in play. Prior conversations and derived memories may persist after retraction.
 
-## Build the local overlay
+## Prepare the qualification ZIP
 
-Set `$compiler`, `$flags` and ordered `$imports` as for the normal build, and set `$scratch` to an empty local directory outside the repo. Use a separate PEX destination from the release build.
+Build the ordinary MO2 archive with the [existing pipeline](../tooling/procedures.md). Set `$compiler`, `$flags` and ordered `$imports` as for that build, and set `$scratch` to a new local directory outside the repo. Use the installed ConsoleUtilSSE NG source import for the fixture only.
 
 ```powershell
-$fixtureSource = Join-Path $scratch 'fixture-source'
-$overlay = Join-Path $scratch 'overlay'
-New-Item -ItemType Directory -Force $fixtureSource, "$overlay/Scripts" | Out-Null
-$source = (Get-Content Source/Scripts/LP_WritingQuest.psc -Raw) +
-    (Get-Content tests/fixtures/first-echo-quest.fragment -Raw)
-[IO.File]::WriteAllText("$fixtureSource/LP_WritingQuest.psc", $source)
-$fixtureImports = @($fixtureSource, (Resolve-Path Source/Scripts).Path,
-    (Resolve-Path Source/Compatibility/Relationships).Path) + $imports
-& $compiler "$fixtureSource/LP_WritingQuest.psc" "-f=$flags" "-i=$($fixtureImports -join ';')" "-o=$overlay/Scripts"
-if ($LASTEXITCODE) { throw 'Fixture compile failed' }
-Compress-Archive -LiteralPath "$overlay/Scripts" -DestinationPath "$scratch/First-Echo-Development-Overlay.zip"
+./scripts/New-FirstEchoQualification.ps1 -ProductionArchive $productionArchive `
+    -Compiler $compiler -Flags $flags -ImportDirectories $imports `
+    -ConsoleUtilSource $consoleUtilSource -ScratchDirectory $scratch `
+    -Destination $qualificationArchive
 ```
+
+The resulting QA archive replaces exactly one production file, `Scripts/LP_WritingQuest.pex`. The two archive validation modes enforce the fixture boundary. The combined archive is for qualification only.

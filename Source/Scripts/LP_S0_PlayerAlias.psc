@@ -6,6 +6,10 @@ string familySession = ""
 int familySequence = 0
 bool familyOperationBusy
 bool familyInitializing
+bool bondSession
+bool openingJournal
+bool relationshipsLiveMode
+Actor openingTarget
 
 Event OnInit()
     Setup()
@@ -18,14 +22,21 @@ EndEvent
 Function Setup()
     familySession = ""
     familySequence = 0
+    bondSession = False
+    openingJournal = False
+    relationshipsLiveMode = False
+    openingTarget = None
     familyOperationBusy = True
     familyInitializing = True
+    UnregisterForKey(210)
+    RegisterForKey(210) ; Insert (DirectInput)
     RegisterForModEvent("Magelight_ViewDomReady", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_UIModeEntered", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_JS_lpEvent", "OnLivingPastEvent")
     RegisterForModEvent("Magelight_JS_lpClose", "OnLivingPastClose")
     RegisterForModEvent("LivingPast_WritingResponse", "OnWritingResponse")
     LP_FamilyBridge.Reset()
+    StorageUtil.UnsetIntValue(Game.GetPlayer(), "LivingPast.Relationships.ProjectionReady")
     If viewId != 0
         Magelight.Call(viewId, "lpGameLoaded", "")
     EndIf
@@ -50,7 +61,7 @@ Function Connect(int readyView = 0)
     EndIf
     int foundView = readyView
     If foundView == 0
-        foundView = Magelight.FindView("LivingPast", "spike")
+        foundView = Magelight.FindView("LivingPast", "livingpastjournal")
     EndIf
     If foundView == 0
         Debug.Trace("[LivingPast] View unavailable: " + Magelight.GetLastError("LivingPast"))
@@ -75,6 +86,29 @@ Function AnnounceBridge()
     EndIf
 EndFunction
 
+Event OnKeyDown(Int keyCode)
+    If keyCode != 210 || openingJournal || Utility.IsInMenuMode() || Magelight.IsUIModeActive()
+        Return
+    EndIf
+    openingJournal = True
+    openingTarget = None
+    If viewId == 0
+        ; One registration attempt per explicit press. Setup can have run before Magelight was ready.
+        Connect()
+    EndIf
+    If viewId != 0 && !Magelight.IsUIModeActive()
+        ; Capture before Magelight takes focus and pauses the game. The bridge can still be preparing.
+        openingTarget = Game.GetCurrentCrosshairRef() as Actor
+        relationshipsLiveMode = RelationshipsAvailable() && StorageUtil.GetIntValue(Game.GetPlayer(), "LivingPast.Relationships.Enabled", 0) == 1
+        If !Magelight.RequestUIMode(viewId, !relationshipsLiveMode)
+            relationshipsLiveMode = False
+            openingTarget = None
+            Debug.Trace("[LivingPast] Could not open journal: " + Magelight.GetLastError("LivingPast"))
+        EndIf
+    EndIf
+    openingJournal = False
+EndEvent
+
 Event OnLivingPastDomReady(string eventName, string strArg, float numArg, Form sender)
     If (strArg == "LivingPast" || StringUtil.Find(strArg, "LivingPast|") == 0) && numArg > 0.0
         Connect(numArg as int)
@@ -93,6 +127,8 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
     EndIf
     familySession = ""
     familySequence = 0
+    bondSession = False
+    openingTarget = None
     LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
     If writer
         writer.CancelRequest()
@@ -106,8 +142,28 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
     EndIf
 EndEvent
 
+Bool Function RelationshipsAvailable()
+    Return SKSE.GetPluginVersion("SkyrimNetRelationships") == 0x02060010 && (Game.IsPluginInstalled("SNRom_Integration.esp") || Game.IsPluginInstalled("SNRom_Integration.esl"))
+EndFunction
+
+Bool Function OwnsBondSession(String sessionId)
+    Return !familyInitializing && bondSession && familySession == sessionId && Magelight.GetUIModeView() == viewId && Magelight.IsVisible(viewId)
+EndFunction
+
+Bool Function SetRelationshipsMode(String sessionId, Bool enabled)
+    If !OwnsBondSession(sessionId) || !Magelight.RequestUIMode(viewId, !enabled)
+        Return False
+    EndIf
+    relationshipsLiveMode = enabled
+    Return True
+EndFunction
+
+Bool Function CanSyncRelationships(String sessionId)
+    Return relationshipsLiveMode && OwnsBondSession(sessionId)
+EndFunction
+
 Function FamilyEvent(string frame)
-    If familyOperationBusy || !Magelight.IsVisible(viewId) || StringUtil.GetLength(frame) < 32
+    If !Magelight.IsVisible(viewId) || StringUtil.GetLength(frame) < 32
         Return
     EndIf
     string id = StringUtil.Substring(frame, 2, 20)
@@ -134,31 +190,66 @@ Function FamilyEvent(string frame)
     EndIf
     string session = StringUtil.Substring(id, 0, 16)
     int sequence = StringUtil.Substring(id, 16, 4) as int
+    If familyInitializing || familyOperationBusy
+        ; The operation did not consume this sequence. The view must start a fresh handshake.
+        SendFamilyResponse(id, op, "E", "BRIDGE_BUSY")
+        Return
+    EndIf
+    String arg = StringUtil.Substring(frame, 32)
     If op == "O" && sequence == 1
         familySession = session
         familySequence = 1
+        bondSession = arg == "bonds"
+        If bondSession
+            familyOperationBusy = True
+            LP_FamilyBridge.Reset()
+            Int version = SKSE.GetPluginVersion("SkyrimNetRelationships")
+            familyOperationBusy = False
+            SendFamilyResponse(id, op, "S", version as String)
+            Return
+        EndIf
     ElseIf session == familySession && sequence == familySequence + 1
         familySequence = sequence
     Else
+        SendFamilyResponse(id, op, "E", "BRIDGE_SESSION")
         Return
     EndIf
     If op == "N"
+        familyOperationBusy = True
         LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
         string writingContext = LP_FamilyBridge.GetWork("AIContext")
         StorageUtil.UnsetStringValue(Game.GetPlayer(), LP_FamilyBridge.Temp("AIContext"))
         If writer && !writer.HasAvailableSlot()
+            familyOperationBusy = False
             SendFamilyResponse(id, op, "E", "The Scribe cannot generate: all 32 request slots are occupied. You can continue writing manually. See the Living Past documentation for recovery.")
             Return
         EndIf
-        If writer && writer.StartRequest(id, writingContext)
-            Return
+        Bool started = writer && writer.StartRequest(id, writingContext)
+        familyOperationBusy = False
+        If !started
+            SendFamilyResponse(id, op, "E", "Writing assistant is unavailable or still finishing a request.")
         EndIf
-        SendFamilyResponse(id, op, "E", "Writing assistant is unavailable or still finishing a request.")
+        Return
+    EndIf
+    If (op == "J" && !bondSession) || (bondSession && op != "J" && op != "B" && op != "D")
+        SendFamilyResponse(id, op, "E", "This operation is unavailable in this chapter.")
         Return
     EndIf
     float operationStart = Utility.GetCurrentRealTime()
     familyOperationBusy = True
-    string response = LP_FamilyBridge.Run(op, StringUtil.Substring(frame, 32))
+    string response
+    If op == "J" && StringUtil.Substring(arg, 0, 1) == "Z"
+        ; Keep the optional script out of the core path. The DLL version is the v2.6.1 SKSE build.
+        If RelationshipsAvailable()
+            response = LP_Relationships.Run(StringUtil.Substring(arg, 1), Self, session)
+        Else
+            response = "E|Relationships 2.6.1 with the integration plugin is required."
+        EndIf
+    ElseIf op == "J"
+        response = LP_Bonds.Run(arg, openingTarget)
+    Else
+        response = LP_FamilyBridge.Run(op, arg)
+    EndIf
     familyOperationBusy = False
     string status = StringUtil.Substring(response, 0, 1)
     string value = StringUtil.Substring(response, 2)
@@ -166,6 +257,8 @@ Function FamilyEvent(string frame)
     ; These replies contain only fixed outcomes and revisions.
     If op == "H" || op == "K" || op == "X"
         outcome += " outcome=" + value
+    ElseIf op == "J" && arg != ""
+        outcome += " bond_operation=" + StringUtil.Substring(arg, 0, 1)
     EndIf
     Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count + outcome)
     SendFamilyResponse(id, op, status, value)

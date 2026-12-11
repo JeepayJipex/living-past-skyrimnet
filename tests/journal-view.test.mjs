@@ -10,14 +10,28 @@ class Element {
   fire(name) { this.listeners[name]?.(); }
 }
 function setup() {
-  const elements = Object.fromEntries(['status','bridge-wait','bridge-message','discard-confirmation','discard-cancel','discard-accept','family-open','personal-open','close'].map(id => [id, new Element()]));
+  const elements = Object.fromEntries(['status','bridge-wait','bridge-message','discard-confirmation','discard-cancel','discard-accept','family-open','personal-open','bonds-open','close'].map(id => [id, new Element()]));
   const document = {visibilityState: 'visible', listeners: {}, querySelectorAll: () => [], querySelector: id => elements[id.slice(1)], addEventListener(name, callback) { this.listeners[name] = callback; }};
   const calls = []; const timers = []; let markDirty;
-  class FamilyView { constructor(discard, mark) { markDirty = mark; } open(mode) { calls.push(['open',mode]); } close() { calls.push(['close']); } receive(frame) { calls.push(['receive',frame]); } }
+  let family, bonds;
+  class FamilyView {
+    bridgeBusy = false;
+    constructor(discard, mark) { family = this; markDirty = mark; }
+    open(mode) { calls.push(['open',mode]); }
+    close() { calls.push(['close']); }
+    receive(frame) { calls.push(['receive',frame]); this.bridgeBusy = false; }
+  }
+  class BondView {
+    bridgeBusy = false;
+    constructor() { bonds = this; }
+    open() { calls.push(['bonds-open']); }
+    close() {}
+    receive(frame) { calls.push(['bonds-receive',frame]); this.bridgeBusy = false; }
+  }
   const window = {magelight: {send(...args) { calls.push(['send',...args]); }}};
   const source = readFileSync(new URL('../ui/main.ts', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm,'').replace(/declare global \{[^\n]+\}\s*/,'');
-  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
-  return {elements, document, window, calls, timers, markDirty: value => markDirty(value)};
+  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, BondView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
+  return {elements, document, window, calls, timers, family, bonds, markDirty: value => markDirty(value)};
 }
 test('waits for the bridge and opens families after the ready callback', () => {
   const view = setup(); assert.deepEqual(view.calls, []);
@@ -48,4 +62,27 @@ test('chapter selection and initialization show status until the bridge is ready
   view.window.lpBridgeReady();
   assert.equal(view.elements['bridge-wait'].hidden, true);
   assert.deepEqual(view.calls, [['open', 'families']]);
+});
+
+test('chapter handoff waits for outstanding replies in both directions', () => {
+  const view = setup();
+  view.window.lpBridgeReady();
+
+  view.family.bridgeBusy = true;
+  view.elements['bonds-open'].fire('click');
+  assert.match(view.elements.status.textContent, /Finishing a journal request/);
+  assert.deepEqual(view.calls, [['open', 'families']]);
+  view.window.lpReceive('family acknowledgement');
+  assert.deepEqual(view.calls.at(-1), ['receive', 'family acknowledgement']);
+  view.elements['bonds-open'].fire('click');
+  assert.deepEqual(view.calls.slice(-2), [['close'], ['bonds-open']]);
+
+  view.bonds.bridgeBusy = true;
+  view.elements['personal-open'].fire('click');
+  view.elements.close.fire('click');
+  assert.deepEqual(view.calls.at(-1), ['bonds-open']);
+  view.window.lpReceive('bond acknowledgement');
+  assert.deepEqual(view.calls.at(-1), ['bonds-receive', 'bond acknowledgement']);
+  view.elements['personal-open'].fire('click');
+  assert.deepEqual(view.calls.at(-1), ['open', 'personal']);
 });

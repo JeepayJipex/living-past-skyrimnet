@@ -1,5 +1,6 @@
 import './style.css';
 import { FamilyView } from './family-view';
+import { BondView } from './bond-view';
 
 declare global { interface Window { magelight?: { send(channel: string, payload: string): void }; lpReceive?: (payload: string) => void; lpGameLoaded?: () => void; lpBridgeReady?: () => void; lpBridgePending?: () => void } }
 const status = document.querySelector<HTMLElement>('#status')!;
@@ -8,7 +9,10 @@ const bridgeMessage = document.querySelector<HTMLElement>('#bridge-message')!;
 const confirmation = document.querySelector<HTMLElement>('#discard-confirmation')!;
 const cancel = document.querySelector<HTMLButtonElement>('#discard-cancel')!;
 const accept = document.querySelector<HTMLButtonElement>('#discard-accept')!;
-let dirty = false;
+let familyDirty = false;
+let bondDirty = false;
+const dirty = () => familyDirty || bondDirty;
+const updateStatus = () => { if (ready) status.textContent = dirty() ? 'Unsaved changes' : 'Your journal'; };
 let ready = false;
 let connectionTimer: ReturnType<typeof setTimeout> | undefined;
 function showBridgeStatus(message: string): void {
@@ -24,7 +28,8 @@ function waitForBridge(initializing = false): void {
   }, initializing ? 65000 : 10000);
 }
 let pending: (() => void) | undefined;
-let mode: 'families' | 'personal' = 'families';
+let mode: 'families' | 'personal' | 'bonds' = 'families';
+let returnFocus: HTMLElement | undefined;
 const home = document.querySelector<HTMLElement>('#journal-home');
 let onHome = !!home;
 if (home) document.body.classList.add('home-active');
@@ -35,46 +40,103 @@ function resetHomeSummary(): void {
   }
 }
 function loadHome(): void { if (home && ready) { resetHomeSummary(); void view.open('families'); } }
-function showHome(): void { onHome = true; bridgeWait.hidden = true; view.close(true); if (home) home.hidden = false; document.body.classList.add('home-active'); loadHome(); document.querySelector('#family-open')?.classList.remove('active'); document.querySelector('#personal-open')?.classList.remove('active'); }
-function dismiss(): void { confirmation.hidden = true; pending = undefined; }
+function showHome(): void {
+  if (!canLeaveChapter()) return;
+  onHome = true;
+  bridgeWait.hidden = true;
+  bonds.close(true);
+  view.close(true);
+  if (home) home.hidden = false;
+  document.body.classList.add('home-active');
+  loadHome();
+  for (const [id] of sections) document.querySelector('#' + id)?.classList.remove('active');
+}
+function dismiss(): void {
+  confirmation.hidden = true;
+  pending = undefined;
+  returnFocus?.focus();
+  returnFocus = undefined;
+}
+function confirm(title: string, message: string, label: string, action: () => void): void {
+  const heading = document.querySelector<HTMLElement>('#discard-title');
+  const copy = document.querySelector<HTMLElement>('#discard-message');
+  if (heading) heading.textContent = title;
+  if (copy) copy.textContent = message;
+  accept.textContent = label;
+  returnFocus = document.activeElement as HTMLElement | undefined;
+  pending = action;
+  confirmation.hidden = false;
+  cancel.focus();
+}
 function confirmDiscard(action: () => void): void {
-  if (!dirty) { action(); return; }
-  pending = action; confirmation.hidden = false; cancel.focus();
+  if (!dirty()) { action(); return; }
+  confirm('Discard unsaved changes?', 'Your edits have not been saved.', 'Discard changes', action);
 }
 const view = new FamilyView(confirmDiscard, value => {
-  dirty = value;
-  if (ready) status.textContent = dirty ? 'Unsaved changes' : 'Your journal';
+  familyDirty = value;
+  updateStatus();
 }, (personal, family) => {
   const character = document.querySelector<HTMLElement>('#home-character-state');
   const origin = document.querySelector<HTMLElement>('#home-family-state');
   if (character) character.textContent = personal ? 'A story is saved' : 'Your story awaits';
   if (origin) origin.textContent = family || 'No family origin yet';
 });
+const bonds = new BondView(view.writing, value => {
+  bondDirty = value;
+  updateStatus();
+}, confirm);
+function canLeaveChapter(): boolean {
+  if (!view.bridgeBusy && !bonds.bridgeBusy) return true;
+  status.textContent = 'Finishing a journal request. Try again in a moment.';
+  return false;
+}
+function openSection(): void {
+  updateStatus();
+  if (mode === 'bonds') void bonds.open();
+  else void view.open(mode);
+}
 cancel.addEventListener('click', dismiss);
 accept.addEventListener('click', () => { const action = pending; dismiss(); action?.(); });
-window.lpReceive = frame => view.receive(frame);
+window.lpReceive = frame => { if (mode === 'bonds' && !onHome) bonds.receive(frame); else view.receive(frame); };
 window.lpBridgePending = () => { if (!ready) waitForBridge(true); };
 window.lpBridgeReady = () => {
   if (ready) return;
   ready = true; bridgeWait.hidden = true; clearTimeout(connectionTimer); status.textContent = 'Your journal';
-  if (document.visibilityState === 'visible') { if (onHome) loadHome(); else void view.open(mode); }
+  if (document.visibilityState === 'visible') { if (onHome) loadHome(); else openSection(); }
 };
-window.lpGameLoaded = () => { if (home) resetHomeSummary(); ready = false; dirty = false; dismiss(); view.close(); waitForBridge(); };
-for (const [id, target] of [['family-open', 'families'], ['personal-open', 'personal']] as const) {
-  document.querySelector<HTMLButtonElement>('#' + id)!.addEventListener('click', () => {
-    mode = target; onHome = false; if (home) { home.hidden = true; document.body.classList.remove('home-active'); }
-    document.querySelector('#family-open')?.classList.toggle('active', target === 'families');
-    document.querySelector('#personal-open')?.classList.toggle('active', target === 'personal');
-    if (ready) void view.open(mode);
+window.lpGameLoaded = () => {
+  if (home) resetHomeSummary();
+  ready = false;
+  dismiss();
+  bonds.close();
+  view.close();
+  waitForBridge();
+};
+const sections = [['family-open', 'families'], ['personal-open', 'personal'], ['bonds-open', 'bonds']] as const;
+for (const [id, target] of sections) {
+  document.querySelector<HTMLButtonElement>('#' + id)?.addEventListener('click', () => {
+    if (!canLeaveChapter() || (!onHome && mode === 'bonds' && target === 'bonds' && ready)) return;
+    if (target === 'bonds') view.close(true, true);
+    else bonds.close(true);
+    mode = target;
+    onHome = false;
+    if (home) { home.hidden = true; document.body.classList.remove('home-active'); }
+    for (const [buttonId, section] of sections) document.querySelector('#' + buttonId)?.classList.toggle('active', target === section);
+    if (ready) openSection();
     else bridgeWait.hidden = false;
   });
 }
-document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', () => confirmDiscard(() => {
-  dirty = false; view.close(); window.magelight?.send('lpClose', 'close');
-}));
+document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', () => {
+  if (!canLeaveChapter()) return;
+  confirmDiscard(() => {
+    bonds.close();
+    view.close();
+    window.magelight?.send('lpClose', 'close');
+  });
+});
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { if (home) resetHomeSummary(); dirty = false; clearTimeout(connectionTimer); dismiss(); view.close(); }
-  else if (ready) { if (onHome) loadHome(); else void view.open(mode); }
+  if (document.visibilityState === 'hidden') { if (home) resetHomeSummary(); clearTimeout(connectionTimer); dismiss(); bonds.close(); view.close(); }
+  else if (ready) { if (onHome) loadHome(); else openSection(); }
   else waitForBridge();
 });
 if (window.magelight) waitForBridge(); else status.textContent = 'Available in Skyrim';
@@ -91,10 +153,16 @@ for (const familyTabs of document.querySelectorAll<HTMLElement>('.section-tabs')
 
 document.querySelector('#chapter-character')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#personal-open')!.click());
 document.querySelector('#chapter-family')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#family-open')!.click());
+document.querySelector('#chapter-bonds')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#bonds-open')!.click());
 document.querySelector('.brand')?.addEventListener('click', showHome);
 
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
+  if (event.key === 'Tab' && !confirmation.hidden && (document.activeElement === cancel || document.activeElement === accept)) {
+    event.preventDefault();
+    (document.activeElement === cancel ? accept : cancel).focus();
+    return;
+  }
+  if (event.repeat || (event.key !== 'Escape' && event.key !== 'Insert')) return;
   for (const [dialogId, cancelId] of [['discard-confirmation', 'discard-cancel'], ['family-replace-confirm', 'family-replace-cancel'], ['family-deactivate-confirm', 'family-deactivate-cancel']] as const) {
     const dialog = document.getElementById(dialogId);
     if (dialog && !dialog.hidden) { document.getElementById(cancelId)?.click(); event.preventDefault(); return; }

@@ -15,3 +15,11 @@ Install the MO2 archive with SKSE, PapyrusUtil, Magelight 1.8.0 and SkyrimNet 1.
 ## Roots of Skyrim
 
 With an active Battle-Born or Gray-Mane origin, open **My Family → Members & home** to claim household rights separately from the house key. Skyrim applies the household faction's ownership rules. Save the game after claiming or relinquishing rights. For record evidence, compatibility limits and in-game checks, see [Household rights](docs/HOUSEHOLD_RIGHTS.md).
+
+## Bonds of the Past
+
+Open **My Bonds** to establish a past connection with a targeted or nearby
+character and edit it later from your journal. The selected character can learn
+the saved bond and optional history during direct player dialogue in SkyrimNet.
+See [Bonds of the Past](docs/BONDS_OF_THE_PAST.md) for identity limits, optional
+dependencies and the gameplay checks.

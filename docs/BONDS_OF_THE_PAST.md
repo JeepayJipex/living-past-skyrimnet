@@ -10,6 +10,7 @@ Scribe offers an editable proposal on request. Accept the proposal into the
 draft, then select **Save bond** and save Skyrim normally. Saved bonds can be
 edited or removed from anywhere. An unavailable character keeps their saved
 name, nature and history in the journal. Drafts survive in-journal navigation.
+New unsaved bonds appear under **New drafts** and can be reopened or discarded there.
 Closing the UI or loading a save clears unsaved drafts.
 
 ## Compatibility
@@ -38,8 +39,11 @@ and shared history supports 2,048 UTF-8 bytes.
 
 ## In-game verification
 
-1. Open in a disposable save with a named actor under the crosshair, then open
-   with empty crosshair, a reusable actor and a named mod-added actor. Confirm
+1. Press **Insert** soon after starting or loading a disposable game, including
+   while the register is preparing. Press again if Magelight was unavailable on
+   the first attempt. Confirm a single journal opens, pending text clears when
+   the bridge is ready, and reopening captures a fresh target. Repeat with an
+   empty crosshair, a reusable actor and a named mod-added actor. Confirm
    the opening snapshot and refresh while the journal is paused. Check a pair
    of active placed references that share a displayed name if available.
 2. Save two bonds, close, travel and edit one from a distance. Save Skyrim as

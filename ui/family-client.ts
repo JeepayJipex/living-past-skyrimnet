@@ -41,6 +41,7 @@ export class FamilyClient {
     if (!/^[0-9a-f]{16}$/.test(session)) throw new Error('Invalid session');
   }
   get available(): boolean { return !this.closed; }
+  get inFlight(): boolean { return !!this.pending; }
   get requestCount(): number { return this.sequence; }
   close(): void {
     this.closed = true;
@@ -69,8 +70,15 @@ export class FamilyClient {
     this.pending = undefined;
     clearTimeout(pending.timer);
     console.debug(`[LivingPast performance] op=${pending.op} elapsed_ms=${Date.now() - pending.started} request_bytes=${pending.requestBytes} response_bytes=${bytes(value)} status=${match[3]}`);
-    if (match[3] === 'E') pending.reject(new Error(value || 'Game rejected the request'));
-    else pending.resolve(value);
+    if (match[3] !== 'E') { pending.resolve(value); return; }
+    if (value === 'BRIDGE_BUSY' || value === 'BRIDGE_SESSION') {
+      this.close();
+      pending.reject(new Error(value === 'BRIDGE_BUSY'
+        ? 'The journal is still finishing a request. Reopen this chapter to check saved data.'
+        : 'The journal session ended. Reopen this chapter to check saved data.'));
+      return;
+    }
+    pending.reject(new Error(value || 'Game rejected the request'));
   }
   async read(field: 'FamilyId' | 'Role' | 'History' | 'SharedPersonal' | 'Personal' | 'Profile', revision: number): Promise<string> {
     const response = await this.request('L', field + '|' + revision);

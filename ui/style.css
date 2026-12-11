@@ -722,13 +722,11 @@ body.home-active #family-panel { display:none !important; }
 #bonds-entries {
   min-height: 0;
   overflow: auto;
-  display: grid;
-  align-content: start;
-  gap: 5px;
   padding: 3px;
   margin: 0 -3px;
   scrollbar-gutter: stable;
 }
+.bond-rows { display: grid; gap: 5px; }
 .bonds-sidebar .sidebar-footer { flex: 0 0 auto; margin-bottom: 0; }
 .bonds-content {
   min-height: 0;
@@ -761,7 +759,18 @@ body.home-active #family-panel { display:none !important; }
 .bond-row :is(strong,small) { display: block; overflow-wrap: anywhere; }
 .bond-row strong { font-size: 16px; }
 .bond-row small { font-size: 12px; color: var(--register-muted); }
-.bond-row-icon { color: var(--register-gold); font-size: 21px; text-align: center; }
+.bond-icon {
+  display: block;
+  width: 23px;
+  height: 23px;
+  justify-self: center;
+  fill: none;
+  stroke: var(--register-gold);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#bond-emblem .bond-icon { width: 32px; height: 32px; }
 .bond-target {
   padding: 10px 12px;
   margin-top: 15px;

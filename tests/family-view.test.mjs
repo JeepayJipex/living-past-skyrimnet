@@ -26,6 +26,7 @@ function setup(initial = {}) {
   const familyIds = state.familyIds ?? ['test.family'];
   class Client {
     work = {}; selected = -1; closed = false;
+    get available() { return !this.closed; }
     close() { this.closed = true; }
     receive() {}
     async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }

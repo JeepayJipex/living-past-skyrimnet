@@ -1,4 +1,5 @@
 import { BondClient, bondKinds, type Bond, type BondKind, type BondSummary, type Candidate } from './bond-client';
+import { bondIcon } from './bond-icon';
 import { FamilyClient, randomSession } from './family-client';
 import { bytes } from './protocol';
 import type { WritingAssistant } from './writing-assistant';
@@ -9,6 +10,8 @@ const node = <T extends HTMLElement = HTMLElement>(id: string) => document.getEl
 export class BondView {
   private readonly panel = node('bonds-panel');
   private readonly list = node('bonds-entries');
+  private readonly established = node('bonds-established');
+  private readonly unsaved = node('bonds-drafts');
   private readonly status = node('bonds-status');
   private readonly kind = node<HTMLSelectElement>('bond-kind');
   private readonly nature = node<HTMLInputElement>('bond-nature');
@@ -22,14 +25,16 @@ export class BondView {
   private epoch = 0;
   private connected = false;
   private screen: 'intro' | 'picker' | 'editor' = 'intro';
-  busy = false;
+  private busy = false;
+
+  get bridgeBusy(): boolean { return this.busy || this.client?.bridge.inFlight === true; }
 
   constructor(
     private readonly writing: WritingAssistant,
     private readonly markDirty: (dirty: boolean) => void,
-    private readonly confirmRemove: (name: string, action: () => void) => void,
+    private readonly confirm: (title: string, message: string, label: string, action: () => void) => void,
   ) {
-    for (const [kind, [label]] of Object.entries(bondKinds)) this.kind.add(new Option(label, kind));
+    for (const [kind, label] of Object.entries(bondKinds)) this.kind.add(new Option(label, kind));
     node('bonds-list').addEventListener('click', () => this.show('intro'));
     node('bonds-new').addEventListener('click', () => this.pick());
     node('bond-refresh').addEventListener('click', () => this.pick(false));
@@ -39,6 +44,7 @@ export class BondView {
     this.history.addEventListener('input', () => this.changed());
     node('bond-save').addEventListener('click', () => this.save());
     node('bond-remove').addEventListener('click', () => this.remove());
+    node('bond-discard').addEventListener('click', () => this.discard());
     node('bond-scribe-nature').addEventListener('click', () => this.scribe('bondNature', this.nature));
     node('bond-scribe-history').addEventListener('click', () => this.scribe('bondHistory', this.history));
   }
@@ -53,7 +59,8 @@ export class BondView {
     this.connected = false;
     this.current = undefined;
     this.entries = [];
-    this.list.replaceChildren();
+    this.established.replaceChildren();
+    this.unsaved.replaceChildren();
     this.nature.value = '';
     this.history.value = '';
     node('bond-name').textContent = '';
@@ -103,7 +110,7 @@ export class BondView {
   private controls(): void {
     const unavailable = !this.connected || !this.client?.bridge.available;
     for (const control of Array.from(this.panel.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('button, input, select, textarea'))) {
-      control.disabled = this.busy || (control !== this.retry && unavailable);
+      control.disabled = this.busy || (control !== this.retry && control.id !== 'bond-discard' && unavailable);
     }
     this.retry.hidden = this.busy || !unavailable || !window.magelight;
     this.panel.setAttribute('aria-busy', String(this.busy));
@@ -124,22 +131,18 @@ export class BondView {
     }
   }
 
-  private makeRow(actor: Candidate, icon: string, detail: string, className: string, distinct: boolean): HTMLButtonElement {
+  private makeRow(actor: Candidate, icon: Parameters<typeof bondIcon>[0], detail: string, distinct: boolean, candidate = false): HTMLButtonElement {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'bond-row ' + className;
+    button.className = candidate ? 'bond-row bond-candidate' : 'bond-row';
     button.title = actor.id;
-    const mark = document.createElement('span');
-    mark.className = 'bond-row-icon';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = icon;
     const copy = document.createElement('span');
     const name = document.createElement('strong');
     name.textContent = actor.name;
     const caption = document.createElement('small');
     caption.textContent = distinct ? detail + ' · ' + actor.id : detail;
     copy.append(name, caption);
-    button.append(mark, copy);
+    button.append(bondIcon(icon), copy);
     button.addEventListener('click', () => this.select(actor.id));
     if (actor.id === this.current?.id && this.screen === 'editor') button.setAttribute('aria-current', 'true');
     return button;
@@ -147,10 +150,17 @@ export class BondView {
 
   private renderList(): void {
     const scroll = this.list.scrollTop;
-    this.list.replaceChildren(...this.entries.map(bond => this.makeRow(
-      bond, bondKinds[bond.kind][1], this.drafts.has(bond.id) ? bond.nature + ' · Draft' : bond.nature, '',
-      this.entries.some(other => other.id !== bond.id && other.name === bond.name),
+    const savedIds = new Set(this.entries.map(bond => bond.id));
+    const drafts = Array.from(this.drafts.values()).filter(bond => !savedIds.has(bond.id));
+    const rows = [...this.entries, ...drafts];
+    const sameName = (bond: BondSummary) => rows.some(other => other.id !== bond.id && other.name === bond.name);
+    this.established.replaceChildren(...this.entries.map(bond => this.makeRow(
+      bond, bond.kind, this.drafts.has(bond.id) ? bond.nature + ' · Draft' : bond.nature, sameName(bond),
     )));
+    this.unsaved.replaceChildren(...drafts.map(bond => this.makeRow(
+      bond, bond.kind, 'Draft · ' + (bond.nature || bondKinds[bond.kind]), sameName(bond),
+    )));
+    node('bonds-draft-section').hidden = !drafts.length;
     this.list.scrollTop = scroll;
     node('bonds-intro-copy').textContent = this.entries.length
       ? 'Choose an established bond or start a new one.'
@@ -172,12 +182,12 @@ export class BondView {
         const actors = target ? [target, ...nearby] : nearby;
         const ambiguous = (actor: Candidate) => actors.some(other => other.id !== actor.id && other.name === actor.name);
         if (target) {
-          crosshair.replaceChildren(this.makeRow(target, '◎', this.entries.some(row => row.id === target.id) ? 'Existing bond · Open' : 'At journal opening', 'bond-candidate', ambiguous(target)));
+          crosshair.replaceChildren(this.makeRow(target, 'crosshair', this.entries.some(row => row.id === target.id) ? 'Existing bond · Open' : 'At journal opening', ambiguous(target), true));
         } else {
           crosshair.textContent = targetState === 'unstable' ? 'The targeted character is unavailable or has no supported durable identity.' : 'No character was targeted when the journal opened.';
         }
         node('bond-nearby').replaceChildren(...nearby.map(actor =>
-          this.makeRow(actor, '♙', this.entries.some(row => row.id === actor.id) ? 'Existing bond · Open' : 'Nearby', 'bond-candidate', ambiguous(actor))));
+          this.makeRow(actor, 'person', this.entries.some(row => row.id === actor.id) ? 'Existing bond · Open' : 'Nearby', ambiguous(actor), true)));
         const notes = [];
         if (nearbyState === 'unavailable') notes.push('Nearby discovery requires powerofthree’s Papyrus Extender.');
         else if (!nearby.length) notes.push('No other eligible characters nearby.');
@@ -216,7 +226,8 @@ export class BondView {
 
   private updateEditor(): void {
     node('bond-custom').hidden = this.kind.value !== 'custom';
-    node('bond-emblem').textContent = bondKinds[this.kind.value as BondKind][1];
+    node('bond-emblem').replaceChildren(bondIcon(this.kind.value as BondKind));
+    node('bond-discard').hidden = !this.current || this.current.revision > 0 || !this.drafts.has(this.current.id);
     node('bond-nature-count').textContent = bytes(this.nature.value) + ' / 96 bytes';
     node('bond-history-count').textContent = bytes(this.history.value) + ' / 2048 bytes';
   }
@@ -224,10 +235,23 @@ export class BondView {
   private changed(): void {
     if (!this.current) return;
     const kind = this.kind.value as BondKind;
+    const firstEdit = !this.drafts.has(this.current.id);
     this.current = { ...this.current, kind, nature: this.nature.value, history: this.history.value };
     this.drafts.set(this.current.id, this.current);
+    if (firstEdit) this.renderList();
     this.markDirty(true);
     this.updateEditor();
+  }
+
+  private discard(): void {
+    const bond = this.current;
+    if (!bond || bond.revision > 0 || !this.drafts.has(bond.id)) return;
+    this.confirm('Discard this draft?', 'Discard your unsaved bond with ' + bond.name + '?', 'Discard draft', () => {
+      this.drafts.delete(bond.id);
+      this.markDirty(this.drafts.size > 0);
+      this.show('intro');
+      this.status.textContent = 'Draft discarded.';
+    });
   }
 
   private save(): void {
@@ -251,7 +275,7 @@ export class BondView {
     const bond = this.current;
     const client = this.client;
     if (!bond || !client) return;
-    this.confirmRemove(bond.name, () => void this.run('Removing bond…', async epoch => {
+    this.confirm('Remove this bond?', 'Remove your established bond with ' + bond.name + ' from this playthrough?', 'Remove bond', () => void this.run('Removing bond…', async epoch => {
       await client.remove(bond);
       if (epoch !== this.epoch) return;
       this.entries = this.entries.filter(entry => entry.id !== bond.id);
@@ -275,7 +299,7 @@ export class BondView {
       },
       provideContext: (field: WritingTarget, draft: string, guidance: string, action: WritingAction) => ({
         target: field, draft, guidance, action, saveEpoch: epoch, bondId: bond.id, bondName: bond.name,
-        bondNature: this.kind.value === 'custom' ? this.nature.value : bondKinds[this.kind.value as BondKind][0],
+        bondNature: this.kind.value === 'custom' ? this.nature.value : bondKinds[this.kind.value as BondKind],
       }),
       cancel: () => { this.writingAbort?.abort(); client.bridge.cancelWriting(); },
     });

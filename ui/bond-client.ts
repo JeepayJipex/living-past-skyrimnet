@@ -2,15 +2,15 @@ import { decodeFields, type FamilyClient } from './family-client.ts';
 import { validateLabel } from './chronicle-client.ts';
 
 export const bondKinds = {
-  friend: ['Childhood friend', '♡'],
-  mentor: ['Former mentor', '⚒'],
-  rival: ['Old rival', '⚔'],
-  love: ['Former love', '♥'],
-  arms: ['Companion-in-arms', '⛨'],
-  colleague: ['Former colleague', '✥'],
-  family: ['Family friend', '⌂'],
-  enemy: ['Old enemy', '✕'],
-  custom: ['Custom', '◇'],
+  friend: 'Childhood friend',
+  mentor: 'Former mentor',
+  rival: 'Old rival',
+  love: 'Former love',
+  arms: 'Companion-in-arms',
+  colleague: 'Former colleague',
+  family: 'Family friend',
+  enemy: 'Old enemy',
+  custom: 'Custom',
 } as const;
 
 export type BondKind = keyof typeof bondKinds;

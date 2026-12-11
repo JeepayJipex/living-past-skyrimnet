@@ -41,7 +41,7 @@ function resetHomeSummary(): void {
 }
 function loadHome(): void { if (home && ready) { resetHomeSummary(); void view.open('families'); } }
 function showHome(): void {
-  if (bonds.busy) return;
+  if (!canLeaveChapter()) return;
   onHome = true;
   bridgeWait.hidden = true;
   bonds.close(true);
@@ -84,8 +84,14 @@ const view = new FamilyView(confirmDiscard, value => {
 const bonds = new BondView(view.writing, value => {
   bondDirty = value;
   updateStatus();
-}, (name, action) => confirm('Remove this bond?', 'Remove your established bond with ' + name + ' from this playthrough?', 'Remove bond', action));
+}, confirm);
+function canLeaveChapter(): boolean {
+  if (!view.bridgeBusy && !bonds.bridgeBusy) return true;
+  status.textContent = 'Finishing a journal request. Try again in a moment.';
+  return false;
+}
 function openSection(): void {
+  updateStatus();
   if (mode === 'bonds') void bonds.open();
   else void view.open(mode);
 }
@@ -109,7 +115,7 @@ window.lpGameLoaded = () => {
 const sections = [['family-open', 'families'], ['personal-open', 'personal'], ['bonds-open', 'bonds']] as const;
 for (const [id, target] of sections) {
   document.querySelector<HTMLButtonElement>('#' + id)?.addEventListener('click', () => {
-    if (bonds.busy || (!onHome && mode === 'bonds' && target === 'bonds' && ready)) return;
+    if (!canLeaveChapter() || (!onHome && mode === 'bonds' && target === 'bonds' && ready)) return;
     if (target === 'bonds') view.close(true, true);
     else bonds.close(true);
     mode = target;
@@ -121,7 +127,7 @@ for (const [id, target] of sections) {
   });
 }
 document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', () => {
-  if (bonds.busy) return;
+  if (!canLeaveChapter()) return;
   confirmDiscard(() => {
     bonds.close();
     view.close();

@@ -7,6 +7,7 @@ int familySequence = 0
 bool familyOperationBusy
 bool familyInitializing
 bool bondSession
+bool openingJournal
 Actor openingTarget
 
 Event OnInit()
@@ -21,11 +22,12 @@ Function Setup()
     familySession = ""
     familySequence = 0
     bondSession = False
+    openingJournal = False
     openingTarget = None
-    UnregisterForKey(210)
-    RegisterForKey(210) ; Insert (DirectInput)
     familyOperationBusy = True
     familyInitializing = True
+    UnregisterForKey(210)
+    RegisterForKey(210) ; Insert (DirectInput)
     RegisterForModEvent("Magelight_ViewDomReady", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_UIModeEntered", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_JS_lpEvent", "OnLivingPastEvent")
@@ -82,18 +84,24 @@ Function AnnounceBridge()
 EndFunction
 
 Event OnKeyDown(Int keyCode)
-    If keyCode != 210 || familyInitializing || viewId == 0
+    If keyCode != 210 || openingJournal || Utility.IsInMenuMode() || Magelight.IsUIModeActive()
         Return
     EndIf
-    If Magelight.IsUIModeActive() || Utility.IsInMenuMode()
-        Return
+    openingJournal = True
+    openingTarget = None
+    If viewId == 0
+        ; One registration attempt per explicit press. Setup can have run before Magelight was ready.
+        Connect()
     EndIf
-    ; Capture before Magelight takes focus and pauses the game.
-    openingTarget = Game.GetCurrentCrosshairRef() as Actor
-    If !Magelight.RequestUIMode(viewId, True)
-        openingTarget = None
-        Debug.Trace("[LivingPast] Could not open journal: " + Magelight.GetLastError("LivingPast"))
+    If viewId != 0 && !Magelight.IsUIModeActive()
+        ; Capture before Magelight takes focus and pauses the game. The bridge can still be preparing.
+        openingTarget = Game.GetCurrentCrosshairRef() as Actor
+        If !Magelight.RequestUIMode(viewId, True)
+            openingTarget = None
+            Debug.Trace("[LivingPast] Could not open journal: " + Magelight.GetLastError("LivingPast"))
+        EndIf
     EndIf
+    openingJournal = False
 EndEvent
 
 Event OnLivingPastDomReady(string eventName, string strArg, float numArg, Form sender)
@@ -157,8 +165,9 @@ Function FamilyEvent(string frame)
     EndIf
     string session = StringUtil.Substring(id, 0, 16)
     int sequence = StringUtil.Substring(id, 16, 4) as int
-    If familyOperationBusy
-        SendFamilyResponse(id, op, "E", "The journal is still finishing a request. Try reconnecting.")
+    If familyInitializing || familyOperationBusy
+        ; The operation did not consume this sequence. The view must start a fresh handshake.
+        SendFamilyResponse(id, op, "E", "BRIDGE_BUSY")
         Return
     EndIf
     String arg = StringUtil.Substring(frame, 32)
@@ -177,20 +186,24 @@ Function FamilyEvent(string frame)
     ElseIf session == familySession && sequence == familySequence + 1
         familySequence = sequence
     Else
+        SendFamilyResponse(id, op, "E", "BRIDGE_SESSION")
         Return
     EndIf
     If op == "N"
+        familyOperationBusy = True
         LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
         string writingContext = LP_FamilyBridge.GetWork("AIContext")
         StorageUtil.UnsetStringValue(Game.GetPlayer(), LP_FamilyBridge.Temp("AIContext"))
         If writer && !writer.HasAvailableSlot()
+            familyOperationBusy = False
             SendFamilyResponse(id, op, "E", "The Scribe cannot generate: all 32 request slots are occupied. You can continue writing manually. See the Living Past documentation for recovery.")
             Return
         EndIf
-        If writer && writer.StartRequest(id, writingContext)
-            Return
+        Bool started = writer && writer.StartRequest(id, writingContext)
+        familyOperationBusy = False
+        If !started
+            SendFamilyResponse(id, op, "E", "Writing assistant is unavailable or still finishing a request.")
         EndIf
-        SendFamilyResponse(id, op, "E", "Writing assistant is unavailable or still finishing a request.")
         Return
     EndIf
     If (op == "J" && !bondSession) || (bondSession && op != "J" && op != "B" && op != "D")

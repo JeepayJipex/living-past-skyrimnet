@@ -126,6 +126,8 @@ export class FamilyView {
     element('family-deactivate-cancel').addEventListener('click', () => { this.confirmation.hidden = true; });
     element('family-deactivate-accept').addEventListener('click', () => void this.deactivateOrigin());
   }
+  get bridgeBusy(): boolean { return this.busy || this.client?.inFlight === true; }
+
   receive(frame: string): void { this.client?.receive(frame); }
   private async measure(name: string, operation: () => Promise<void>): Promise<void> {
     const started = Date.now();
@@ -147,7 +149,7 @@ export class FamilyView {
   close(preserveDrafts = false, releaseBridge = false): void {
     if (releaseBridge) this.navigation++;
     if (preserveDrafts) this.captureDraft();
-    const retain = preserveDrafts && !releaseBridge && this.cachedIndex && !this.busy && !!this.client;
+    const retain = preserveDrafts && !releaseBridge && this.cachedIndex && !this.bridgeBusy && this.client?.available;
     ++this.generation; this.writing.close();
     if (!retain) { this.client?.close(); this.client = undefined; this.cachedIndex = false; this.cachedProfile = false; }
     this.panel.hidden = true; this.layout.hidden = true; this.editor.hidden = true; this.personal.hidden = true;
@@ -176,7 +178,7 @@ export class FamilyView {
     const navigation = ++this.navigation;
     if (this.opening) await this.opening;
     if (navigation !== this.navigation) return;
-    if (mode === this.mode && !this.panel.hidden && (mode === 'families' ? this.cachedIndex && !this.browse.hidden : this.cachedProfile)) return;
+    if (this.client?.available && mode === this.mode && !this.panel.hidden && (mode === 'families' ? this.cachedIndex && !this.browse.hidden : this.cachedProfile)) return;
     const opening = this.measure(mode === 'families' ? 'family_list' : 'personal_load', () => this.openInternal(mode));
     this.opening = opening;
     try { await opening; }

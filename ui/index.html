@@ -36,8 +36,16 @@
                 <button id="bonds-list" type="button" aria-current="page">My bonds</button>
                 <button id="bonds-new" type="button">New bond</button>
               </nav>
-              <p class="eyebrow bonds-list-label">Established bonds</p>
-              <div id="bonds-entries" aria-label="Established bonds"></div>
+              <div id="bonds-entries">
+                <section aria-labelledby="bonds-established-label">
+                  <p class="eyebrow bonds-list-label" id="bonds-established-label">Established bonds</p>
+                  <div class="bond-rows" id="bonds-established"></div>
+                </section>
+                <section id="bonds-draft-section" aria-labelledby="bonds-draft-label" hidden>
+                  <p class="eyebrow bonds-list-label" id="bonds-draft-label">New drafts</p>
+                  <div class="bond-rows" id="bonds-drafts"></div>
+                </section>
+              </div>
               <p class="sidebar-footer">Your chronicle · Current playthrough</p>
             </aside>
             <div class="bonds-content">
@@ -90,6 +98,7 @@
                 <div class="bond-actions">
                   <button id="bond-save" type="button">Save bond</button>
                   <button class="secondary" id="bond-remove" type="button" hidden>Remove bond</button>
+                  <button class="secondary" id="bond-discard" type="button" hidden>Discard draft</button>
                 </div>
               </section>
               <button id="bonds-retry" class="secondary" type="button" hidden>Reconnect</button>

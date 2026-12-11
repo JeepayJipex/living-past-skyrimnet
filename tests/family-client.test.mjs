@@ -118,3 +118,30 @@ test('summary rejects a field cut off at a Unicode boundary', async () => {
   });
   await assert.rejects(client.familyPage(0, 1), /Incomplete journal response/);
 });
+
+test('busy and out-of-session replies require a new handshake before sending another sequence', async () => {
+  const sends = [];
+  const first = new FamilyClient('0123456789abcdef', frame => sends.push(frame));
+  const open = first.request('O');
+  first.receive('5|0123456789abcdef0001|O|S|0000|');
+  await open;
+  const save = first.request('K');
+  assert.equal(first.inFlight, true);
+  first.receive('5|0123456789abcdef0002|K|E|0011|BRIDGE_BUSY');
+  await assert.rejects(save, /Reopen this chapter to check saved data/);
+  assert.equal(first.available, false);
+  assert.equal(first.inFlight, false);
+  await assert.rejects(first.request('Q'), /bridge unavailable/);
+  assert.equal(sends.length, 2);
+
+  const next = new FamilyClient('abcdef0123456789', frame => sends.push(frame));
+  const retry = next.request('O', 'bonds');
+  next.receive('5|0123456789abcdef0002|K|S|0000|');
+  assert.equal(next.inFlight, true);
+  next.receive('5|abcdef01234567890001|O|S|0002|-1');
+  assert.equal(await retry, '-1');
+  const list = next.request('J', 'L0');
+  next.receive('5|abcdef01234567890002|J|E|0014|BRIDGE_SESSION');
+  await assert.rejects(list, /journal session ended/);
+  assert.equal(next.available, false);
+});

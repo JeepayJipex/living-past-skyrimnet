@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FamilyClient, decodeFields } from '../ui/family-client.ts';
+import { audiences, originSuggestions } from '../ui/legacy-audiences.ts';
 import { LegacyClient, eventPayload, frameFields } from '../ui/legacy-client.ts';
 
 const session = '68b5ad9e3b03c017';
@@ -16,8 +17,9 @@ const newEvent = {
 
 test('maximum event round trips literal escapes, Markdown brackets and UTF-8 bytes within frame limits', async () => {
   const account = '界'.repeat(104) + ' 😀%20';
-  const event = { ...newEvent, title: 'é'.repeat(48), truth: '[%0A]\r\n' + 'x'.repeat(2041), accounts: [
-    { audienceIds: ['everyone'], text: account }, { audienceIds: ['companions'], text: 'X'.repeat(320) }, { audienceIds: ['companions', 'circle'], text: 'Y'.repeat(320) },
+  const ids = [1, 2, 3, 4].map(n => '@1677721' + n + ':' + 'é'.repeat(78) + '.esp');
+  const event = { ...newEvent, id: '1234567890', title: 'é'.repeat(48), truth: '[%0A]\r\n' + 'x'.repeat(2041), accounts: [
+    { audienceIds: ids, text: account }, { audienceIds: ids, text: 'X'.repeat(320) }, { audienceIds: ids, text: 'Y'.repeat(320) },
   ] };
   assert.equal(bytes(event.truth), 2048);
   assert.equal(bytes(account), 320);
@@ -34,14 +36,19 @@ test('maximum event round trips literal escapes, Markdown brackets and UTF-8 byt
       response = value.slice(1);
       uploaded += response;
     }
-    if (value === 'S') response = frameFields(['1', '1']);
+    if (value === 'S') response = frameFields(['1234567891', event.id]);
+    if (value.startsWith('R')) response = frameFields(['1234567890', event.id, event.title, event.truth]);
+    if (value.startsWith('A')) response = frameFields(['1234567890', event.id, ...event.accounts.flatMap(a => [ids.join('|'), a.text])]);
+    assert.ok(bytes(response) <= 4096);
     bridge.receive('5|' + id + '|' + op + '|S|' + String(bytes(response)).padStart(4, '0') + '|' + response);
   });
   const register = new LegacyClient(bridge);
   await register.open();
-  assert.equal(await register.save(0, event), '1');
-  assert.equal(packets.length, 7);
-  assert.deepEqual(decodeFields(uploaded, 10), ['0', '', event.title, event.truth, 'everyone', account, 'companions', 'X'.repeat(320), 'companions,circle', 'Y'.repeat(320)]);
+  assert.deepEqual(await register.read(event.id, 1234567890), event);
+  assert.equal(await register.save(1234567890, event), event.id);
+  assert.equal(packets.length, 11);
+  assert.equal(bytes(uploaded), 5211);
+  assert.deepEqual(decodeFields(uploaded, 10), ['1234567890', event.id, event.title, event.truth, ids.join('|'), account, ids.join('|'), 'X'.repeat(320), ids.join('|'), 'Y'.repeat(320)]);
 });
 
 test('rejects invalid text and audience IDs while allowing an event with no shared accounts', () => {
@@ -57,10 +64,11 @@ test('rejects invalid text and audience IDs while allowing an event with no shar
   assert.throws(() => eventPayload(0, { ...newEvent, title: '   ' }), /Enter an event title/);
 });
 
-function fixedReply(reply) {
+function fixedReply(reply, accounts) {
   const bridge = new FamilyClient(session, frame => {
     const id = frame.slice(2, 22);
-    bridge.receive('5|' + id + '|E|S|' + String(bytes(reply)).padStart(4, '0') + '|' + reply);
+    const response = frame[32] === 'A' && accounts !== undefined ? accounts : reply;
+    bridge.receive('5|' + id + '|E|S|' + String(bytes(response)).padStart(4, '0') + '|' + response);
   });
   return new LegacyClient(bridge);
 }
@@ -70,7 +78,7 @@ test('invalid IDs, malformed snapshots and unexpected revision acknowledgements 
     await assert.rejects(fixedReply(frameFields(['2', id, 'Title', '0'])).list(), /ID|revision/);
   }
   await assert.rejects(fixedReply(frameFields(['2', '1', 'Title', '0', '1', 'Other', '2'])).list(), /Repeated/);
-  await assert.rejects(fixedReply(frameFields(['2', '1', 'Title', '', '', '', 'companions,circle', 'Out of order', '', ''])).read('1', 2), /Invalid saved account/);
+  await assert.rejects(fixedReply(frameFields(['2', '1', 'Title', '']), frameFields(['2', '1', '', '', 'companions,circle', 'Out of order', '', ''])).read('1', 2), /Invalid saved account/);
   await assert.rejects(fixedReply(frameFields(['3', '1'])).remove(1, '1'), /unexpected save response/);
 });
 
@@ -135,7 +143,7 @@ test('Papyrus storage writes use nonempty cells even for fresh slots and private
   assert.match(runtime, /If value == ""\s+Return "%00"/);
   assert.match(runtime, /rows\[row \+ i\] = "%00"/);
   assert.match(runtime, /rows\[row \+ i\] = EncodeCell\(values\[i \+ 1\]\)/);
-  assert.match(runtime, /If snapshot\[1\] == ""\s+snapshot\[1\] = "%00"[\s\S]+StringListCopy\(player, viewKey, snapshot\)/);
+  assert.match(runtime, /Utility\.CreateStringArray\(75, "%00"\)[\s\S]+shared\[2\] = position as String[\s\S]+StringListCopy\(player, Key\("Shared", revision\), shared\)/);
   assert.match(prompt, /at\(legacySnapshot, 1\) != "%00"/);
 });
 
@@ -144,11 +152,29 @@ test('opens a saved event with the audience casing returned by Papyrus', async (
     'companions,circle', 'The player carried a lantern.',
     'Circle', 'The player hid a lantern.',
     'everyone', 'The player returned a lantern.'];
-  const event = await fixedReply(frameFields(fields)).read('2', 2);
+  const event = await fixedReply(frameFields(fields.slice(0, 4)), frameFields([fields[0], fields[1], ...fields.slice(4)])).read('2', 2);
   assert.deepEqual(event.accounts.map(account => account.audienceIds), [
     ['companions', 'circle'], ['circle'], ['everyone'],
   ]);
   assert.equal(decodeFields(eventPayload(2, event), 10)[6], 'circle');
-  fields[6] = 'Circle,circle';
-  await assert.rejects(fixedReply(frameFields(fields)).read('2', 2), /supported audience/);
+  fields[6] = 'Circle|circle';
+  await assert.rejects(fixedReply(frameFields(fields.slice(0, 4)), frameFields([fields[0], fields[1], ...fields.slice(4)])).read('2', 2), /supported audience/);
+});
+
+test('keeps the picker, game allowlist and speaker registry in sync', () => {
+  const script = readFileSync(new URL('../Source/Scripts/LP_Legacy.psc', import.meta.url), 'utf8');
+  const prompt = readFileSync(new URL('../content/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_legacy.prompt', import.meta.url), 'utf8');
+  const ids = audiences.map(a => a.id);
+  assert.deepEqual(script.match(/Function KnownAudiences\(\) Global\s+Return "\|([^"]+)\|"/)[1].split('|'), ids);
+  assert.deepEqual(JSON.parse(prompt.match(/set legacyStatic = (\[.*\])/)[1]), ids);
+  assert.deepEqual(originSuggestions({ family: true, place: 'Whiterun', region: 'Whiterun', bonds: true }), ['family', 'whiterun-city', 'whiterun-hold', 'bonds']);
+  assert.deepEqual(originSuggestions({ family: false, place: 'Raven Rock', region: 'Solstheim', bonds: false }), []);
+});
+
+test('refuses mismatched split revisions and keeps qualified plugin spelling', async () => {
+  const privateFields = frameFields(['2', '1', 'Title', '']);
+  await assert.rejects(fixedReply(privateFields, frameFields(['3', '1', '', '', '', '', '', ''])).read('1', 2), /saved register changed/);
+  const token = '@123:Rare, Élite.esp';
+  const event = await fixedReply(privateFields, frameFields(['2', '1', token, 'Shared', '', '', '', ''])).read('1', 2);
+  assert.deepEqual(event.accounts[0].audienceIds, [token]);
 });

@@ -75,7 +75,7 @@ String Function Pack(String value) Global
     Return LP_FamilyBridge.FrameField(value)
 EndFunction
 
-String Function ListBonds(Actor player, Int cursor) Global
+String Function ListBonds(Actor player, Int cursor, Bool availableOnly = False) Global
     Int total = StorageUtil.StringListCount(player, IndexKey())
     If cursor < 0 || cursor > total
         Return "E|Invalid bond list position."
@@ -85,7 +85,7 @@ String Function ListBonds(Actor player, Int cursor) Global
     While cursor < total && cursor < stop
         String bondId = StorageUtil.StringListGet(player, IndexKey(), cursor)
         Int rev = Revision(player, bondId)
-        If rev > 0
+        If rev > 0 && (!availableOnly || Resolve(bondId))
             Int slot = LP_FamilyState.Slot(rev)
             rows += Pack(bondId) + Pack(Field(player, bondId, "Name")) + Pack(Field(player, bondId, "Kind" + slot)) + Pack(LP_FamilyState.Decode(Field(player, bondId, "Nature" + slot)))
         EndIf

@@ -60,7 +60,14 @@ function fixture() {
       if (op === 'E') {
         const command = arg[0];
         if (command === 'L') reply = fields([String(revision), ...[...events].flatMap(([id, event]) => [id, event[0], String(event.slice(2).filter(Boolean).length / 2)])]);
-        if (command === 'R') reply = fields([String(revision), arg.slice(1), ...events.get(arg.slice(1))]);
+        if (command === 'R' || command === 'A') {
+          const event = events.get(arg.slice(1));
+          reply = fields([String(revision), arg.slice(1), ...(command === 'R' ? event.slice(0, 2) : event.slice(2))]);
+        }
+        if (command === 'G') reply = fields(['jeepayjipex.battle-born', 'Whiterun', 'Whiterun', '1']);
+        if (command === 'Q') reply = fields(['ready', '687:Skyrim.esm', 'Ysolda', 'ready']);
+        if (command === 'T') reply = fields(['-1', '688:Skyrim.esm', 'Carlotta', 'friend', 'Old friend']);
+        if (command === 'N') reply = arg.endsWith('687:Skyrim.esm') ? 'Ysolda' : 'Carlotta';
         if (command === 'B') staged = '';
         if (command === 'D') { reply = arg.slice(1); staged += reply; }
         if (command === 'S') {
@@ -124,13 +131,46 @@ try {
     await page.locator('#legacy-truth').fill('I left my company after discovering the commander was selling prisoners.\nI chose to break my oath.');
     await page.locator('#legacy-add').click();
     await page.locator('#legacy-account-0').fill('The player abandoned a mercenary company before a battle.');
-    await page.getByLabel('Add audience to account 1').selectOption('companions');
-    await page.getByLabel('Add audience to account 1').selectOption('circle');
+    const picker = page.getByRole('dialog', { name: 'Who knows this account?' });
+    const search = picker.getByLabel('Find a knowledge circle');
+    const accountOne = page.getByRole('button', { name: 'Edit audiences for account 1' });
+    await accountOne.click();
+    assert.equal(await search.evaluate(node => node === document.activeElement), true);
+    await picker.locator('#legacy-audience-suggestions').getByText('My family', { exact: true }).click();
+    if (width === 1120) await page.screenshot({ path: join(output, 'circles-picker-1120x720.png') });
+    await search.fill('whiterun');
+    await picker.locator('#legacy-audience-results').getByText('Whiterun local ties', { exact: true }).click();
+    await search.fill('nonexistent circle');
+    await picker.getByText('No circles match your search.').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await picker.isVisible(), false);
+    assert.equal(await page.getByRole('button', { name: 'Remove My family from account 1' }).count(), 0);
+    await accountOne.click();
+    await picker.locator('#legacy-audience-suggestions').getByText('My family', { exact: true }).click();
+    await search.fill('whiterun');
+    await picker.locator('#legacy-audience-results').getByText('Whiterun local ties', { exact: true }).click();
+    await search.fill('companions');
+    await picker.getByRole('checkbox', { name: 'The Companions' }).check();
+    await search.fill('specific characters');
+    await picker.getByRole('button', { name: 'Find target and nearby characters' }).click();
+    await search.fill('ysolda');
+    await picker.getByRole('checkbox', { name: 'Ysolda' }).check();
+    await search.fill('everyone');
+    assert.equal(await picker.getByRole('checkbox', { name: 'Everyone' }).isDisabled(), true);
+    for (const label of ['Done', 'Cancel']) {
+      const box = await picker.getByRole('button', { name: label }).boundingBox();
+      assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height);
+    }
+    await picker.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Remove Ysolda from account 1' }).waitFor();
     await page.locator('#legacy-add').click();
     await page.locator('#legacy-account-1').fill('The player left after uncovering corruption among company leaders.');
-    await page.getByLabel('Add audience to account 2').selectOption('everyone');
-    await page.getByLabel('Add audience to account 2').selectOption('circle');
-    assert.equal(await page.getByRole('button', { name: 'Remove Everyone from account 2' }).count(), 0);
+    await page.getByRole('button', { name: 'Edit audiences for account 2' }).click();
+    await picker.getByRole('checkbox', { name: 'Everyone' }).check();
+    await search.fill('circle');
+    assert.equal(await picker.getByRole('checkbox', { name: 'The Circle' }).isDisabled(), true);
+    await picker.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Remove Everyone from account 2' }).waitFor();
     const footer = await page.locator('#legacy-footer').boundingBox();
     await page.locator('#legacy-scroll').evaluate(node => { node.scrollTop = node.scrollHeight; });
     assert.deepEqual(await page.locator('#legacy-footer').boundingBox(), footer);

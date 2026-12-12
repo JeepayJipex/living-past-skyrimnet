@@ -90,7 +90,8 @@ String Function List(Actor player) Global
     Return "S|" + value
 EndFunction
 
-String Function Read(Actor player, String eventId) Global
+; The private and shared halves each fit into one response, even at their byte limits.
+String Function Read(Actor player, String eventId, Bool accounts) Global
     Int revision = StorageUtil.GetIntValue(player, RevisionKey(), 0)
     If !ValidId(eventId, revision)
         Return "E|This event could not be read. Reconnect to refresh the register."
@@ -101,10 +102,13 @@ String Function Read(Actor player, String eventId) Global
         Return "E|This event could not be read. Reconnect to refresh the register."
     EndIf
     String value = Field(revision as String) + Field(rows[row])
-    Int index = 1
-    While index < 9
-        value += Field(DecodeCell(rows[row + index]))
-        index += 1
+    If !accounts
+        Return "S|" + value + Field(DecodeCell(rows[row + 1])) + Field(DecodeCell(rows[row + 2]))
+    EndIf
+    Int account = 3
+    While account < 9
+        value += Field(AudienceList(DecodeCell(rows[row + account]))) + Field(DecodeCell(rows[row + account + 1]))
+        account += 2
     EndWhile
     Return "S|" + value
 EndFunction
@@ -199,12 +203,97 @@ Bool Function ValidText(String value, Int limit, Bool optionalMultiline = False)
     Return optionalMultiline || hasText
 EndFunction
 
-; Each account stores a canonical list of stable audience IDs.
-Bool Function ValidAudiences(String audience) Global
-    Return audience == "everyone" || audience == "companions" || audience == "circle" || audience == "companions,circle"
+String Function AudienceList(String value) Global
+    If value == "companions,circle"
+        Return "companions|circle"
+    EndIf
+    String result = ""
+    Int cursor = 0
+    While cursor < StringUtil.GetLength(value)
+        String token = NextAudience(value, cursor)
+        If StringUtil.Substring(token, 0, 1) != "@"
+            token = LowercaseId(token)
+        EndIf
+        If cursor > 0
+            result += "|"
+        EndIf
+        result += token
+        cursor += StringUtil.GetLength(token) + 1
+    EndWhile
+    Return result
 EndFunction
 
-Bool Function ValidEvent(String[] values) Global
+String Function LowercaseId(String value) Global
+    String result = ""
+    Int index = 0
+    While index < StringUtil.GetLength(value)
+        Int letter = ByteAt(value, index)
+        If letter >= 65 && letter <= 90
+            result += StringUtil.AsChar(letter + 32)
+        Else
+            result += StringUtil.GetNthChar(value, index)
+        EndIf
+        index += 1
+    EndWhile
+    Return result
+EndFunction
+
+String Function KnownAudiences() Global
+    Return "|everyone|companions|circle|family|bonds|whiterun-city|whiterun-hold|riften|rift|windhelm|eastmarch|solitude|haafingar|markarth|reach|morthal|hjaalmarch|dawnstar|pale|falkreath-town|falkreath-hold|winterhold-town|winterhold-hold|riverwood|rorikstead|ivarstead|dragon-bridge|shors-stone|thieves-guild|college|dark-brotherhood|imperial-legion|stormcloaks|dawnguard|volkihar|merchants|innkeepers|guards|bards|blacksmiths|"
+EndFunction
+
+Bool Function SpecificId(String token) Global
+    If StringUtil.Substring(token, 0, 1) != "@"
+        Return False
+    EndIf
+    Int colon = StringUtil.Find(token, ":")
+    If colon < 2 || colon > 9
+        Return False
+    EndIf
+    String number = StringUtil.Substring(token, 1, colon - 1)
+    Int localId = number as Int
+    String plugin = StringUtil.Substring(token, colon + 1)
+    Return localId > 0 && localId <= 16777215 && number == localId as String && StringUtil.Find(plugin, ":") < 0 && ValidText(plugin, 160)
+EndFunction
+
+String Function NextAudience(String value, Int cursor) Global
+    Int end = StringUtil.Find(value, "|", cursor)
+    If end >= 0
+        Return StringUtil.Substring(value, cursor, end - cursor)
+    EndIf
+    Return StringUtil.Substring(value, cursor)
+EndFunction
+
+Bool Function ValidAudiences(String value, String existing) Global
+    If value == "everyone"
+        Return True
+    EndIf
+    String allowed = KnownAudiences()
+    String seen = "|"
+    Int cursor = 0
+    Int count = 0
+    While cursor <= StringUtil.GetLength(value)
+        String token = NextAudience(value, cursor)
+        String tag = "|" + token + "|"
+        count += 1
+        If count > 4 || token == "" || token == "everyone" || StringUtil.Find(seen, tag) >= 0
+            Return False
+        EndIf
+        If StringUtil.Find(allowed, tag) < 0
+            If !SpecificId(token)
+                Return False
+            EndIf
+            If StringUtil.Find(existing, tag) < 0 && !LP_Bonds.Resolve(StringUtil.Substring(token, 1))
+                Return False
+            EndIf
+        EndIf
+        seen += token + "|"
+        cursor += StringUtil.GetLength(token) + 1
+    EndWhile
+    Return count > 0
+EndFunction
+
+Bool Function ValidEvent(String[] values, String existing) Global
     If !ValidText(values[2], 96) || !ValidText(values[3], 2048, True)
         Return False
     EndIf
@@ -215,7 +304,7 @@ Bool Function ValidEvent(String[] values) Global
         String passage = values[i + 1]
         If audience == "" && passage == ""
             ended = True
-        ElseIf ended || !ValidAudiences(audience) || !ValidText(passage, 320)
+        ElseIf ended || !ValidAudiences(audience, existing) || !ValidText(passage, 320)
             Return False
         EndIf
         i += 2
@@ -256,7 +345,13 @@ String Function Commit(Actor player, String payload, Bool deleting, LP_S0_Player
             i += 1
         EndWhile
     Else
-        If !ValidEvent(values)
+        String existing = "|"
+        Int old = row + 3
+        While old < row + 9
+            existing += AudienceList(DecodeCell(rows[old])) + "|"
+            old += 2
+        EndWhile
+        If !ValidEvent(values, existing)
             Return "E|Check the event title and add a supported audience to each account."
         EndIf
         If eventId == ""
@@ -286,77 +381,141 @@ String Function Commit(Actor player, String payload, Bool deleting, LP_S0_Player
 EndFunction
 
 String Function Stage(Actor player, String[] rows, Int revision, LP_S0_PlayerAlias journal, String session) Global
-    String[] views = new String[4]
-    Bool companionsUsed = False
-    Bool circleUsed = False
+    String[] shared = Utility.CreateStringArray(75, "%00")
+    shared[0] = revision as String
+    String used = "|"
     Int total = 0
+    Int position = 3
     Int row = 1
     While row < rows.Length
         If rows[row] != "%00"
             Int account = row + 3
             While account < row + 9
-                String audience = rows[account]
-                If audience != "%00"
-                    String passage = DecodeCell(rows[account + 1])
-                    total += StringUtil.GetLength(passage)
+                If rows[account] != "%00"
+                    String audience = AudienceList(DecodeCell(rows[account]))
+                    total += StringUtil.GetLength(DecodeCell(rows[account + 1]))
                     If total > 3840
                         Return "Shared accounts exceed 3,840 UTF-8 bytes. Shorten or remove an account."
                     EndIf
-                    ; Keep one bullet per account. The same account can match both factions.
-                    String line = "-%20" + rows[account + 1] + "%0A"
-                    If audience == "everyone"
-                        views[0] = views[0] + line
-                    ElseIf ValidAudiences(audience)
-                        If audience != "circle"
-                            views[1] = views[1] + line
-                            companionsUsed = True
-                        EndIf
-                        If audience != "companions"
-                            views[2] = views[2] + line
-                            circleUsed = True
-                        EndIf
-                        views[3] = views[3] + line
-                    Else
-                        Return "The saved register contains an unsupported audience."
-                    EndIf
+                    used = UsedAudiences(used, audience)
+                    shared[position] = EncodeCell("|" + audience + "|")
+                    shared[position + 1] = rows[account + 1]
+                    position += 2
                 EndIf
                 account += 2
             EndWhile
         EndIf
         row += 9
     EndWhile
-    ; The public account order is stable within each group. Every view includes public accounts.
-    Int audiences = 0
-    If companionsUsed
-        audiences += 1
+    shared[1] = used
+    shared[2] = position as String
+    shared = Utility.ResizeStringArray(shared, position, "%00")
+    ; This slot is inactive. Its last shared list tracks bindings even after an interrupted write.
+    String[] previousShared = StorageUtil.StringListToArray(player, Key("Shared", revision))
+    If previousShared && !ApplyBindings(previousShared, revision, journal, session, True)
+        Return "The game could not clear old character bindings."
     EndIf
-    If circleUsed
-        audiences += 2
-    EndIf
-    String registerKey = Key("Register", revision)
-    If !journal.OwnsLegacySession(session) || !StorageUtil.StringListCopy(player, registerKey, rows)
+    If !journal.OwnsLegacySession(session) || !StorageUtil.StringListCopy(player, Key("Register", revision), rows)
         Return "The game could not stage the register."
     EndIf
-    Int view = 0
-    While view < 4
-        String[] snapshot = new String[2]
-        snapshot[0] = revision as String
-        snapshot[1] = views[0]
-        If view > 0
-            snapshot[1] = snapshot[1] + views[view]
-        EndIf
-        If snapshot[1] == ""
-            snapshot[1] = "%00"
-        EndIf
-        String viewKey = Key("View" + view + ".", revision)
-        If !journal.OwnsLegacySession(session) || !StorageUtil.StringListCopy(player, viewKey, snapshot)
-            Return "The game could not stage the shared accounts."
-        EndIf
-        view += 1
-    EndWhile
-    String audienceKey = Key("Audiences", revision)
-    If !journal.OwnsLegacySession(session) || StorageUtil.SetIntValue(player, audienceKey, audiences) != audiences
-        Return "The game could not stage the audiences."
+    If !journal.OwnsLegacySession(session) || !StorageUtil.StringListCopy(player, Key("Shared", revision), shared)
+        Return "The game could not stage the shared accounts."
+    EndIf
+    If !ApplyBindings(shared, revision, journal, session, False)
+        Return "The game could not stage the characters."
+    EndIf
+    If !journal.OwnsLegacySession(session) || StorageUtil.SetIntValue(player, Key("Circles", revision), revision) != revision
+        Return "The game could not stage the new register format."
     EndIf
     Return ""
+EndFunction
+
+String Function UsedAudiences(String used, String audience) Global
+    Int cursor = 0
+    String known = KnownAudiences()
+    While cursor < StringUtil.GetLength(audience)
+        String token = NextAudience(audience, cursor)
+        String tag = "|" + token + "|"
+        If StringUtil.Find(known, tag) >= 0
+            If StringUtil.Find(used, tag) < 0
+                used += token + "|"
+            EndIf
+        ElseIf SpecificId(token) && StringUtil.Find(used, "|specific|") < 0
+            used += "specific|"
+        EndIf
+        cursor += StringUtil.GetLength(token) + 1
+    EndWhile
+    Return used
+EndFunction
+
+Bool Function ApplyBindings(String[] shared, Int revision, LP_S0_PlayerAlias journal, String session, Bool clear) Global
+    If shared.Length < 3 || shared.Length > 75 || shared.Length % 2 == 0
+        Return clear
+    EndIf
+    If StringUtil.Find(shared[1], "|specific|") < 0
+        Return True
+    EndIf
+    String recipientKey = Key("Recipient", revision)
+    String pluginKey = Key("RecipientPlugin", revision)
+    String markerKey = Key("RecipientRevision", revision)
+    Int position = 3
+    While position < shared.Length
+        String audience = DecodeCell(shared[position])
+        Int cursor = 1
+        While cursor < StringUtil.GetLength(audience)
+            String token = NextAudience(audience, cursor)
+            If SpecificId(token)
+                String id = StringUtil.Substring(token, 1)
+                Actor subject = LP_Bonds.Resolve(id)
+                If subject
+                    If !journal.OwnsLegacySession(session)
+                        Return False
+                    EndIf
+                    If clear
+                        StorageUtil.UnsetIntValue(subject, markerKey)
+                        StorageUtil.UnsetStringValue(subject, recipientKey)
+                        StorageUtil.UnsetStringValue(subject, pluginKey)
+                    Else
+                        String plugin = StringUtil.Substring(id, StringUtil.Find(id, ":") + 1)
+                        If !LP_FamilyState.ExactText(StorageUtil.SetStringValue(subject, recipientKey, EncodeCell(token)), EncodeCell(token))
+                            Return False
+                        EndIf
+                        If !LP_FamilyState.ExactText(StorageUtil.SetStringValue(subject, pluginKey, EncodeCell(plugin)), EncodeCell(plugin)) || StorageUtil.SetIntValue(subject, markerKey, revision) != revision
+                            Return False
+                        EndIf
+                    EndIf
+                EndIf
+            EndIf
+            cursor += StringUtil.GetLength(token) + 1
+        EndWhile
+        position += 2
+    EndWhile
+    Return True
+EndFunction
+
+String Function AudienceContext(Actor player) Global
+    String id = LP_FamilyState.Read("FamilyId")
+    String file = LP_FamilyPacks.ActiveFile(player, id)
+    String place = ""
+    String region = ""
+    If file != ""
+        place = JsonUtil.GetPathStringValue(file, "........location", "")
+        region = JsonUtil.GetPathStringValue(file, "........catalog.region", "")
+    EndIf
+    Int hasBonds = 0
+    If StorageUtil.StringListCount(player, LP_Bonds.IndexKey()) > 0
+        hasBonds = 1
+    EndIf
+    Return "S|" + Field(id) + Field(place) + Field(region) + Field(hasBonds as String)
+EndFunction
+
+String Function RecipientLabel(String token) Global
+    If !SpecificId(token)
+        Return "E|Invalid character reference."
+    EndIf
+    Actor subject = LP_Bonds.Resolve(StringUtil.Substring(token, 1))
+    If !subject
+        Return "S|"
+    EndIf
+    Return "S|" + LP_Bonds.NameOf(subject)
 EndFunction

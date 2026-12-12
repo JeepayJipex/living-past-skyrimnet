@@ -1,11 +1,15 @@
+import { audienceField, audiences, isSpecific, type AudienceId } from './legacy-audiences.ts';
+import { LegacyAudiencePicker } from './legacy-audience-picker.ts';
 import { FamilyClient, randomSession } from './family-client.ts';
-import { audiences, eventPayload, LegacyClient, limits, type EventSummary, type LegacyEvent } from './legacy-client.ts';
+import { eventPayload, LegacyClient, limits, type EventSummary, type LegacyEvent } from './legacy-client.ts';
 
 type Confirm = (title: string, message: string, label: string, action: () => void) => void;
 type Mutation = { revision: number; id: string; event?: LegacyEvent };
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const blank = (): LegacyEvent => ({ id: '', title: '', truth: '', accounts: [] });
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : String(error);
+
+const audienceFieldOrEmpty = (ids: AudienceId[]) => ids.length ? audienceField(ids) : "";
 
 function button(label: string, action: () => void, className = 'secondary'): HTMLButtonElement {
   const item = document.createElement('button');
@@ -31,6 +35,16 @@ export class LegacyView {
   private readonly retry = element<HTMLButtonElement>('legacy-retry');
   private readonly status = element('legacy-status');
   private client?: LegacyClient;
+  private pickerBusy = false;
+  private readonly recipientNames = new Map<string, string>();
+  private readonly picker = new LegacyAudiencePicker(() => this.client, this.recipientNames, value => {
+    this.pickerBusy = value;
+    if (!value && this.client && !this.client.bridge.available) {
+      this.status.textContent = 'Reconnect to read the saved register.';
+      this.retry.hidden = false;
+    }
+    this.refreshControls();
+  });
   private events: EventSummary[] = [];
   private draft?: LegacyEvent;
   private pendingMutation?: Mutation;
@@ -68,11 +82,19 @@ export class LegacyView {
     this.retry.addEventListener('click', () => { void this.open(true); });
   }
 
-  get bridgeBusy(): boolean { return this.busy; }
+  dismissAudiencePicker(): boolean {
+    if (!this.picker.visible) return false;
+    this.picker.close();
+    return true;
+  }
+
+  get bridgeBusy(): boolean { return this.busy || this.pickerBusy; }
 
   receive(frame: string): void { this.client?.bridge.receive(frame); }
 
   close(): void {
+    this.picker.close(false);
+    this.recipientNames.clear();
     this.client?.bridge.close();
     this.client = undefined;
     this.busy = false;
@@ -109,7 +131,7 @@ export class LegacyView {
             this.show(undefined);
             this.status.textContent = 'Event deleted.';
           } else if (previous.event && events.some(event => event.id === id)) {
-            const saved = await current.read(id, revision);
+            const saved = await this.read(current, id, revision);
             if (current !== this.client) return;
             if (eventPayload(revision, saved) === eventPayload(revision, { ...previous.event, id })) {
               this.show(saved);
@@ -143,12 +165,23 @@ export class LegacyView {
       return;
     }
     await this.run('Reading the event…', async client => {
-      const event = await client.read(id, this.revision);
+      const event = await this.read(client, id, this.revision);
       if (client !== this.client) return;
       this.show(event);
       this.status.textContent = '';
       element('legacy-heading').focus();
     });
+  }
+
+  private async read(client: LegacyClient, id: string, revision: number): Promise<LegacyEvent> {
+    const event = await client.read(id, revision);
+    const specific = new Set(event.accounts.flatMap(account => account.audienceIds.filter(isSpecific)));
+    for (const audience of specific) {
+      if (client !== this.client) break;
+      const name = await client.name(audience);
+      if (client === this.client) this.recipientNames.set(audience, name);
+    }
+    return event;
   }
 
   private async commit(deleting = false): Promise<void> {
@@ -182,7 +215,7 @@ export class LegacyView {
 
   private async run(label: string, operation: (client: LegacyClient) => Promise<void>): Promise<void> {
     const client = this.client;
-    if (this.busy || !client?.bridge.available) return;
+    if (this.bridgeBusy || !client?.bridge.available) return;
     this.busy = true;
     this.status.textContent = label;
     this.retry.hidden = true;
@@ -236,14 +269,14 @@ export class LegacyView {
 
   private refreshControls(): void {
     const available = this.loaded && !!this.client?.bridge.available;
-    this.root.setAttribute('aria-busy', String(this.busy));
-    this.editor.disabled = this.busy;
-    for (const row of this.list.querySelectorAll('button')) row.disabled = this.busy || !available;
-    this.newEvent.disabled = this.busy || !available || this.events.length >= limits.events;
+    this.root.setAttribute('aria-busy', String(this.bridgeBusy));
+    this.editor.disabled = this.bridgeBusy;
+    for (const row of this.list.querySelectorAll('button')) row.disabled = this.bridgeBusy || !available;
+    this.newEvent.disabled = this.bridgeBusy || !available || this.events.length >= limits.events;
     this.add.disabled = (this.draft?.accounts.length ?? 0) >= limits.accounts;
-    this.save.disabled = this.busy || !available || this.conflicted || !this.dirty;
-    this.discard.disabled = this.busy || (!this.dirty && !this.conflicted) || !available;
-    this.remove.disabled = this.busy || !available || this.conflicted;
+    this.save.disabled = this.bridgeBusy || !available || this.conflicted || !this.dirty;
+    this.discard.disabled = this.bridgeBusy || (!this.dirty && !this.conflicted) || !available;
+    this.remove.disabled = this.bridgeBusy || !available || this.conflicted;
     this.remove.hidden = !this.draft?.id;
     element('legacy-footer').hidden = !this.draft;
     element('legacy-feedback').hidden = !this.status.textContent && this.retry.hidden;
@@ -289,35 +322,33 @@ export class LegacyView {
       audienceRow.className = 'legacy-audiences';
       const knownBy = document.createElement('span');
       knownBy.textContent = 'Known by';
-      const chips = document.createElement('div');
+      const chips = document.createElement('span');
       chips.className = 'legacy-chips';
-      const select = document.createElement('select');
-      select.setAttribute('aria-label', 'Add audience to account ' + (index + 1));
-      const update = () => {
-        chips.replaceChildren(...audiences.filter(audience => account.audienceIds.includes(audience.id)).map(audience => {
-          const chip = button(audience.title + ' ×', () => {
-            account.audienceIds = account.audienceIds.filter(id => id !== audience.id);
-            update();
+      const open = button('+ Audience', () => {
+        this.picker.open(account.audienceIds, open, ids => {
+          if (audienceFieldOrEmpty(ids) === audienceFieldOrEmpty(account.audienceIds)) return;
+          account.audienceIds = ids;
+          renderAudiences();
+          this.markDirty(true);
+        });
+      });
+      open.setAttribute('aria-label', 'Edit audiences for account ' + (index + 1));
+      const renderAudiences = () => {
+        chips.replaceChildren(...account.audienceIds.map(id => {
+          const label = isSpecific(id) ? this.recipientNames.get(id) || 'Unavailable character' :
+            audiences.find(audience => audience.id === id)?.title ?? id;
+          const chip = button(label + ' ×', () => {
+            account.audienceIds = account.audienceIds.filter(value => value !== id);
+            renderAudiences();
             this.markDirty(true);
-            select.focus();
+            open.focus();
           }, 'legacy-chip');
-          chip.setAttribute('aria-label', 'Remove ' + audience.title + ' from account ' + (index + 1));
+          chip.setAttribute('aria-label', 'Remove ' + label + ' from account ' + (index + 1));
           return chip;
         }));
-        const choices = audiences.filter(audience => !account.audienceIds.includes(audience.id));
-        select.replaceChildren(new Option('+ Audience', ''), ...choices.map(audience => new Option(audience.title, audience.id)));
       };
-      select.addEventListener('change', () => {
-        const selected = audiences.find(audience => audience.id === select.value)?.id;
-        if (!selected) return;
-        account.audienceIds = selected === 'everyone' || account.audienceIds.includes('everyone')
-          ? [selected]
-          : [...account.audienceIds, selected];
-        update();
-        this.markDirty(true);
-      });
-      update();
-      audienceRow.append(knownBy, chips, select);
+      renderAudiences();
+      audienceRow.append(knownBy, chips, open);
       card.append(head, text, audienceRow);
       return card;
     }));

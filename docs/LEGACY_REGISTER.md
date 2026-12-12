@@ -1,84 +1,164 @@
 # The Legacy Register
 
-Open **My Legacy** in the Living Past journal. Use **New event**, add a title and
-optionally describe what truly happened. Only the journal receives the title and
-private account. An event with no shared accounts remains private.
+In **My Legacy**, choose **New event**. Give the event a title and optionally
+describe what truly happened. Only your journal receives either field. An event
+without shared accounts stays private.
 
-Write each shared account as a single paragraph about your character. Each
-account needs at least one audience. **Everyone** stands alone. **The Companions**
-and **The Circle** can be combined. Membership in either grants the same account
-once. A character can hear multiple versions of an event. SkyrimNet receives
-those versions as accounts the speaker has heard and decides how to use them.
+Write each shared account as a single paragraph about your character. Open
+**Audience** beside the account to choose who knows this version. Search by
+label, browse categories, or use the suggestions from your active origins and
+bonds. Choose up to four audiences. **Everyone** stands alone. **Done** applies
+the choices to the draft, and **Cancel** leaves the draft as it was. Use **Save
+changes** to publish the event. A listener who matches several circles hears the
+account once. Different accounts about the same event can coexist.
 
-**Save changes** publishes the whole event after Skyrim acknowledges it. **Discard**
-reloads the last saved event. Closing the journal from its own controls or
-switching chapters asks before discarding edits. If the game rejects a save,
-the draft stays open. Use **Reconnect** after a lost response to reread the saved
-revision. If the register changed and the result cannot be confirmed, the
-journal keeps the draft visible and asks you to discard it before editing the
-new revision. A game load or external hide drops unsaved edits.
+**My family** and **My established bonds** follow your current Living Past
+family and bonds after SkyrimNet refreshes. **Specific characters** lets you
+select the opening target, eligible nearby actors or available actors from your
+established bonds. The journal binds the choice to the unique placed reference.
+An account can still be heard by that character after you remove their bond.
+A missing reference is shown as unavailable. You can remove the choice or keep
+it in the draft and save. Save the event again after restoring a missing plugin
+if its save-owned binding needs to be restored.
 
-The register allows 12 events, up to three accounts per event, a 96-byte title,
-a 2,048-byte private account, and up to 320 bytes per shared account. All shared
-account text together can use up to 3,840 UTF-8 bytes. Skyrim saves the register
-with its SKSE co-save. Save the game after editing. Older saves start with an
-empty register. First Echo qualification data remains separate.
+**Discard** reloads the last saved event. Closing or switching chapters asks
+before discarding unsaved edits. A rejected write leaves the draft open. After
+a lost response, use **Reconnect** to recover the saved revision. If the result
+cannot be identified, the journal retains the draft and asks you to discard it
+before editing the newer revision. A game load or external hide drops unsaved
+edits.
 
-## Install and verify in Skyrim
+The register supports 12 events, up to three accounts per event, a 96-byte title,
+a 2,048-byte private account, and 320 bytes per shared account. Shared account
+text across the register caps at 3,840 UTF-8 bytes. Skyrim stores everything in
+the matching SKSE co-save. Save in-game after editing. Existing Legacy Register
+events, title, private text, IDs and audiences remain readable. The next
+successful edit or deletion publishes the new shared snapshot. Keep the matching
+pre-update save and co-save if you need to roll back the mod.
 
-Install the production ZIP as a replacement in MO2. Disable the previous Living
-Past mod entry or use MO2's replace option so that the installed external bundle
-contains the single Legacy system-head submodule. Keep the prior mod and a
-matching advanced save and co-save available for rollback. Use the normal MO2
-launch and a disposable manual save for verification.
+## Audience definitions
 
-1. Open the journal with Insert. Check all four chapters. In My Legacy create a
-   private event and another event with one account for both factions, one for
-   the Circle alone, and one for Everyone. Use distinct marker words. Check
-   scrolling, Save, Discard, deletion confirmation and close. Close and reopen
-   the journal and confirm the saved state. Edit the shared text and delete the
-   event after the audience tests.
-2. On the active copy, check the direct section **Accounts you have heard about
-   the player** with read-only SkyrimNet MCP Dialogue previews. Resolve live
-   actor UUIDs and current faction membership first. For a speaker in both
-   factions, expect each account exactly once. For a speaker in neither, expect
-   the Everyone account. For NPC-to-NPC dialogue, the speaker is the recipient.
-   Check marker counts in the direct section and check that the private title
-   and truth are absent. Repeat after editing and deletion with normal context
-   refresh. Cache freshness can vary. A persistent mismatch after refresh is
-   a defect.
-3. Inspect the Thoughts system-head context, including warmup and hidden-player
-   exclusions. First Echo evidence covers native Thoughts payloads with the old
-   projection. Check the new section in a naturally occurring eligible NPC
-   Thoughts request when available. Named Thoughts previews can lack context
-   present in a native request. Use a request capture only with authorization.
-4. Save checkpoint A with active shared data. Load an older checkpoint B with
-   its matching SKSE co-save. Confirm the register is empty and the same eligible
-   dialogue speaker has no direct section after refresh. Reload A and confirm
-   the register and the same section return. Keep other SkyrimNet data and
-   caching settings as they were. Use this single A/B/A check for save isolation.
+Geography uses local and hold affiliations recorded by Skyrim factions. A
+visitor who enters a city gains no knowledge just by crossing its gate. Actors
+can remain affiliated while away. Faction membership can change through quests or
+mods. These definitions cover named populations unevenly. An actor can have a
+city tie and use a guild or military crime faction that gives them no matching
+hold tie. Sharing with both circles covers either. Family pack locations only
+suggest choices. They confer no knowledge.
 
-For local MCP discovery and read-only previews, use the
-[Echoes tooling procedures](research/echoes/tooling/procedures.md). No fixture,
-provider request or save-load automation is part of the production package.
+All factions below belong to Skyrim.esm unless marked otherwise.
 
-## Offline verification
+### Geographic
 
-The existing test, build and package validation commands cover the portable
-checks. The browser test takes a Playwright module path, Chromium executable and
-an optional output directory.
+| Circle | Faction |
+| --- | --- |
+| Whiterun local ties | `TownWhiterunFaction` |
+| Whiterun Hold ties | `CrimeFactionWhiterun` |
+| Riften local ties | `TownRiftenFaction` |
+| The Rift ties | `CrimeFactionRift` |
+| Windhelm local ties | `TownWindhelmFaction` |
+| Eastmarch ties | `CrimeFactionEastmarch` |
+| Solitude local ties | `TownSolitudeFaction` |
+| Haafingar ties | `CrimeFactionHaafingar` |
+| Markarth local ties | `TownMarkarthFaction` |
+| The Reach ties | `CrimeFactionReach` |
+| Morthal local ties | `TownMorthalFaction` |
+| Hjaalmarch ties | `CrimeFactionHjaalmarch` |
+| Dawnstar local ties | `TownDawnstarFaction` |
+| The Pale ties | `CrimeFactionPale` |
+| Falkreath local ties | `TownFalkreathFaction` |
+| Falkreath Hold ties | `CrimeFactionFalkreath` |
+| Winterhold local ties | `TownWinterholdFaction` |
+| Winterhold Hold ties | `CrimeFactionWinterhold` |
+| Riverwood local ties | `TownRiverwoodFaction` |
+| Rorikstead local ties | `TownRoriksteadFaction` |
+| Ivarstead local ties | `TownIvarsteadFaction` |
+| Dragon Bridge local ties | `TownDragonBridgeFaction` |
+| Shor’s Stone local ties | `TownShorsStoneFaction` |
+
+### Organizations
+
+| Circle | Faction |
+| --- | --- |
+| The Companions | `CompanionsFaction` |
+| The Circle | `CompanionsCircle` |
+| The Thieves Guild | `ThievesGuildFaction` |
+| College of Winterhold | `CollegeofWinterholdFaction` |
+| The Dark Brotherhood | `DarkBrotherhoodFaction` |
+| The Imperial Legion | `CWImperialFaction` |
+| The Stormcloaks | `CWSonsFaction` |
+| The Dawnguard | `DLC1HunterFaction` (Dawnguard.esm) |
+| The Volkihar clan | `DLC1VampireCrimeFaction` (Dawnguard.esm) |
+
+### Professions
+
+| Circle | Faction |
+| --- | --- |
+| Merchants and traders | `JobMerchantFaction` |
+| Innkeepers | `JobInnkeeperFaction` |
+| Guards | `IsGuardFaction` |
+| Bards | `JobBardFaction` |
+| Blacksmiths | `JobBlacksmithFaction` |
+
+The checked plugin records distinguish Ysolda (Whiterun city and hold), Faendal
+(Whiterun Hold and Riverwood), and Mjoll (Riften and the Rift). Alfhild
+Battle-Born has a Whiterun city tie while working on a farm. Adrianne and Lod
+carry smith and merchant factions, Sapphire carries the Thieves Guild faction,
+and Hadvar carries the Imperial Legion faction. Coverage depends on the active
+records and runtime ranks. A faction may include an actor serving multiple roles
+or omit a plausible member. For example, Hulda has rank −1 in both the
+innkeeper and merchant factions in the inspected NPC record. A character
+introduced by a mod needs the corresponding membership to qualify. The
+Dawnguard uses the hunter affiliation and the Volkihar circle uses the clan's
+crime affiliation. The optional factions require Dawnguard.esm.
+
+## Verification
+
+Run the repository tests and build, the Papyrus compiler, and the package
+validator. Test the journal in Chromium and render the speaker template with
+controlled inputs using the SkyrimNet DevKit.
 
 ```powershell
 node tests/legacy-visual-preview.mjs $playwrightModule $chromiumExe $evidenceDirectory
+node tests/legacy-prompt-preview.mjs $contentValidator $evidenceDirectory
 ```
 
-With a simulated bridge, opening the chapter uses one handshake and one list
-request. Opening an event uses one detail request. Saving uses a reset, one to
-four draft chunks and one commit acknowledgement. Deleting uses one request.
-Papyrus reads the register as one bounded list snapshot. The template makes at
-most four storage decorator reads and two faction checks, with only relevant
-factions checked. An inactive save makes one storage read on an eligible route.
-The added account body is capped at 3,948 UTF-8 bytes including bullet prefixes
-and line breaks, with a fixed heading and guidance above it. These are source
-bounds and browser observations. Native timings, persistence and cache behavior
-are checked in the game.
+The DevKit fixtures simulate the SkyrimNet decorators and exercise the speaker
+template's logic. They cover overlap, different versions, outsiders, current
+family and bond revisions, missing packages and bindings, stale or partial
+slots, maximum text and account count, and route exclusions.
+
+The bridge sends event details in two revision-checked replies. At the maximum
+field lengths, the private reply is 2,178 bytes and the shared reply is 3,059
+bytes. A complete save payload is at most 5,211 bytes, sent as UTF-8-safe echoed
+chunks of at most 1,024 bytes each. A full event list is at most 1,393 bytes. The
+shared snapshot contains at most 75 cells. It stores passages once and omits the
+title and truth. An eligible route for an empty save reads the Legacy revision
+once. The new format makes at most 15 storage decorator reads and tests up to
+37 distinct static faction predicates on an eligible render, with one query for
+each faction in use. The template checks family, bonds and specific-recipient
+markers only when an account uses that circle. The account body is capped at
+3,948 bytes including bullet prefixes and line breaks. These are source bounds.
+Local compiler and render timings do not establish native Skyrim performance.
+
+### In-game check
+
+Use the production ZIP in MO2 and load a disposable copy of a save containing
+previously saved Legacy Register events with its matching SKSE co-save.
+
+1. Open a previous event and confirm its title, text, ID and audience chips.
+   Add a departure account for family and Whiterun local ties, then a different
+   version for Whiterun Hold. Try the search, selection, Cancel, save and reopen
+   in Magelight. Check another chapter still reads normally.
+2. In the installed game, compare an eligible town member, an outside-town
+   hold member and a speaker outside the hold. Check one profession or
+   organization, Everyone, and a specific unique actor. A precise result
+   includes one copy of each eligible version and no title or private truth.
+   Verify the speaker remains the recipient in NPC-to-NPC dialogue. Check
+   changes to family and bonds after the normal SkyrimNet refresh.
+3. When available, inspect a naturally generated eligible NPC Thoughts request
+   for the same recipient rules. Keep request captures local. Named template
+   previews and browser mocks provide separate evidence.
+
+For read-only MCP discovery and context checks, see the
+[Echoes tooling procedures](research/echoes/tooling/procedures.md).

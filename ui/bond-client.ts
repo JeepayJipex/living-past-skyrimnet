@@ -40,7 +40,12 @@ function readBond(id: string, response: string): Bond {
 export class BondClient {
   readonly bridge: FamilyClient;
   relationshipsVersionSupported = false;
-  constructor(bridge: FamilyClient) { this.bridge = bridge; }
+  private readonly browse: (command: string) => Promise<string>;
+
+  constructor(bridge: FamilyClient, browse = (command: string) => bridge.request('J', command)) {
+    this.bridge = bridge;
+    this.browse = browse;
+  }
 
   async open(): Promise<string> {
     const version = Number(await this.bridge.request('O', 'bonds'));
@@ -56,23 +61,28 @@ export class BondClient {
     const result: BondSummary[] = [];
     let cursor = 0;
     do {
-      const [next, ...rows] = decodeFields(await this.bridge.request('J', 'L' + cursor), 33);
-      if (!/^(?:-1|\d{1,3})$/.test(next) || rows.length % 4) throw new Error('Invalid bond list.');
-      const previous = cursor;
-      cursor = Number(next);
-      if (cursor !== -1 && (cursor <= previous || cursor > 128)) throw new Error('Invalid bond cursor.');
-      const page: BondSummary[] = [];
-      for (let i = 0; i < rows.length; i += 4) {
-        page.push({ ...candidate(rows[i], rows[i + 1]), kind: bondKind(rows[i + 2]), nature: rows[i + 3] });
-      }
+      const { page, next } = await this.listPage(cursor);
+      cursor = next;
       result.push(...page);
       onPage?.(page, cursor);
     } while (cursor !== -1);
     return result;
   }
 
+  async listPage(cursor: number): Promise<{ page: BondSummary[]; next: number }> {
+    const [next, ...rows] = decodeFields(await this.browse('L' + cursor), 33);
+    if (!/^(?:-1|\d{1,3})$/.test(next) || rows.length % 4) throw new Error('Invalid bond list.');
+    const position = Number(next);
+    if (position !== -1 && (position <= cursor || position > 128)) throw new Error('Invalid bond cursor.');
+    const page: BondSummary[] = [];
+    for (let i = 0; i < rows.length; i += 4) {
+      page.push({ ...candidate(rows[i], rows[i + 1]), kind: bondKind(rows[i + 2]), nature: rows[i + 3] });
+    }
+    return { page, next: position };
+  }
+
   async discover() {
-    const [rawTargetState, id, name, rawNearbyState, ...rows] = decodeFields(await this.bridge.request('J', 'D'), 20);
+    const [rawTargetState, id, name, rawNearbyState, ...rows] = decodeFields(await this.browse('D'), 20);
     // Papyrus strings can retain the casing of an already interned value.
     const targetState = rawTargetState?.toLowerCase();
     if (targetState !== 'none' && targetState !== 'unstable' && targetState !== 'ready') {

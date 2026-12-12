@@ -307,12 +307,20 @@ Function RunLegacyEvent(String id, String arg, String session, Int requestBytes)
     If player && OwnsLegacySession(session)
         If command == "L" && value == ""
             result = LP_Legacy.List(player)
-        ElseIf command == "R"
-            result = LP_Legacy.Read(player, value)
+        ElseIf command == "R" || command == "A"
+            result = LP_Legacy.Read(player, value, command == "A")
+        ElseIf command == "G" && value == ""
+            result = LP_Legacy.AudienceContext(player)
+        ElseIf command == "Q" && value == ""
+            result = LP_Bonds.Discover(player, openingTarget)
+        ElseIf command == "T" && value != "" && value == (value as Int) as String
+            result = LP_Bonds.ListBonds(player, value as Int, True)
+        ElseIf command == "N"
+            result = LP_Legacy.RecipientLabel(value)
         ElseIf command == "B"
             legacyDraft = ""
             result = "S|"
-        ElseIf command == "D" && StringUtil.GetLength(legacyDraft) + StringUtil.GetLength(value) <= 3200
+        ElseIf command == "D" && StringUtil.GetLength(legacyDraft) + StringUtil.GetLength(value) <= 5211
             legacyDraft += value
             result = "S|" + value
         ElseIf command == "S" && value == ""

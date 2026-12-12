@@ -15,7 +15,8 @@
 {%- set legacyShared = papyrus_util("GetStringList", player.UUID, "LivingPast.Legacy.Shared" + legacySlot) -%}
 {%- if length(legacyShared) >= 3 and length(legacyShared) <= 75 and odd(length(legacyShared)) -%}
 {%- if at(legacyShared, 0) == to_string(legacyRevision) and at(legacyShared, 2) == to_string(length(legacyShared)) -%}
-{%- set legacyUsed = at(legacyShared, 1) -%}
+{#- Papyrus can reuse the casing of an interned identifier. Compare audience tokens case-insensitively. -#}
+{%- set legacyUsed = lower(at(legacyShared, 1)) -%}
 {%- set legacyMatches = "|" -%}
 {%- if replace(legacyUsed, "|everyone|", "") != legacyUsed -%}
 {%- set legacyMatches = "|everyone|" -%}
@@ -61,7 +62,7 @@
 {%- if papyrus_util("GetIntValue", npc.UUID, "LivingPast.Legacy.RecipientRevision" + legacySlot, 0) == legacyRevision -%}
 {%- set legacyPlugin = papyrus_util("GetStringValue", npc.UUID, "LivingPast.Legacy.RecipientPlugin" + legacySlot, "") -%}
 {%- if legacyPlugin != "" and is_plugin_loaded(replace(replace(legacyPlugin, "%20", " "), "%25", "%")) -%}
-{%- set legacySpecific = papyrus_util("GetStringValue", npc.UUID, "LivingPast.Legacy.Recipient" + legacySlot, "") -%}
+{%- set legacySpecific = lower(papyrus_util("GetStringValue", npc.UUID, "LivingPast.Legacy.Recipient" + legacySlot, "")) -%}
 {%- endif -%}
 {%- endif -%}
 {%- endif -%}
@@ -70,7 +71,7 @@
 {%- set legacyAccounts = "" -%}
 {%- for legacyIndex in range(length(legacyShared)) -%}
 {%- if legacyIndex >= 3 and odd(legacyIndex) -%}
-{%- set legacyAudience = at(legacyShared, legacyIndex) -%}
+{%- set legacyAudience = lower(at(legacyShared, legacyIndex)) -%}
 {%- set legacyPassage = at(legacyShared, legacyIndex + 1) -%}
 {%- set legacyAllowed = false -%}
 {%- if legacySpecific != "" -%}

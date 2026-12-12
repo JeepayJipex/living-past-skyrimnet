@@ -105,6 +105,14 @@ run('invalid-target', { context: { responseTarget: { UUID: 1 } } });
 run('private-only', { player: { 'LivingPast.Legacy.Shared1': shared([], '|') } });
 run('unstaged', { player: { 'LivingPast.Legacy.Shared1': ['4', allUsed, '3'] } });
 run('truncated', { player: { 'LivingPast.Legacy.Shared1': shared(sample).slice(0, -2) } });
+run('interned-audience-casing', {
+  factions: ['CompanionsFaction', 'CompanionsCircle'],
+  npc: unbound,
+  player: { 'LivingPast.Legacy.Shared1': shared([
+    ...account('Companions|Circle', 'legacy-overlap'),
+    ...account('Circle', 'legacy-circle'),
+  ], '|Companions|Circle|') },
+}, ['- legacy-overlap', '- legacy-circle']);
 run('untouched-v1', { player: { 'LivingPast.Legacy.Circles1': 0 } }, ['- old-marker']);
 run('family-and-bond-changed', {
   player: { 'LivingPast.Family.Revision': 5, 'LivingPast.Bond.Revision.687:Skyrim.esm': -2 },

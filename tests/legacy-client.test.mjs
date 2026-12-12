@@ -138,3 +138,17 @@ test('Papyrus storage writes use nonempty cells even for fresh slots and private
   assert.match(runtime, /If snapshot\[1\] == ""\s+snapshot\[1\] = "%00"[\s\S]+StringListCopy\(player, viewKey, snapshot\)/);
   assert.match(prompt, /at\(legacySnapshot, 1\) != "%00"/);
 });
+
+test('opens a saved event with the audience casing returned by Papyrus', async () => {
+  const fields = ['2', '2', 'Shared event', 'Private text',
+    'companions,circle', 'The player carried a lantern.',
+    'Circle', 'The player hid a lantern.',
+    'everyone', 'The player returned a lantern.'];
+  const event = await fixedReply(frameFields(fields)).read('2', 2);
+  assert.deepEqual(event.accounts.map(account => account.audienceIds), [
+    ['companions', 'circle'], ['circle'], ['everyone'],
+  ]);
+  assert.equal(decodeFields(eventPayload(2, event), 10)[6], 'circle');
+  fields[6] = 'Circle,circle';
+  await assert.rejects(fixedReply(frameFields(fields)).read('2', 2), /supported audience/);
+});

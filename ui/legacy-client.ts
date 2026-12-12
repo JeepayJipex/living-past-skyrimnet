@@ -103,8 +103,10 @@ export class LegacyClient {
       const [field, text] = rows.slice(index, index + 2);
       if (!field && !text) ended = true;
       else {
-        const ids = field.split(',');
-        if (ended || audienceField(ids) !== field) throw new Error('Invalid saved account.');
+        // Papyrus can reuse the spelling of an already interned identifier.
+        const normalized = field.toLowerCase();
+        const ids = normalized.split(',');
+        if (ended || audienceField(ids) !== normalized) throw new Error('Invalid saved account.');
         const audienceIds = audiences.filter(audience => ids.includes(audience.id)).map(audience => audience.id);
         accounts.push({ audienceIds, text });
       }

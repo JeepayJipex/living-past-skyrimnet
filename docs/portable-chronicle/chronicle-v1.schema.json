@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Living Past Portable Chronicle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "character",
+    "family",
+    "bonds",
+    "legacy"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 96
+    },
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "history",
+        "profile",
+        "profileEnabled"
+      ],
+      "properties": {
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "profile": {
+          "$ref": "#/$defs/history"
+        },
+        "profileEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "family": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/family"
+        }
+      ]
+    },
+    "bonds": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/bond"
+      }
+    },
+    "legacy": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "history": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "plugin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^|:\\\\/\\p{Cc}]+\\.(?:[eE][sS][mMpPlL])$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plugin",
+        "localFormId"
+      ],
+      "properties": {
+        "plugin": {
+          "$ref": "#/$defs/plugin"
+        },
+        "localFormId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777215
+        }
+      }
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packId",
+        "role",
+        "history",
+        "sharedPersonal"
+      ],
+      "properties": {
+        "packId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*\\.[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "sharedPersonal": {
+          "$ref": "#/$defs/history"
+        }
+      }
+    },
+    "bond": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor",
+        "kind",
+        "history"
+      ],
+      "properties": {
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "kind": {
+          "enum": [
+            "friend",
+            "mentor",
+            "rival",
+            "love",
+            "arms",
+            "colleague",
+            "family",
+            "enemy",
+            "custom"
+          ]
+        },
+        "nature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "custom"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "nature"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "nature"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "truth",
+        "accounts"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "truth": {
+          "$ref": "#/$defs/history"
+        },
+        "accounts": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/account"
+          }
+        }
+      }
+    },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "audienceIds"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "audienceIds": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/staticAudience"
+              },
+              {
+                "$ref": "#/$defs/specificAudience"
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "allOf": [
+            {
+              "if": {
+                "contains": {
+                  "const": "everyone"
+                }
+              },
+              "then": {
+                "maxItems": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "staticAudience": {
+      "enum": [
+        "everyone",
+        "companions",
+        "circle",
+        "family",
+        "bonds",
+        "whiterun-city",
+        "whiterun-hold",
+        "riften",
+        "rift",
+        "windhelm",
+        "eastmarch",
+        "solitude",
+        "haafingar",
+        "markarth",
+        "reach",
+        "morthal",
+        "hjaalmarch",
+        "dawnstar",
+        "pale",
+        "falkreath-town",
+        "falkreath-hold",
+        "winterhold-town",
+        "winterhold-hold",
+        "riverwood",
+        "rorikstead",
+        "ivarstead",
+        "dragon-bridge",
+        "shors-stone",
+        "thieves-guild",
+        "college",
+        "dark-brotherhood",
+        "imperial-legion",
+        "stormcloaks",
+        "dawnguard",
+        "volkihar",
+        "merchants",
+        "innkeepers",
+        "guards",
+        "bards",
+        "blacksmiths"
+      ]
+    },
+    "specificAudience": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 169,
+      "pattern": "^@[1-9][0-9]{0,7}:[^|:\\\\/\\p{Cc}]+\\.(?:[eE][sS][mMpPlL])$"
+    }
+  }
+}

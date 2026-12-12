@@ -14,15 +14,15 @@ Install the single **First Echo Qualification** ZIP in MO2 and enable it in plac
 node docs/research/echoes/first-echo/qualify.mjs --evidence-dir $scratch
 ```
 
-## Automated qualification
+## Optional full fixture lifecycle
 
-Once the operator confirms the authorized loaded session, the correct MO2 save directory, and safe generation settings, use:
+The full fixture lifecycle is retained for authorized engineering diagnostics. It is optional for this PR. Once the operator confirms the loaded test session, the save directory and safe generation settings, use the following command.
 
 ```powershell
 node docs/research/echoes/first-echo/qualify.mjs --evidence-dir $scratch --save-dir $saveDirectory --authorized-session
 ```
 
-The runner writes only named `FirstEchoQA_` checkpoints and fixture state in the authorized session. It verifies the baseline ESS/SKSE pair, copies it outside MO2, and proves that the clone loaded before seeding any account. It validates the active account list, revision and independent checkpoint token around every transition. It seeds, edits, attempts the stale revision, checks B and A, retracts, and verifies the retracted storage and named preview matrix after reload. A/B/A compares sibling checkpoints of the advanced playthrough. Independent playthrough isolation requires a separate authorized test.
+The runner writes only named `FirstEchoQA_` checkpoints and fixture state in the authorized session. It verifies the baseline ESS/SKSE pair, copies it outside MO2, and proves that the clone loaded before seeding any account. It validates the active account list, revision and independent checkpoint token around every transition. It seeds, edits, attempts the stale revision, checks B and A, retracts, and verifies the retracted storage and named preview matrix after reload. A/B/A compares sibling checkpoints of the advanced playthrough.
 
 The runner writes each requested checkpoint to its private report for the operator. New files and observed StorageUtil state establish the transition. A save or load failure requires reconciliation before retrying. When Skyrim ignores a staged file, create a fresh manual slot in its Save menu and load it from the Load menu. Verify the exact name in the game load log, pair the ESS and SKSE files and back them up before mutating the fixture. Ask the player for this action only when the operator cannot perform it.
 
@@ -40,6 +40,10 @@ The JSON report retains marker counts, timing, preview size, and control outcome
 All payloads must exclude `HiddenLantern43` and `HiddenLantern53`. Use the same actor/target combinations across lifecycle phases. Capture checks before actors say any fixture marker aloud so event history cannot confound the source check. Route metadata and prompt previews are distinct from an actual generated request. For approved trace evidence, correlate the local request logs and count markers in the complete payload. Score narrative behavior separately. A character can share an account in play. Prior conversations and derived memories may persist after retraction.
 
 For the explicitly authorized native Thoughts trace, the qualification quest adds `FirstEchoFixtureThought(target, expectedRevision)`. Use target 0, 1 or 2 for A, B or C. The operation makes a real provider request when SkyrimNet accepts it. Match `FirstEchoThoughtProbeA/B/C` in the local request logs and count the six fixture markers in that payload. Restart with the latest qualification archive before using this command.
+
+## Deferred My Legacy projection check
+
+The active/inactive A/B/A check was not executed and is non-blocking for this inert prototype by maintainer decision. During authorized My Legacy advanced-save validation, load A with one published account, load an earlier matching save/co-save B with none, then return to A. Use one eligible speaker and the same supported Dialogue preview. After normal context refresh, verify present, absent, present for the active Living Past state and its direct prompt section independently. Exclude dialogue history, native memories and other prompt sections from the projection comparison. The accepted limitation concerns transient staleness. Investigate persistent mismatches after refresh. Writer-lock recovery remains a separate requirement before player-owned editing.
 
 ## Prepare the qualification ZIP
 

@@ -10,10 +10,10 @@ class Element {
   fire(name) { this.listeners[name]?.(); }
 }
 function setup() {
-  const elements = Object.fromEntries(['status','bridge-wait','bridge-message','discard-confirmation','discard-cancel','discard-accept','family-open','personal-open','bonds-open','close'].map(id => [id, new Element()]));
-  const document = {visibilityState: 'visible', listeners: {}, querySelectorAll: () => [], querySelector: id => elements[id.slice(1)], addEventListener(name, callback) { this.listeners[name] = callback; }};
+  const elements = Object.fromEntries(['status','bridge-wait','bridge-message','discard-confirmation','discard-cancel','discard-accept','family-open','personal-open','bonds-open','legacy-open','close'].map(id => [id, new Element()]));
+  const document = {body: new Element(), visibilityState: 'visible', listeners: {}, querySelectorAll: () => [], querySelector: id => elements[id.slice(1)], addEventListener(name, callback) { this.listeners[name] = callback; }};
   const calls = []; const timers = []; let markDirty;
-  let family, bonds;
+  let family, bonds, legacy, markLegacyDirty;
   class FamilyView {
     bridgeBusy = false;
     constructor(discard, mark) { family = this; markDirty = mark; }
@@ -29,10 +29,17 @@ function setup() {
     close() {}
     receive(frame) { calls.push(['bonds-receive',frame]); this.bridgeBusy = false; }
   }
+  class LegacyView {
+    bridgeBusy = false;
+    constructor(mark) { legacy = this; markLegacyDirty = mark; }
+    open() { calls.push(['legacy-open']); }
+    close() {}
+    receive(frame) { calls.push(['legacy-receive', frame]); this.bridgeBusy = false; }
+  }
   const window = {magelight: {send(...args) { calls.push(['send',...args]); }}};
   const source = readFileSync(new URL('../ui/main.ts', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm,'').replace(/declare global \{[^\n]+\}\s*/,'');
-  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, BondView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
-  return {elements, document, window, calls, timers, family, bonds, markDirty: value => markDirty(value)};
+  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, BondView, LegacyView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
+  return {elements, document, window, calls, timers, family, bonds, legacy, markLegacyDirty, markDirty: value => markDirty(value)};
 }
 test('waits for the bridge and opens families after the ready callback', () => {
   const view = setup(); assert.deepEqual(view.calls, []);
@@ -86,4 +93,24 @@ test('chapter handoff waits for outstanding replies in both directions', () => {
   assert.deepEqual(view.calls.at(-1), ['bonds-receive', 'bond acknowledgement']);
   view.elements['personal-open'].fire('click');
   assert.deepEqual(view.calls.at(-1), ['open', 'personal']);
+});
+
+test('Legacy protects chapter navigation and ignores late replies after a chapter switch', () => {
+  const view = setup();
+  view.window.lpBridgeReady();
+  view.elements['legacy-open'].fire('click');
+  assert.deepEqual(view.calls.at(-1), ['legacy-open']);
+  view.legacy.bridgeBusy = true;
+  view.elements['family-open'].fire('click');
+  assert.deepEqual(view.calls.at(-1), ['legacy-open']);
+  view.window.lpReceive('legacy acknowledgement');
+  assert.deepEqual(view.calls.at(-1), ['legacy-receive', 'legacy acknowledgement']);
+  view.markLegacyDirty(true);
+  view.elements['family-open'].fire('click');
+  assert.equal(view.elements['discard-confirmation'].hidden, false);
+  view.elements['discard-cancel'].fire('click');
+  assert.deepEqual(view.calls.at(-1), ['legacy-receive', 'legacy acknowledgement']);
+  view.elements['family-open'].fire('click');
+  view.elements['discard-accept'].fire('click');
+  assert.deepEqual(view.calls.at(-1), ['open', 'families']);
 });

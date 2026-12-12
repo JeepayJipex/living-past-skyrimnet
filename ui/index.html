@@ -19,14 +19,57 @@
               My Family
             </button>
             <button id="bonds-open" type="button">My Bonds</button>
+            <button id="legacy-open" type="button">My Legacy</button>
           </nav>
           <span id="status" class="status" role="status">Opening chronicle</span
           ><button id="close" class="secondary" type="button">Close</button>
         </header>
-        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button><button class="chapter" id="chapter-bonds" type="button"><span class="chapter-art bonds-art"></span><span class="chapter-copy"><small>CHAPTER III</small><strong>Bonds of the Past</strong><span>Old friends, rivals and the memories you share.</span><em>Open your bonds <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
+        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button><button class="chapter" id="chapter-bonds" type="button"><span class="chapter-art bonds-art"></span><span class="chapter-copy"><small>CHAPTER III</small><strong>Bonds of the Past</strong><span>Old friends, rivals and the memories you share.</span><em>Open your bonds <b>→</b></em></span></button><button class="chapter" id="chapter-legacy" type="button"><span class="chapter-art legacy-art"></span><span class="chapter-copy"><small>CHAPTER IV</small><strong>Echoes Across Skyrim</strong><span>Past events and the accounts people have heard.</span><em>Open My Legacy <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
           <section id="bridge-wait" hidden>
             <h2>Living Past</h2>
             <p id="bridge-message" role="status">Connecting to Skyrim…</p>
+          </section>
+          <section id="legacy-panel" aria-labelledby="legacy-chapter" hidden>
+            <aside class="family-sidebar legacy-sidebar">
+              <p class="eyebrow">Chapter IV</p>
+              <h2 id="legacy-chapter">My past events</h2>
+              <div id="legacy-entries"></div>
+              <button id="legacy-new" class="secondary" type="button">+ New event</button>
+              <p class="sidebar-footer">Your chronicle · Current save</p>
+            </aside>
+            <div class="legacy-content">
+              <div id="legacy-scroll">
+                <p class="eyebrow">Echoes Across Skyrim</p>
+                <section id="legacy-intro">
+                  <h2>My Legacy</h2>
+                  <p id="legacy-intro-copy"></p>
+                </section>
+                <fieldset id="legacy-editor" hidden>
+                  <h2 id="legacy-heading" tabindex="-1"></h2>
+                  <label for="legacy-title">Event title</label>
+                  <input id="legacy-title" type="text" />
+                  <div class="legacy-private-label">
+                    <label for="legacy-truth">What truly happened</label>
+                    <span>Private · optional</span>
+                  </div>
+                  <textarea id="legacy-truth" rows="3" aria-describedby="legacy-truth-hint"></textarea>
+                  <p id="legacy-truth-hint" class="hint">Only your journal holds this account.</p>
+                  <h3>What the world knows</h3>
+                  <p class="hint">Write each account as a single paragraph about your character that can be understood on its own.</p>
+                  <div id="legacy-accounts"></div>
+                  <button id="legacy-add" class="secondary" type="button">+ Add account</button>
+                </fieldset>
+              </div>
+              <div id="legacy-feedback" class="legacy-feedback" hidden>
+                <p id="legacy-status" class="feedback" role="status"></p>
+                <button id="legacy-retry" class="secondary" type="button" hidden>Reconnect</button>
+              </div>
+              <div id="legacy-footer" hidden>
+                <button id="legacy-delete" class="secondary" type="button">Delete event</button>
+                <button id="legacy-discard" class="secondary" type="button">Discard</button>
+                <button id="legacy-save" type="button">Save changes</button>
+              </div>
+            </div>
           </section>
           <section id="bonds-panel" class="family-layout bonds-layout" aria-labelledby="bonds-chapter" hidden>
             <aside class="family-sidebar bonds-sidebar">
@@ -202,6 +245,7 @@
                   <div id="family-loading" class="register-loading" hidden>
                     <p id="family-progress-text" role="status">Loading the register…</p>
                     <progress id="family-progress" aria-label="Family register loading progress"></progress>
+                    <span class="register-indexing-track" aria-hidden="true"></span>
                     <div id="family-skeleton" class="journal-skeleton skeleton-cards" aria-hidden="true">
                       <span></span><span></span><span></span><span></span>
                     </div>

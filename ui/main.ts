@@ -1,6 +1,7 @@
 import './style.css';
 import { FamilyView } from './family-view';
 import { BondView } from './bond-view';
+import { LegacyView } from './legacy-view';
 
 declare global { interface Window { magelight?: { send(channel: string, payload: string): void }; lpReceive?: (payload: string) => void; lpGameLoaded?: () => void; lpBridgeReady?: () => void; lpBridgePending?: () => void } }
 const status = document.querySelector<HTMLElement>('#status')!;
@@ -11,7 +12,8 @@ const cancel = document.querySelector<HTMLButtonElement>('#discard-cancel')!;
 const accept = document.querySelector<HTMLButtonElement>('#discard-accept')!;
 let familyDirty = false;
 let bondDirty = false;
-const dirty = () => familyDirty || bondDirty;
+let legacyDirty = false;
+const dirty = () => familyDirty || bondDirty || legacyDirty;
 const updateStatus = () => { if (ready) status.textContent = dirty() ? 'Unsaved changes' : 'Your journal'; };
 let ready = false;
 let connectionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -28,7 +30,7 @@ function waitForBridge(initializing = false): void {
   }, initializing ? 65000 : 10000);
 }
 let pending: (() => void) | undefined;
-let mode: 'families' | 'personal' | 'bonds' = 'families';
+let mode: 'families' | 'personal' | 'bonds' | 'legacy' = 'families';
 let returnFocus: HTMLElement | undefined;
 const home = document.querySelector<HTMLElement>('#journal-home');
 let onHome = !!home;
@@ -42,7 +44,13 @@ function resetHomeSummary(): void {
 function loadHome(): void { if (home && ready) { resetHomeSummary(); void view.openHome(); } }
 function showHome(): void {
   if (!canLeaveChapter()) return;
+  if (legacyDirty) { confirmDiscard(goHome); return; }
+  goHome();
+}
+function goHome(): void {
   onHome = true;
+  legacy.close();
+  document.body.classList.remove('legacy-active');
   bridgeWait.hidden = true;
   bonds.close(true);
   view.close(true, true);
@@ -85,19 +93,29 @@ const bonds = new BondView(view.writing, value => {
   bondDirty = value;
   updateStatus();
 }, confirm);
+const legacy = new LegacyView(value => {
+  legacyDirty = value;
+  updateStatus();
+}, confirm);
+
 function canLeaveChapter(): boolean {
-  if (!view.bridgeBusy && !bonds.bridgeBusy) return true;
+  if (!view.bridgeBusy && !bonds.bridgeBusy && !legacy.bridgeBusy) return true;
   status.textContent = 'Finishing a journal request. Try again in a moment.';
   return false;
 }
 function openSection(): void {
   updateStatus();
   if (mode === 'bonds') void bonds.open();
+  else if (mode === 'legacy') void legacy.open();
   else void view.open(mode);
 }
 cancel.addEventListener('click', dismiss);
 accept.addEventListener('click', () => { const action = pending; dismiss(); action?.(); });
-window.lpReceive = frame => { if (mode === 'bonds' && !onHome) bonds.receive(frame); else view.receive(frame); };
+window.lpReceive = frame => {
+  if (mode === 'bonds' && !onHome) bonds.receive(frame);
+  else if (mode === 'legacy' && !onHome) legacy.receive(frame);
+  else view.receive(frame);
+};
 window.lpBridgePending = () => { if (!ready) waitForBridge(true); };
 window.lpBridgeReady = () => {
   if (ready) return;
@@ -109,34 +127,42 @@ window.lpGameLoaded = () => {
   ready = false;
   dismiss();
   bonds.close();
+  legacy.close();
   view.close();
   view.invalidateCatalog();
   waitForBridge();
 };
-const sections = [['family-open', 'families'], ['personal-open', 'personal'], ['bonds-open', 'bonds']] as const;
+const sections = [['family-open', 'families'], ['personal-open', 'personal'], ['bonds-open', 'bonds'], ['legacy-open', 'legacy']] as const;
 for (const [id, target] of sections) {
   document.querySelector<HTMLButtonElement>('#' + id)?.addEventListener('click', () => {
-    if (!canLeaveChapter() || (!onHome && mode === 'bonds' && target === 'bonds' && ready)) return;
-    if (target === 'bonds') view.close(true, true);
-    else bonds.close(true);
+    if (!canLeaveChapter() || (!onHome && mode === target && (target === 'bonds' || target === 'legacy') && ready)) return;
+    if (legacyDirty) confirmDiscard(activate);
+    else activate();
+  });
+  function activate(): void {
+    if (target === 'bonds' || target === 'legacy') view.close(true, true);
+    if (target !== 'bonds') bonds.close(true);
+    if (target !== 'legacy') legacy.close();
     mode = target;
     onHome = false;
+    document.body.classList.toggle('legacy-active', target === 'legacy');
     if (home) { home.hidden = true; document.body.classList.remove('home-active'); }
     for (const [buttonId, section] of sections) document.querySelector('#' + buttonId)?.classList.toggle('active', target === section);
     if (ready) openSection();
     else bridgeWait.hidden = false;
-  });
+  }
 }
 document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', () => {
   if (!canLeaveChapter()) return;
   confirmDiscard(() => {
     bonds.close();
+    legacy.close();
     view.close();
     window.magelight?.send('lpClose', 'close');
   });
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { if (home) resetHomeSummary(); clearTimeout(connectionTimer); dismiss(); bonds.close(); view.close(); }
+  if (document.visibilityState === 'hidden') { if (home) resetHomeSummary(); clearTimeout(connectionTimer); dismiss(); bonds.close(); legacy.close(); view.close(); }
   else if (ready) { if (onHome) loadHome(); else openSection(); }
   else waitForBridge();
 });
@@ -155,6 +181,7 @@ for (const familyTabs of document.querySelectorAll<HTMLElement>('.section-tabs')
 document.querySelector('#chapter-character')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#personal-open')!.click());
 document.querySelector('#chapter-family')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#family-open')!.click());
 document.querySelector('#chapter-bonds')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#bonds-open')!.click());
+document.querySelector('#chapter-legacy')?.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#legacy-open')!.click());
 document.querySelector('.brand')?.addEventListener('click', showHome);
 
 document.addEventListener('keydown', event => {

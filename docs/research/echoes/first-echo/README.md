@@ -1,5 +1,7 @@
 # First Echo
 
+This is the historical qualification prototype. To reproduce its run, check out commit "4bbfbcb80ce9238fa0b76d25eee4f8bb70623e51" in a separate worktree. The current production package uses the Legacy Register and leaves First Echo save data in place.
+
 First Echo stores one event per save, with one account for `CompanionsFaction` and another for `CompanionsCircle`. A member of both hears only the Circle account. The prototype uses current faction membership. It does not record who heard the account. The accounts are capped at 320 UTF-8 bytes each and take one line each. Optional private source text has the same limit and lives in a separate save-owned field.
 
 ## State and projection

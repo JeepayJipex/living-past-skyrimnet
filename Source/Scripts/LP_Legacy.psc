@@ -15,7 +15,7 @@ EndFunction
 
 String[] Function Snapshot(Actor player, Int revision) Global
     If revision == 0
-        Return new String[109]
+        Return Utility.CreateStringArray(109, "%00")
     ElseIf revision < 0
         Return None
     EndIf
@@ -26,7 +26,31 @@ String[] Function Snapshot(Actor player, Int revision) Global
     Return None
 EndFunction
 
+; PapyrusUtil StringListCopy can dereference a null VM string. Use an explicit
+; nonempty representation for every unused cell. Encode escapes literal percent.
+String Function EncodeCell(String value) Global
+    If value == ""
+        Return "%00"
+    EndIf
+    Return LP_FamilyState.Encode(value)
+EndFunction
+
+String Function DecodeCell(String value) Global
+    If value == "%00"
+        Return ""
+    EndIf
+    Return LP_FamilyState.Decode(value)
+EndFunction
+
+Bool Function ValidId(String value, Int revision) Global
+    Int id = value as Int
+    Return id > 0 && id <= revision && value == id as String
+EndFunction
+
 Int Function Find(String[] rows, String eventId) Global
+    If eventId == ""
+        eventId = "%00"
+    EndIf
     Int row = 1
     While row < rows.Length
         If rows[row] == eventId
@@ -41,7 +65,7 @@ Int Function AccountCount(String[] rows, Int row) Global
     Int count = 0
     Int account = row + 3
     While account < row + 9
-        If rows[account] != ""
+        If rows[account] != "%00"
             count += 1
         EndIf
         account += 2
@@ -58,8 +82,8 @@ String Function List(Actor player) Global
     String value = Field(revision as String)
     Int row = 1
     While row < rows.Length
-        If rows[row] != ""
-            value += Field(rows[row]) + Field(LP_FamilyState.Decode(rows[row + 1])) + Field(AccountCount(rows, row) as String)
+        If rows[row] != "%00"
+            value += Field(rows[row]) + Field(DecodeCell(rows[row + 1])) + Field(AccountCount(rows, row) as String)
         EndIf
         row += 9
     EndWhile
@@ -68,15 +92,18 @@ EndFunction
 
 String Function Read(Actor player, String eventId) Global
     Int revision = StorageUtil.GetIntValue(player, RevisionKey(), 0)
+    If !ValidId(eventId, revision)
+        Return "E|This event could not be read. Reconnect to refresh the register."
+    EndIf
     String[] rows = Snapshot(player, revision)
     Int row = Find(rows, eventId)
-    If eventId == "" || row < 0
+    If row < 0
         Return "E|This event could not be read. Reconnect to refresh the register."
     EndIf
     String value = Field(revision as String) + Field(rows[row])
     Int index = 1
     While index < 9
-        value += Field(LP_FamilyState.Decode(rows[row + index]))
+        value += Field(DecodeCell(rows[row + index]))
         index += 1
     EndWhile
     Return "S|" + value
@@ -214,15 +241,18 @@ String Function Commit(Actor player, String payload, Bool deleting, LP_S0_Player
         Return "E|The saved register could not be read."
     EndIf
     String eventId = values[1]
+    If (eventId != "" || deleting) && !ValidId(eventId, previous)
+        Return "E|Invalid event ID."
+    EndIf
     Int revision = previous + 1
     Int row = Find(rows, eventId)
-    If row < 0 || (deleting && eventId == "")
+    If row < 0
         Return "E|This event is no longer available or the register is full."
     EndIf
     If deleting
         Int i = 0
         While i < 9
-            rows[row + i] = ""
+            rows[row + i] = "%00"
             i += 1
         EndWhile
     Else
@@ -235,7 +265,7 @@ String Function Commit(Actor player, String payload, Bool deleting, LP_S0_Player
         rows[row] = eventId
         Int i = 1
         While i < 9
-            rows[row + i] = LP_FamilyState.Encode(values[i + 1])
+            rows[row + i] = EncodeCell(values[i + 1])
             i += 1
         EndWhile
     EndIf
@@ -262,12 +292,12 @@ String Function Stage(Actor player, String[] rows, Int revision, LP_S0_PlayerAli
     Int total = 0
     Int row = 1
     While row < rows.Length
-        If rows[row] != ""
+        If rows[row] != "%00"
             Int account = row + 3
             While account < row + 9
                 String audience = rows[account]
-                If audience != ""
-                    String passage = LP_FamilyState.Decode(rows[account + 1])
+                If audience != "%00"
+                    String passage = DecodeCell(rows[account + 1])
                     total += StringUtil.GetLength(passage)
                     If total > 3840
                         Return "Shared accounts exceed 3,840 UTF-8 bytes. Shorten or remove an account."
@@ -314,6 +344,9 @@ String Function Stage(Actor player, String[] rows, Int revision, LP_S0_PlayerAli
         snapshot[1] = views[0]
         If view > 0
             snapshot[1] = snapshot[1] + views[view]
+        EndIf
+        If snapshot[1] == ""
+            snapshot[1] = "%00"
         EndIf
         String viewKey = Key("View" + view + ".", revision)
         If !journal.OwnsLegacySession(session) || !StorageUtil.StringListCopy(player, viewKey, snapshot)

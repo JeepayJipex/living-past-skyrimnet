@@ -15,7 +15,7 @@
 {% if odd(legacyAudiences) and is_in_faction(npc.UUID, "CompanionsFaction") %}{% set legacyView = 1 %}{% endif %}
 {% if legacyAudiences >= 2 and is_in_faction(npc.UUID, "CompanionsCircle") %}{% set legacyView = legacyView + 2 %}{% endif %}
 {% set legacySnapshot = papyrus_util("GetStringList", player.UUID, "LivingPast.Legacy.View" + to_string(legacyView) + "." + legacySlot) %}
-{% if length(legacySnapshot) == 2 and at(legacySnapshot, 0) == to_string(legacyRevision) %}
+{% if length(legacySnapshot) == 2 and at(legacySnapshot, 0) == to_string(legacyRevision) and at(legacySnapshot, 1) != "%00" %}
 {% set legacyAccounts = replace(replace(replace(at(legacySnapshot, 1), "%20", " "), "%0A", "\n"), "%25", "%") %}
 {% if length(legacyAccounts) > 0 and length(legacyAccounts) <= 3948 and legacyRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", -1) %}
 ## Accounts you have heard about the player

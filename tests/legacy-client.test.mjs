@@ -127,3 +127,14 @@ test('production source separates the serialized writer, selector and recipient 
   assert.match(prompt, /length\(legacySnapshot\) == 2[\s\S]+at\(legacySnapshot, 0\) == to_string\(legacyRevision\)[\s\S]+legacyRevision == papyrus_util/);
   assert.match(prompt, /not exists\("stealthHiddenPlayer"\)[\s\S]+suppress_host_persona/);
 });
+
+test('Papyrus storage writes use nonempty cells even for fresh slots and private-only events', () => {
+  const runtime = readFileSync(new URL('../Source/Scripts/LP_Legacy.psc', import.meta.url), 'utf8');
+  const prompt = readFileSync(new URL('../content/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_legacy.prompt', import.meta.url), 'utf8');
+  assert.match(runtime, /Utility\.CreateStringArray\(109, "%00"\)/);
+  assert.match(runtime, /If value == ""\s+Return "%00"/);
+  assert.match(runtime, /rows\[row \+ i\] = "%00"/);
+  assert.match(runtime, /rows\[row \+ i\] = EncodeCell\(values\[i \+ 1\]\)/);
+  assert.match(runtime, /If snapshot\[1\] == ""\s+snapshot\[1\] = "%00"[\s\S]+StringListCopy\(player, viewKey, snapshot\)/);
+  assert.match(prompt, /at\(legacySnapshot, 1\) != "%00"/);
+});

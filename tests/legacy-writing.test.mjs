@@ -42,6 +42,18 @@ test('rejects malformed, truncated and out-of-contract responses', () => {
   }
 });
 
+test('accepts one complete JSON fence and still validates its contents and wire size', () => {
+  const block = '```json\n' + raw(sample) + '\n```';
+  assert.deepEqual(parseLegacyProposals(block, 3), [sample]);
+  assert.deepEqual(parseLegacyProposals(' \r\n' + block.replaceAll('\n', '\r\n') + '\t', 3), [sample]);
+  for (const invalid of ['Here is the result:\n' + block, block + '\nDone.', block + '\n' + block,
+    block.slice(0, -3), block.replace('json', 'text'), block.replace('}]}', '}]} { }')]) {
+    assert.throws(() => parseLegacyProposals(invalid, 3), /invalid JSON/);
+  }
+  assert.throws(() => parseLegacyProposals(block.replace('"family"', '"missing"'), 3), /unsupported audience/);
+  assert.throws(() => parseLegacyProposals(block + ' '.repeat(4096), 3), /4,096/);
+});
+
 test('three maximal accounts fit with ordinary JSON escaping and oversized wire data fails', () => {
   const audienceIds = audiences.filter(({ id }) => id !== 'everyone').map(({ id }) => id)
     .sort((left, right) => right.length - left.length).slice(0, 4);

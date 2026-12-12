@@ -55,6 +55,7 @@ assert.match(legacy, /Keep the argument private/);
 assert.match(legacy, /A public rumor/);
 assert.match(legacy, /Whiterun local ties/);
 assert.match(legacy, /Suggested circle IDs: \["family","whiterun-city","whiterun-hold","bonds"\]/);
+assert.match(legacy, /no Markdown fences or surrounding text/);
 assert.match(legacy, /at most 320 UTF-8 bytes/);
 assert.doesNotMatch(legacy, /Skyrim\.esm|under 600 characters|Writing field|Already written/);
 assert.equal(legacy.split(/\r?\n/).filter(line => line === '[ end user ]').length, 1);

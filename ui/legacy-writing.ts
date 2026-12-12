@@ -36,7 +36,9 @@ function fields(value: unknown, keys: string[]): value is Record<string, unknown
 export function parseLegacyProposals(raw: string, capacity: number): Account[] {
   if (bytes(raw) > responseLimit) throw new Error('The Scribe response exceeds 4,096 UTF-8 bytes.');
   let response: unknown;
-  try { response = JSON.parse(raw); }
+  // Some models put a complete JSON document in a Markdown code fence.
+  const fenced = /^[ \t\r\n]*```json[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t\r\n]*$/i.exec(raw);
+  try { response = JSON.parse(fenced ? fenced[1] : raw); }
   catch { throw new Error('The Scribe returned incomplete or invalid JSON.'); }
   if (!fields(response, ['accounts']) || !Array.isArray(response.accounts) ||
       !response.accounts.length || response.accounts.length > Math.min(limits.accounts, capacity)) {

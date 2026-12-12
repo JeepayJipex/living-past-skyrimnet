@@ -73,7 +73,10 @@ function fixture() {
         delay = mode === 'late' ? 1000 : 280;
         if (mode === 'timeout') return;
         if (mode === 'error') { status = 'E'; reply = 'The configured model is unavailable.'; }
-        else reply = mode === 'bad-json' ? '{"accounts":[' : JSON.stringify({ accounts: accounts.slice(0, context.capacity) });
+        else {
+          const proposals = JSON.stringify({ accounts: accounts.slice(0, context.capacity) });
+          reply = mode === 'bad-json' ? '{"accounts":[' : mode === 'fenced' ? '```json\n' + proposals + '\n```' : proposals;
+        }
       }
       if (op === 'E') {
         const command = arg[0];
@@ -159,6 +162,7 @@ async function verifyScribe(browser, width, height) {
   await dialog.getByText(truth, { exact: true }).waitFor();
   await notes.fill('Keep the rumor believable and local.');
   assert.equal(await count(), 0);
+  await setMode('fenced');
   await generate.click();
   await status.getByText('The Scribe is preparing proposals…').waitFor();
   assert.equal(await page.locator('#legacy-save').isDisabled(), true);

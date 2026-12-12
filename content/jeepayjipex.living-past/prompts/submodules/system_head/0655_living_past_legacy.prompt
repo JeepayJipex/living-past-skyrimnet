@@ -1,0 +1,31 @@
+{# Speaker dialogue and NPC Thoughts. Warmup and player thoughts use stable_split. #}
+{% set legacyDialogue = render_mode == "full" and default(task_at_end, false) %}
+{% set legacyThoughts = render_mode == "thoughts" and not default(stable_split, false) and exists("promptForThoughts") %}
+{% if (legacyDialogue or legacyThoughts) and not exists("stealthHiddenPlayer") and not default(suppress_host_persona, false) %}
+{% if exists("npc") and existsIn(npc, "UUID") and exists("player") and existsIn(player, "UUID") %}
+{% if npc.UUID != 0 and player.UUID != 0 and npc.UUID != player.UUID and not is_player(npc.UUID) %}
+{% if legacyThoughts or (exists("responseTarget") and responseTarget and existsIn(responseTarget, "UUID") and responseTarget.UUID != 0 and responseTarget.UUID != npc.UUID) %}
+{% set legacyRevision = papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", 0) %}
+{% if legacyRevision > 0 %}
+{% set legacySlot = "2" %}
+{% if odd(legacyRevision) %}{% set legacySlot = "1" %}{% endif %}
+{% set legacyAudiences = papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Audiences" + legacySlot, -1) %}
+{% if legacyAudiences >= 0 and legacyAudiences <= 3 %}
+{% set legacyView = 0 %}
+{% if odd(legacyAudiences) and is_in_faction(npc.UUID, "CompanionsFaction") %}{% set legacyView = 1 %}{% endif %}
+{% if legacyAudiences >= 2 and is_in_faction(npc.UUID, "CompanionsCircle") %}{% set legacyView = legacyView + 2 %}{% endif %}
+{% set legacySnapshot = papyrus_util("GetStringList", player.UUID, "LivingPast.Legacy.View" + to_string(legacyView) + "." + legacySlot) %}
+{% if length(legacySnapshot) == 2 and at(legacySnapshot, 0) == to_string(legacyRevision) %}
+{% set legacyAccounts = replace(replace(replace(at(legacySnapshot, 1), "%20", " "), "%0A", "\n"), "%25", "%") %}
+{% if length(legacyAccounts) > 0 and length(legacyAccounts) <= 3948 and legacyRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", -1) %}
+## Accounts you have heard about the player
+These are accounts you have heard. Different versions can coexist.
+{{ replace(replace(legacyAccounts, "[", "("), "]", ")") }}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}

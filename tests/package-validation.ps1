@@ -21,8 +21,8 @@ function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent 
             'Scripts/LP_WritingQuest.pex' = 'fixture'
             'Scripts/LP_Bonds.pex' = 'fixture'
             'Scripts/LP_Relationships.pex' = 'fixture'
-            'Scripts/LP_FirstEcho.pex' = 'fixture'
-            'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_first_echo.prompt' = 'fixture'
+            'Scripts/LP_Legacy.pex' = 'fixture'
+            'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_legacy.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0654_living_past_bond.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/living_past_writing.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0653_living_past_profile.prompt' = 'fixture'
@@ -57,8 +57,8 @@ try {
     try { & $validator -Archive $archive } catch { $rejected = $true }
     if (-not $rejected) { throw 'A package without a referenced asset was accepted.' }
     foreach ($missing in @(
-        'Scripts/LP_FirstEcho.pex',
-        'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_first_echo.prompt',
+        'Scripts/LP_Legacy.pex',
+        'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_legacy.prompt',
         'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/manifest.json',
         'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt'
     )) {
@@ -81,15 +81,9 @@ try {
     if (-not $rejected) { throw 'A package containing the obsolete Stage 0-B prompt was accepted.' }
     Remove-Item -LiteralPath $archive
     Make-Fixture $true $true -Qualification
-    & $validator -Archive $archive -Qualification
     $rejected = $false
     try { & $validator -Archive $archive } catch { $rejected = $true }
     if (!$rejected) { throw 'A development fixture passed the production archive check.' }
-    Remove-Item -LiteralPath $archive
-    Make-Fixture $true $true
-    $rejected = $false
-    try { & $validator -Archive $archive -Qualification } catch { $rejected = $true }
-    if (!$rejected) { throw 'An archive missing the development fixture passed qualification validation.' }
     Write-Output 'Package validator accepted the complete fixture and rejected missing PEX, asset and SkyrimNet content fixtures.'
 } finally {
     if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive }

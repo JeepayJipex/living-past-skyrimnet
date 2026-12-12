@@ -23,3 +23,11 @@ character and edit it later from your journal. The selected character can learn
 the saved bond and optional history during direct player dialogue in SkyrimNet.
 See [Bonds of the Past](docs/BONDS_OF_THE_PAST.md) for identity limits, optional
 dependencies and the gameplay checks.
+
+## The Legacy Register
+
+Open **My Legacy** to record events, keep a private account and decide which
+shared accounts other characters have heard. Save the event in the journal to
+apply it, then save Skyrim to carry it into the next session. See
+[The Legacy Register](docs/LEGACY_REGISTER.md) for audiences, limits and
+in-game checks.

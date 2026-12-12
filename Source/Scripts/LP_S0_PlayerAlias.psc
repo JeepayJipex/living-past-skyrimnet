@@ -7,6 +7,9 @@ int familySequence = 0
 bool familyOperationBusy
 bool familyInitializing
 bool bondSession
+bool legacySession
+string legacyDraft
+string legacyOperationId
 bool openingJournal
 bool relationshipsLiveMode
 Actor openingTarget
@@ -20,9 +23,12 @@ Event OnPlayerLoadGame()
 EndEvent
 
 Function Setup()
+    legacyOperationId = ""
     familySession = ""
     familySequence = 0
     bondSession = False
+    legacySession = False
+    legacyDraft = ""
     openingJournal = False
     relationshipsLiveMode = False
     openingTarget = None
@@ -128,6 +134,8 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
     familySession = ""
     familySequence = 0
     bondSession = False
+    legacySession = False
+    legacyDraft = ""
     openingTarget = None
     LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
     If writer
@@ -200,6 +208,12 @@ Function FamilyEvent(string frame)
         familySession = session
         familySequence = 1
         bondSession = arg == "bonds"
+        legacySession = arg == "legacy"
+        legacyDraft = ""
+        If legacySession
+            SendFamilyResponse(id, op, "S", "")
+            Return
+        EndIf
         If bondSession
             familyOperationBusy = True
             LP_FamilyBridge.Reset()
@@ -212,6 +226,14 @@ Function FamilyEvent(string frame)
         familySequence = sequence
     Else
         SendFamilyResponse(id, op, "E", "BRIDGE_SESSION")
+        Return
+    EndIf
+    If legacySession || op == "E"
+        If !legacySession || op != "E"
+            SendFamilyResponse(id, op, "E", "This operation is unavailable in this chapter.")
+            Return
+        EndIf
+        RunLegacyEvent(id, arg, session, count)
         Return
     EndIf
     If op == "N"
@@ -262,6 +284,54 @@ Function FamilyEvent(string frame)
     EndIf
     Debug.Trace("[LivingPast performance] op=" + op + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - operationStart) * 1000.0) + " request_bytes=" + count + outcome)
     SendFamilyResponse(id, op, status, value)
+EndFunction
+
+
+Bool Function OwnsLegacySession(String session)
+    Bool visible = Magelight.IsVisible(viewId)
+    Return visible && !familyInitializing && legacySession && familySession == session
+EndFunction
+
+Function RunLegacyEvent(String id, String arg, String session, Int requestBytes)
+    If familyOperationBusy || !legacySession || familySession != session
+        SendFamilyResponse(id, "E", "E", "BRIDGE_SESSION")
+        Return
+    EndIf
+    familyOperationBusy = True
+    legacyOperationId = id
+    Float started = Utility.GetCurrentRealTime()
+    String result = "E|This event operation is unavailable."
+    String command = StringUtil.Substring(arg, 0, 1)
+    String value = StringUtil.Substring(arg, 1)
+    Actor player = Game.GetPlayer()
+    If player && OwnsLegacySession(session)
+        If command == "L" && value == ""
+            result = LP_Legacy.List(player)
+        ElseIf command == "R"
+            result = LP_Legacy.Read(player, value)
+        ElseIf command == "B"
+            legacyDraft = ""
+            result = "S|"
+        ElseIf command == "D" && StringUtil.GetLength(legacyDraft) + StringUtil.GetLength(value) <= 3200
+            legacyDraft += value
+            result = "S|" + value
+        ElseIf command == "S" && value == ""
+            String payload = legacyDraft
+            legacyDraft = ""
+            result = LP_Legacy.Commit(player, payload, False, Self, session)
+        ElseIf command == "X"
+            result = LP_Legacy.Commit(player, value, True, Self, session)
+        EndIf
+    EndIf
+    If legacyOperationId == id
+        legacyOperationId = ""
+        familyOperationBusy = False
+    EndIf
+    String status = StringUtil.Substring(result, 0, 1)
+    Debug.Trace("[LivingPast performance] op=E legacy_operation=" + command + " papyrus_ms=" + ((Utility.GetCurrentRealTime() - started) * 1000.0) + " request_bytes=" + requestBytes + " response_bytes=" + (StringUtil.GetLength(result) - 2) + " response_status=" + status)
+    If familySession == session
+        SendFamilyResponse(id, "E", status, StringUtil.Substring(result, 2))
+    EndIf
 EndFunction
 
 Event OnWritingResponse(string requestId, string response, int success)

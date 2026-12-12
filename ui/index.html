@@ -53,11 +53,14 @@
                     <span>Private · optional</span>
                   </div>
                   <textarea id="legacy-truth" rows="3" aria-describedby="legacy-truth-hint"></textarea>
-                  <p id="legacy-truth-hint" class="hint">Only your journal holds this account.</p>
+                  <p id="legacy-truth-hint" class="hint">This private account is kept out of NPC prompts.</p>
                   <h3>What the world knows</h3>
                   <p class="hint">Write each account as a single paragraph about your character that can be understood on its own.</p>
                   <div id="legacy-accounts"></div>
-                  <button id="legacy-add" class="secondary" type="button">+ Add account</button>
+                  <div class="legacy-account-actions">
+                    <button id="legacy-add" class="secondary" type="button">+ Add account</button>
+                    <button id="legacy-ask-scribe" class="secondary writing-trigger" type="button">Ask The Scribe</button>
+                  </div>
                 </fieldset>
               </div>
               <div id="legacy-feedback" class="legacy-feedback" hidden>
@@ -563,6 +566,35 @@
             </div>
           </div>
         </div>
+
+      <div id="legacy-scribe-dialog" class="confirmation" role="dialog" aria-modal="true" aria-labelledby="legacy-scribe-title" hidden>
+        <div class="confirmation-card writing-card legacy-scribe-card">
+          <div class="legacy-scribe-header">
+            <p class="eyebrow">THE SCRIBE · MY LEGACY</p>
+            <h2 id="legacy-scribe-title">Echoes of your story</h2>
+          </div>
+          <div id="legacy-scribe-body">
+            <details class="legacy-scribe-source" open>
+              <summary id="legacy-scribe-event"></summary>
+              <p id="legacy-scribe-source"></p>
+            </details>
+            <label for="legacy-scribe-guidance">Your guidance (optional)</label>
+            <textarea id="legacy-scribe-guidance" rows="2" placeholder="A detail to keep secret, or a tone to try…"></textarea>
+            <p class="hint">Generate sends this event’s private text and your notes to your configured SkyrimNet model. This does not publish them to NPCs.</p>
+            <div class="legacy-scribe-actions">
+              <button id="legacy-scribe-generate" class="secondary" type="button">Generate proposals</button>
+              <span id="legacy-scribe-capacity" class="hint"></span>
+            </div>
+            <p id="legacy-scribe-status" class="hint" role="status"></p>
+            <div id="legacy-scribe-results"></div>
+          </div>
+          <div class="legacy-scribe-footer">
+            <span class="hint">Add to your draft, then use Save changes to share.</span>
+            <button id="legacy-scribe-cancel" class="secondary" type="button">Cancel</button>
+            <button id="legacy-scribe-add" type="button" disabled>Add selected accounts</button>
+          </div>
+        </div>
+      </div>
 
       <div
         id="writing-dialog"

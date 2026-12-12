@@ -1,8 +1,8 @@
 # The Legacy Register
 
 In **My Legacy**, choose **New event**. Give the event a title and optionally
-describe what truly happened. Only your journal receives either field. An event
-without shared accounts stays private.
+describe what truly happened. NPC prompts receive only the published shared
+accounts that match the listener. An event without shared accounts stays private.
 
 Write each shared account as a single paragraph about your character. Open
 **Audience** beside the account to choose who knows this version. Search by
@@ -11,6 +11,16 @@ bonds. Choose up to four audiences. **Everyone** stands alone. **Done** applies
 the choices to the draft, and **Cancel** leaves the draft as it was. Use **Save
 changes** to publish the event. A listener who matches several circles hears the
 account once. Different accounts about the same event can coexist.
+
+Use **Ask The Scribe** to request optional accounts for an event. Review the
+source and add guidance about tone or details to keep private if you wish.
+**Generate proposals** sends the selected event’s title and private account,
+your guidance, existing account text and static audience IDs for that event,
+and the available circles to your configured SkyrimNet model. Review the
+results carefully before sharing.
+Select the accounts you want and add them to your draft. Edit their text and
+audiences in the journal. **Save changes** publishes the result. You can
+write accounts manually if the Scribe is unavailable.
 
 **My family** and **My established bonds** follow your current Living Past
 family and bonds after SkyrimNet refreshes. **Specific characters** lets you
@@ -121,12 +131,15 @@ controlled inputs using the SkyrimNet DevKit.
 ```powershell
 node tests/legacy-visual-preview.mjs $playwrightModule $chromiumExe $evidenceDirectory
 node tests/legacy-prompt-preview.mjs $contentValidator $evidenceDirectory
+node tests/legacy-writing-preview.mjs $contentValidator $evidenceDirectory $preScribeRevision
 ```
 
 The DevKit fixtures simulate the SkyrimNet decorators and exercise the speaker
 template's logic. They cover overlap, different versions, outsiders, current
 family and bond revisions, missing packages and bindings, stale or partial
-slots, maximum text and account count, and route exclusions.
+slots, maximum text and account count, and route exclusions. The Scribe
+fixture also renders the Legacy writing prompt and compares seven historical
+writing routes with the pre-Scribe revision.
 
 The bridge sends event details in two revision-checked replies. At the maximum
 field lengths, the private reply is 2,178 bytes and the shared reply is 3,059
@@ -141,7 +154,16 @@ markers only when an account uses that circle. The account body is capped at
 3,948 bytes including bullet prefixes and line breaks. These are source bounds.
 Local compiler and render timings do not establish native Skyrim performance.
 
-### In-game check
+### In-game Scribe check
+
+Install the production ZIP in MO2 and use a disposable copy of a save from
+Circles of Knowledge with its matching SKSE co-save. Open a saved event, choose
+**Ask The Scribe**, and make one authorized generation with the configured
+model. Review the proposals, add one or two to the draft, edit an audience,
+and use **Save changes**. Close and reopen the journal to confirm the saved
+draft and its previous accounts. Keep any personal prompt or log local.
+
+### In-game audience check
 
 Use the production ZIP in MO2 and load a disposable copy of a save containing
 previously saved Legacy Register events with its matching SKSE co-save.

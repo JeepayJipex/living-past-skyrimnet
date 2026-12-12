@@ -11,7 +11,7 @@ export type AudienceContext = { family: boolean; place: string; region: string; 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-function validateText(value: string, label: string, max: number, multiline = false): void {
+export function validateText(value: string, label: string, max: number, multiline = false): void {
   if (bytes(value) > max) throw new Error(label + ' must fit within ' + max + ' UTF-8 bytes.');
   const controls = multiline ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u : /[\u0000-\u001f\u007f-\u009f]/u;
   if (controls.test(value) || decoder.decode(encoder.encode(value)) !== value) {

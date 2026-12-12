@@ -195,7 +195,7 @@ document.addEventListener('keydown', event => {
     const dialog = document.getElementById(dialogId);
     if (dialog && !dialog.hidden) { document.getElementById(cancelId)?.click(); event.preventDefault(); return; }
   }
-  if (legacy.dismissAudiencePicker()) { event.preventDefault(); return; }
+  if (legacy.dismissScribe() || legacy.dismissAudiencePicker()) { event.preventDefault(); return; }
   if (!document.getElementById('writing-dialog')?.hidden) return;
   document.querySelector<HTMLButtonElement>('#close')?.click();
   event.preventDefault();

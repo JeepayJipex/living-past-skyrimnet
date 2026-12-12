@@ -1,5 +1,6 @@
 import { audienceField, audiences, isSpecific, type AudienceId } from './legacy-audiences.ts';
 import { LegacyAudiencePicker } from './legacy-audience-picker.ts';
+import { LegacyScribe } from './legacy-scribe.ts';
 import { FamilyClient, randomSession } from './family-client.ts';
 import { eventPayload, LegacyClient, limits, type EventSummary, type LegacyEvent } from './legacy-client.ts';
 
@@ -45,6 +46,14 @@ export class LegacyView {
     }
     this.refreshControls();
   });
+  private readonly askScribe = element<HTMLButtonElement>('legacy-ask-scribe');
+  private readonly scribe = new LegacyScribe(() => {
+    if (this.client && !this.client.bridge.available) {
+      this.status.textContent = 'Reconnect to save or read the register. Your draft is still here.';
+      this.retry.hidden = false;
+    }
+    this.refreshControls();
+  });
   private events: EventSummary[] = [];
   private draft?: LegacyEvent;
   private pendingMutation?: Mutation;
@@ -74,6 +83,7 @@ export class LegacyView {
       this.markDirty(true);
       this.accounts.querySelector<HTMLTextAreaElement>('article:last-child textarea')?.focus();
     });
+    this.askScribe.addEventListener('click', () => this.openScribe());
     this.save.addEventListener('click', () => { void this.commit(); });
     this.discard.addEventListener('click', () => this.go(() => { void this.select(this.draft?.id); }));
     this.remove.addEventListener('click', () => {
@@ -82,17 +92,41 @@ export class LegacyView {
     this.retry.addEventListener('click', () => { void this.open(true); });
   }
 
+  private openScribe(): void {
+    const { client, draft, revision } = this;
+    if (!client?.bridge.available || !draft || this.bridgeBusy || this.conflicted) return;
+    const snapshot = JSON.stringify(draft);
+    this.scribe.open({
+      client,
+      event: JSON.parse(snapshot) as LegacyEvent,
+      current: () => this.client === client && this.draft === draft && this.revision === revision &&
+        !this.conflicted && JSON.stringify(draft) === snapshot,
+      append: accounts => {
+        draft.accounts.push(...accounts);
+        this.renderAccounts();
+        this.markDirty(true);
+      },
+    }, () => (this.askScribe.disabled && !this.retry.hidden ? this.retry : this.askScribe).focus());
+  }
+
+  dismissScribe(): boolean {
+    if (!this.scribe.visible) return false;
+    this.scribe.close();
+    return true;
+  }
+
   dismissAudiencePicker(): boolean {
     if (!this.picker.visible) return false;
     this.picker.close();
     return true;
   }
 
-  get bridgeBusy(): boolean { return this.busy || this.pickerBusy; }
+  get bridgeBusy(): boolean { return this.busy || this.pickerBusy || this.scribe.locked; }
 
   receive(frame: string): void { this.client?.bridge.receive(frame); }
 
   close(): void {
+    this.scribe.close(false);
     this.picker.close(false);
     this.recipientNames.clear();
     this.client?.bridge.close();
@@ -108,7 +142,7 @@ export class LegacyView {
   }
 
   async open(recover = false): Promise<void> {
-    if (this.busy) return;
+    if (this.bridgeBusy) return;
     if (!recover) this.close();
     this.root.hidden = false;
     if (!recover) this.show(undefined);
@@ -152,7 +186,7 @@ export class LegacyView {
   }
 
   private go(action: () => void): void {
-    if (this.busy) return;
+    if (this.bridgeBusy) return;
     if (this.dirty) this.confirm('Discard unsaved changes?', 'Your event edits have not been saved.', 'Discard changes', action);
     else action();
   }
@@ -186,7 +220,7 @@ export class LegacyView {
 
   private async commit(deleting = false): Promise<void> {
     const event = this.draft;
-    if (!event || this.conflicted) return;
+    if (!event || this.conflicted || this.scribe.locked) return;
     await this.run(deleting ? 'Deleting the event…' : 'Saving the event…', async client => {
       const revision = this.revision;
       if (!deleting) eventPayload(revision, event);
@@ -273,6 +307,8 @@ export class LegacyView {
     this.editor.disabled = this.bridgeBusy;
     for (const row of this.list.querySelectorAll('button')) row.disabled = this.bridgeBusy || !available;
     this.newEvent.disabled = this.bridgeBusy || !available || this.events.length >= limits.events;
+    this.askScribe.disabled = this.bridgeBusy || !available || this.conflicted;
+    this.retry.disabled = this.bridgeBusy;
     this.add.disabled = (this.draft?.accounts.length ?? 0) >= limits.accounts;
     this.save.disabled = this.bridgeBusy || !available || this.conflicted || !this.dirty;
     this.discard.disabled = this.bridgeBusy || (!this.dirty && !this.conflicted) || !available;

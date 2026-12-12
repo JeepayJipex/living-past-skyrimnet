@@ -207,6 +207,11 @@ Function FamilyEvent(string frame)
     If op == "O" && sequence == 1
         familySession = session
         familySequence = 1
+        If legacySession || arg == "legacy"
+            familyOperationBusy = True
+            StorageUtil.UnsetStringValue(Game.GetPlayer(), LP_FamilyBridge.Temp("AIContext"))
+            familyOperationBusy = False
+        EndIf
         bondSession = arg == "bonds"
         legacySession = arg == "legacy"
         legacyDraft = ""
@@ -228,12 +233,16 @@ Function FamilyEvent(string frame)
         SendFamilyResponse(id, op, "E", "BRIDGE_SESSION")
         Return
     EndIf
-    If legacySession || op == "E"
-        If !legacySession || op != "E"
+    If op == "E"
+        If !legacySession
             SendFamilyResponse(id, op, "E", "This operation is unavailable in this chapter.")
             Return
         EndIf
         RunLegacyEvent(id, arg, session, count)
+        Return
+    EndIf
+    If legacySession && !IsLegacyWritingOperation(op, arg)
+        SendFamilyResponse(id, op, "E", "This operation is unavailable in this chapter.")
         Return
     EndIf
     If op == "N"
@@ -286,6 +295,16 @@ Function FamilyEvent(string frame)
     SendFamilyResponse(id, op, status, value)
 EndFunction
 
+
+Bool Function IsLegacyWritingOperation(String op, String arg)
+    If op == "B"
+        Return LP_FamilyState.ExactText(arg, "AIContext")
+    ElseIf op == "D"
+        Int size = StringUtil.GetLength(arg)
+        Return size > 10 && size <= 1034 && LP_FamilyState.ExactText(StringUtil.Substring(arg, 0, 10), "AIContext|")
+    EndIf
+    Return op == "N" && arg == ""
+EndFunction
 
 Bool Function OwnsLegacySession(String session)
     Bool visible = Magelight.IsVisible(viewId)

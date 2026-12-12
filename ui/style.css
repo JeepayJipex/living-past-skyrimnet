@@ -1113,6 +1113,82 @@ body.legacy-active #bridge-wait { padding: 24px; }
 }
 .legacy-circle-overlay[hidden],
 #legacy-audience-suggested[hidden] { display: none; }
+
+.legacy-account-actions, .legacy-scribe-actions, .legacy-scribe-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.legacy-scribe-card {
+  width: min(100%, 752px);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-color: #b99a62;
+  background: #101416;
+}
+.legacy-scribe-header { padding: 16px 24px 0; }
+#legacy-scribe-body {
+  padding: 0 24px 16px;
+  overflow: auto;
+  min-height: 0;
+}
+.legacy-scribe-source {
+  margin: 8px 0;
+  color: #e3c991;
+}
+.legacy-scribe-source summary { cursor: pointer; overflow-wrap: anywhere; }
+#legacy-scribe-source {
+  margin: 5px 0 0;
+  max-height: 4.5em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--register-muted);
+}
+#legacy-scribe-guidance {
+  width: 100%;
+  min-height: 46px;
+  resize: vertical;
+}
+#legacy-scribe-body .hint { margin: 6px 0; }
+#legacy-scribe-capacity { margin-left: auto; }
+#legacy-scribe-results { display: grid; gap: 8px; }
+#legacy-scribe-results label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #46504e;
+  border-radius: 6px;
+  background: #1d2528;
+  cursor: pointer;
+}
+.legacy-scribe-choice { display: flex; align-items: center; gap: 8px; }
+.legacy-scribe-choice input[type="checkbox"] {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  padding: 0;
+  margin: 0;
+  accent-color: #b99a62;
+}
+#legacy-scribe-results label:has(input:checked) { border-color: #b99a62; }
+.legacy-scribe-story { color: #e3d8c1; font-weight: normal; overflow-wrap: anywhere; }
+.legacy-scribe-footer {
+  flex-shrink: 0;
+  padding: 10px 24px;
+  border-top: 1px solid #46504e;
+}
+.legacy-scribe-footer .hint { margin: 0 auto 0 0; }
+@media (max-width: 600px) {
+  #legacy-scribe-body, .legacy-scribe-header, .legacy-scribe-footer { padding-inline: 12px; }
+}
 .legacy-circle-panel {
   width: min(100%, 560px);
   max-height: min(92vh, 680px);

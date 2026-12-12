@@ -120,32 +120,47 @@ export class FamilyClient {
     const pending = this.pending; this.pending = undefined;
     clearTimeout(pending.timer); pending.reject(new Error('Writing cancelled.'));
   }
-  async requestWriting(context: object, signal?: AbortSignal): Promise<string> {
+  async requestWriting(context: object, signal?: AbortSignal, clearOnFailure = false): Promise<string> {
     const check = () => { if (signal?.aborted) throw new Error('Writing cancelled.'); };
     check();
     const preparationStarted = Date.now();
     const initialSequence = this.sequence;
     const json = JSON.stringify(context);
     if (bytes(json) > 12000) throw new Error('Writing context exceeds the supported size.');
-    await this.request('B', 'AIContext');
-    check();
-    let chunk = '';
-    for (const character of json) {
-      if (bytes(chunk + character) > 1024) {
+    try {
+      await this.request('B', 'AIContext');
+      check();
+      let chunk = '';
+      for (const character of json) {
+        if (bytes(chunk + character) > 1024) {
+          const payload = 'AIContext|' + chunk;
+          if (await this.request('D', payload) !== payload) throw new Error('Writing context transfer failed.');
+          check();
+          chunk = '';
+        }
+        chunk += character;
+      }
+      if (chunk) {
         const payload = 'AIContext|' + chunk;
         if (await this.request('D', payload) !== payload) throw new Error('Writing context transfer failed.');
-        check();
-        chunk = '';
       }
-      chunk += character;
+      check();
+    } catch (error) {
+      // Wait for the last chunk acknowledgement before resetting the preparation buffer.
+      if (clearOnFailure && this.available) {
+        try { await this.request('B', 'AIContext'); }
+        catch { this.close(); }
+      }
+      throw error;
     }
-    if (chunk) {
-      const payload = 'AIContext|' + chunk;
-      if (await this.request('D', payload) !== payload) throw new Error('Writing context transfer failed.');
-    }
-    check();
     console.debug(`[LivingPast performance] ai_prepare_ms=${Date.now() - preparationStarted} messages=${this.sequence - initialSequence} bytes=${bytes(json)}`);
-    return this.request('N');
+    const response = this.request('N');
+    if (!clearOnFailure || !signal) return response;
+    const cancel = () => this.cancelWriting();
+    signal.addEventListener('abort', cancel, { once: true });
+    if (signal.aborted) cancel();
+    try { return await response; }
+    finally { signal.removeEventListener('abort', cancel); }
   }
   async write(field: 'Role' | 'History' | 'SharedPersonal' | 'Personal' | 'Profile' | 'BondHistory', value: string): Promise<void> {
     const chunks = value ? splitNarrative(value, 1024) : [''];

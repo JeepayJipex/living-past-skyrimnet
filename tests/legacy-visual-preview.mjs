@@ -43,9 +43,10 @@ function fixture() {
     return out;
   }
 
-  window.legacyFixture = { closes: 0, rejectSave: false, loseSaveAck: false, sent: [] };
+  window.legacyFixture = { closes: 0, rejectSave: false, loseSaveAck: false, sent: [], writing: 'valid', contexts: [] };
   let revision = 0;
   let staged = '';
+  let writingContext = '';
   const events = new Map();
   window.magelight = {
     send(channel, frame) {
@@ -57,6 +58,23 @@ function fixture() {
       let status = 'S';
       let delay = 50;
       if (op === 'O' && arg === 'home') reply = fields(['0', '']);
+      if (op === 'B' && arg === 'AIContext') writingContext = '';
+      if (op === 'D' && arg.startsWith('AIContext|')) { writingContext += arg.slice(10); reply = arg; }
+      if (op === 'N') {
+        const context = JSON.parse(writingContext);
+        writingContext = '';
+        window.legacyFixture.contexts.push(context);
+        const accounts = [
+          { text: 'A Battle-Born left Whiterun after a dispute about the family’s future. Those close to the household remember it as a painful departure.', audienceIds: ['family', 'whiterun-city'] },
+          { text: 'Word across the hold is that a Battle-Born walked out after an argument and chose the road for a while.', audienceIds: ['whiterun-hold'] },
+          { text: 'Some remember a traveler putting distance between themselves and a quarrel at home.', audienceIds: [] },
+        ];
+        const mode = window.legacyFixture.writing;
+        delay = mode === 'late' ? 1000 : 280;
+        if (mode === 'timeout') return;
+        if (mode === 'error') { status = 'E'; reply = 'The configured model is unavailable.'; }
+        else reply = mode === 'bad-json' ? '{"accounts":[' : JSON.stringify({ accounts: accounts.slice(0, context.capacity) });
+      }
       if (op === 'E') {
         const command = arg[0];
         if (command === 'L') reply = fields([String(revision), ...[...events].flatMap(([id, event]) => [id, event[0], String(event.slice(2).filter(Boolean).length / 2)])]);
@@ -96,6 +114,174 @@ function fixture() {
       setTimeout(() => window.lpReceive?.('5|' + id + '|' + op + '|' + status + '|' + String(bytes(reply)).padStart(4, '0') + '|' + reply), delay);
     },
   };
+}
+
+async function verifyScribe(browser, width, height) {
+  const page = await browser.newPage({ viewport: { width, height } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error));
+  await page.addInitScript(fixture);
+  await page.goto('http://127.0.0.1:' + server.address().port);
+  await page.evaluate(() => window.lpBridgeReady());
+  await page.locator('#home-character-state').getByText('Your story awaits').waitFor();
+  await page.locator('#chapter-legacy').click();
+  await page.getByText('Create your first event', { exact: false }).waitFor();
+  await page.locator('#legacy-new').click();
+  await page.locator('#legacy-title').fill('Leaving Whiterun');
+  const dialog = page.getByRole('dialog', { name: 'Echoes of your story' });
+  const ask = page.locator('#legacy-ask-scribe');
+  const notes = dialog.getByLabel('Your guidance (optional)');
+  const generate = dialog.getByRole('button', { name: /generate proposals/i });
+  const add = dialog.locator('#legacy-scribe-add');
+  const status = dialog.getByRole('status');
+  const accounts = page.locator('#legacy-accounts article');
+  const count = () => page.evaluate(() => window.legacyFixture.contexts.length);
+  const saves = () => page.evaluate(() => window.legacyFixture.sent.filter(call => call.op === 'E' && call.command === 'S').length);
+  const setMode = mode => page.evaluate(mode => { window.legacyFixture.writing = mode; }, mode);
+  const screenshot = file => page.screenshot({ path: join(output, 'scribe-' + file + '-' + width + 'x' + height + '.png') });
+
+  await ask.click();
+  assert.equal(await notes.evaluate(node => node === document.activeElement), true);
+  await dialog.getByText('No private account entered.').waitFor();
+  assert.equal(await count(), 0);
+  assert.equal(await dialog.getByRole('checkbox').count(), 0);
+  if (width <= 1120) await screenshot('empty');
+  await generate.click();
+  await status.getByText('Add a few notes', { exact: false }).waitFor();
+  assert.equal(await count(), 0);
+  await page.keyboard.press('Insert');
+  assert.equal(await dialog.isVisible(), false);
+  assert.equal(await ask.evaluate(node => node === document.activeElement), true);
+
+  const truth = 'I left my family after an argument about its future.';
+  await page.locator('#legacy-truth').fill(truth);
+  await ask.click();
+  await dialog.getByText(truth, { exact: true }).waitFor();
+  await notes.fill('Keep the rumor believable and local.');
+  assert.equal(await count(), 0);
+  await generate.click();
+  await status.getByText('The Scribe is preparing proposals…').waitFor();
+  assert.equal(await page.locator('#legacy-save').isDisabled(), true);
+  if (width <= 1120) await screenshot('loading');
+  const choices = dialog.getByRole('checkbox');
+  await choices.nth(2).waitFor();
+  assert.equal(await count(), 1);
+  assert.equal(await add.isDisabled(), true);
+  for (const choice of await choices.all()) assert.equal(await choice.isChecked(), false);
+  await dialog.getByText('My family · Whiterun local ties', { exact: false }).waitFor();
+  await choices.nth(0).check();
+  await choices.nth(2).check();
+  assert.equal(await choices.nth(0).evaluate(node => getComputedStyle(node).appearance), 'auto');
+  const footer = dialog.locator('.legacy-scribe-footer');
+  const before = await footer.boundingBox();
+  const scroll = dialog.locator('#legacy-scribe-body');
+  await scroll.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  assert.deepEqual(await footer.boundingBox(), before);
+  for (const control of [add, dialog.locator('#legacy-scribe-cancel')]) {
+    const box = await control.boundingBox();
+    assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height);
+  }
+  await screenshot('selected');
+  await add.click();
+  assert.equal(await saves(), 0);
+  assert.equal(await accounts.count(), 2);
+  assert.equal(await page.locator('#legacy-title').inputValue(), 'Leaving Whiterun');
+  assert.equal(await page.locator('#legacy-truth').inputValue(), truth);
+  await page.locator('#legacy-save').click();
+  await page.getByText('Select an audience for account 2.').waitFor();
+  assert.equal(await saves(), 0);
+
+  await page.getByRole('button', { name: 'Edit audiences for account 2' }).click();
+  const picker = page.getByRole('dialog', { name: 'Who knows this account?' });
+  await picker.locator('#legacy-audience-suggestions').getByText('Whiterun Hold ties', { exact: true }).click();
+  await picker.getByRole('button', { name: 'Done' }).click();
+  await page.locator('#legacy-save').click();
+  await page.getByText('Event saved.').waitFor();
+
+  if (width <= 1120) {
+    await ask.click();
+    await dialog.getByText('1 account slot available').waitFor();
+    await setMode('bad-json');
+    await generate.click();
+    await status.getByText('The Scribe returned incomplete or invalid JSON.').waitFor();
+    assert.equal(await count(), 2);
+    assert.equal(await accounts.count(), 2);
+    await screenshot('invalid');
+    await setMode('error');
+    await generate.click();
+    await status.getByText('The configured model is unavailable.').waitFor();
+    assert.equal(await count(), 3);
+    await setMode('late');
+    await generate.click();
+    await page.waitForFunction(() => window.legacyFixture.contexts.length === 4);
+    await page.keyboard.press('Escape');
+    await ask.click();
+    await setMode('valid');
+    await generate.click();
+    await choices.first().waitFor();
+    await page.waitForTimeout(1000);
+    assert.equal(await count(), 5);
+    assert.equal(await choices.count(), 1);
+    assert.equal(await choices.first().isChecked(), false);
+    await choices.first().check();
+
+    // A changed draft cannot accept results generated for an earlier snapshot.
+    await page.locator('#legacy-title').evaluate(node => {
+      node.value += ' remembered';
+      node.dispatchEvent(new Event('input'));
+    });
+    await add.click();
+    await status.getByText('This event changed.', { exact: false }).waitFor();
+    assert.equal(await accounts.count(), 2);
+    await page.keyboard.press('Escape');
+    await page.locator('#legacy-title').fill('Leaving Whiterun');
+
+    await page.locator('#legacy-add').click();
+    await ask.click();
+    await dialog.getByText('0 account slots available').waitFor();
+    assert.equal(await generate.isDisabled(), true);
+    await screenshot('full');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Remove account 3' }).click();
+
+    if (width === 1120) {
+      await ask.click();
+      await setMode('late');
+      await generate.click();
+      await page.waitForFunction(() => window.legacyFixture.contexts.length === 6);
+      await page.evaluate(() => { window.lpGameLoaded(); window.lpBridgeReady(); });
+      await dialog.waitFor({ state: 'hidden' });
+      await page.getByRole('button', { name: 'Leaving Whiterun 2 accounts' }).click();
+      await page.waitForTimeout(1000);
+      assert.equal(await accounts.count(), 2);
+
+      await ask.click();
+      await setMode('timeout');
+      await page.clock.install();
+      await generate.click();
+      await page.clock.runFor(250);
+      assert.equal(await count(), 7);
+      await page.clock.fastForward(120001);
+      await status.getByText('No response; reopen to check saved data').waitFor();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#legacy-retry').evaluate(node => node === document.activeElement), true);
+      await page.locator('#legacy-retry').click();
+      await page.clock.runFor(5000);
+      assert.equal(await accounts.count(), 2);
+    }
+  }
+
+  assert.equal(await saves(), 1);
+  await page.locator('#close').click();
+  if (await page.locator('#discard-confirmation').isVisible()) await page.locator('#discard-accept').click();
+  await page.locator('#legacy-panel').waitFor({ state: 'hidden' });
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.getByRole('button', { name: 'Leaving Whiterun 2 accounts' }).click();
+  await page.locator('#legacy-account-1').waitFor();
+  assert.equal(await page.locator('#legacy-truth').inputValue(), truth);
+  assert.equal(errors.length, 0, errors.map(String).join('\n'));
+  console.log('Scribe ' + width + '×' + height + ', provider mock calls ' + await count());
+  await page.close();
 }
 
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
@@ -239,6 +425,7 @@ try {
     }, {}));
     console.log(width + '×' + height, JSON.stringify(counts));
     await page.close();
+    await verifyScribe(browser, width, height);
   }
 } finally {
   await browser.close();

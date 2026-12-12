@@ -617,6 +617,31 @@ body.home-active #family-panel { display:none !important; }
 .register-loading { margin-top: 16px; padding: 12px 14px; background: var(--register-surface); border: 1px solid var(--register-line); border-radius: 5px; }
 .register-loading p { margin: 0 0 7px; font-size: 13px; }
 .register-loading progress { display: block; width: 100%; height: 10px; accent-color: var(--register-gold); }
+.register-loading progress:not([value]) { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.register-indexing-track {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--register-control);
+}
+.register-loading progress[value] + .register-indexing-track { display: none; }
+.register-indexing-track::before {
+  content: "";
+  display: block;
+  width: 30%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--register-gold);
+  animation: register-indexing 1.8s ease-in-out infinite alternate;
+}
+@keyframes register-indexing {
+  from { transform: translateX(0); }
+  to { transform: translateX(230%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .register-indexing-track::before { animation: none; margin-inline: auto; }
+}
 .register-notice { margin-top: 7px; padding: 7px 8px; border-left: 2px solid var(--register-gold); color: var(--register-ivory); background: var(--register-control); font-size: 12px; }
 .register-notice p { margin: 0 0 5px; color: var(--register-ivory); font-size: inherit; }
 .register-notice button, .register-results button { padding: 5px 8px; font-size: 12px; }

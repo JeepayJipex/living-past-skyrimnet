@@ -121,6 +121,11 @@ try {
             }
           }
           const envelope = ['5',id,op,'S',String(bytes(reply)).padStart(4,'0'),reply].join('|');
+          if (fixture === 'loading' && ((op === 'O' && arg === '') || (op === 'Q' && arg === '0'))) {
+            const release = op === 'O' ? 'releaseFamilyHeader' : 'releaseFirstFamilyPage';
+            window[release] = () => window.lpReceive?.(envelope);
+            return;
+          }
           if (fixture === 'bonds' && op === 'J' && (arg.startsWith('S') || arg.startsWith('ZA'))) {
             const release = arg.startsWith('S') ? 'releaseBondSave' : 'releaseBondSync';
             window[release] = () => window.lpReceive?.(envelope);
@@ -156,9 +161,23 @@ try {
       }
       await page.screenshot({path:join(output,width+'-'+name+'.png'),fullPage:true});
     };
-    await open('loading');
+    await open('loading', 'character');
+    await page.waitForSelector('#personal-editor:not([hidden]) #personal-save:enabled');
+    await page.locator('#family-open').click();
     await page.locator('#family-skeleton').waitFor();
+    await page.getByText('Indexing family packs… Large collections can take longer.').waitFor();
+    const track = page.locator('.register-indexing-track');
+    await track.waitFor();
+    if (await track.evaluate(element => getComputedStyle(element, '::before').animationName) !== 'register-indexing') {
+      throw new Error('The indexing indicator is static during the header wait');
+    }
     await capture('loading');
+    await page.waitForFunction(() => typeof window.releaseFamilyHeader === 'function');
+    await page.evaluate(() => window.releaseFamilyHeader());
+    await page.locator('#family-progress[value="0"]').waitFor();
+    await track.waitFor({state: 'hidden'});
+    await page.waitForFunction(() => typeof window.releaseFirstFamilyPage === 'function');
+    await page.evaluate(() => window.releaseFirstFamilyPage());
     await page.getByText(/families loaded so far/).waitFor();
     if (await page.locator('progress').getAttribute('max') !== String(packs.length)) throw new Error('Missing known progress');
     await capture('streaming');

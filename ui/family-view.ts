@@ -291,6 +291,10 @@ export class FamilyView {
       const personalRevision = Number(match[3]);
       const profileRevision = Number(match[4]);
       if (turn !== this.generation) return;
+      if (mode === 'families' && this.catalogLoading && count > 0) {
+        const cursor = count === this.catalogTotal ? this.catalogCursor : 0;
+        this.registerProgress(cursor, count, refresh);
+      }
       this.revision = revision;
       this.personalRevision = personalRevision;
       this.profileRevision = profileRevision;
@@ -405,7 +409,9 @@ export class FamilyView {
     if (total) { bar.max = total; bar.value = cursor; }
     else bar.removeAttribute('value');
     const status = refresh ? 'Refreshing the register…' : 'Loading the register…';
-    element('family-progress-text').textContent = total ? status + ' ' + cursor + ' / ' + total + ' checked' : refresh ? status : 'Indexing family packs…';
+    element('family-progress-text').textContent = total
+      ? status + ' ' + cursor + ' / ' + total + ' checked'
+      : 'Indexing family packs… Large collections can take longer.';
     element('family-skeleton').hidden = this.families.length > 0;
   }
   private bindRegister(): void {

@@ -5,7 +5,7 @@ $testDir = Join-Path ([IO.Path]::GetTempPath()) ('livingpast-test-' + [guid]::Ne
 New-Item -ItemType Directory -Path $testDir | Out-Null
 $archive = Join-Path $testDir 'fixture.zip'
 $validator = Join-Path $PSScriptRoot '../scripts/validate-package.ps1'
-function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent = '') {
+function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent = '', [switch]$Qualification) {
     $zip = [IO.Compression.ZipFile]::Open($archive, [IO.Compression.ZipArchiveMode]::Create)
     try {
         $entries = @{
@@ -21,12 +21,17 @@ function Make-Fixture([bool]$includePex, [bool]$includeJs, [string]$omitContent 
             'Scripts/LP_WritingQuest.pex' = 'fixture'
             'Scripts/LP_Bonds.pex' = 'fixture'
             'Scripts/LP_Relationships.pex' = 'fixture'
+            'Scripts/LP_FirstEcho.pex' = 'fixture'
+            'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_first_echo.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0654_living_past_bond.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/living_past_writing.prompt' = 'fixture'
             'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0653_living_past_profile.prompt' = 'fixture'
             'Magelight/LivingPast/manifest.json' = '{}'
             'Magelight/LivingPast/views/spike/index.html' = '<script src="./assets/app.js"></script><link href="./assets/app.css">'
             'Magelight/LivingPast/views/spike/assets/app.css' = 'fixture'
+        }
+        if ($Qualification) {
+            $entries['Scripts/LP_WritingQuest.pex'] = 'FirstEchoFixtureRevision FirstEchoFixtureCheckpoint FirstEchoFixtureSeed FirstEchoFixtureEdit FirstEchoFixtureRetract FirstEchoFixtureThought'
         }
         if ($includeJs) { $entries['Magelight/LivingPast/views/spike/assets/app.js'] = 'fixture' }
         if ($includePex) { $entries['Scripts/LP_S0_PlayerAlias.pex'] = 'fixture only' }
@@ -52,6 +57,8 @@ try {
     try { & $validator -Archive $archive } catch { $rejected = $true }
     if (-not $rejected) { throw 'A package without a referenced asset was accepted.' }
     foreach ($missing in @(
+        'Scripts/LP_FirstEcho.pex',
+        'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0655_living_past_first_echo.prompt',
         'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/manifest.json',
         'SKSE/Plugins/SkyrimNet/external/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt'
     )) {
@@ -72,6 +79,17 @@ try {
     $rejected = $false
     try { & $validator -Archive $archive } catch { $rejected = $true }
     if (-not $rejected) { throw 'A package containing the obsolete Stage 0-B prompt was accepted.' }
+    Remove-Item -LiteralPath $archive
+    Make-Fixture $true $true -Qualification
+    & $validator -Archive $archive -Qualification
+    $rejected = $false
+    try { & $validator -Archive $archive } catch { $rejected = $true }
+    if (!$rejected) { throw 'A development fixture passed the production archive check.' }
+    Remove-Item -LiteralPath $archive
+    Make-Fixture $true $true
+    $rejected = $false
+    try { & $validator -Archive $archive -Qualification } catch { $rejected = $true }
+    if (!$rejected) { throw 'An archive missing the development fixture passed qualification validation.' }
     Write-Output 'Package validator accepted the complete fixture and rejected missing PEX, asset and SkyrimNet content fixtures.'
 } finally {
     if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive }

@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 if (-not (Test-Path -LiteralPath $Plugin -PathType Leaf) -or [IO.Path]::GetFileName($Plugin) -ne 'LivingPastStage0.esp') { throw 'Supply the locally created LivingPastStage0.esp.' }
 if (-not (Test-Path -LiteralPath $Pex -PathType Leaf) -or [IO.Path]::GetFileName($Pex) -ne 'LP_S0_PlayerAlias.pex') { throw 'Supply the compiled LP_S0_PlayerAlias.pex.' }
 $pexDirectory = Split-Path -Parent (Resolve-Path -LiteralPath $Pex).Path
-foreach ($name in @('LP_FamilyPacks', 'LP_FamilyState', 'LP_HouseholdRights', 'LP_FamilyBridge', 'LP_WritingQuest', 'LP_Bonds', 'LP_Relationships')) {
+foreach ($name in @('LP_FamilyPacks', 'LP_FamilyState', 'LP_HouseholdRights', 'LP_FamilyBridge', 'LP_WritingQuest', 'LP_Bonds', 'LP_Relationships', 'LP_FirstEcho')) {
     if (-not (Test-Path -LiteralPath (Join-Path $pexDirectory "$name.pex") -PathType Leaf)) { throw "Missing compiled script: $name.pex" }
 }
 node (Join-Path $PSScriptRoot 'validate-families.mjs') (Join-Path $PSScriptRoot '../families')
@@ -24,7 +24,7 @@ if ($LASTEXITCODE -ne 0) { throw 'UI build failed.' }
 $stage = Join-Path $PSScriptRoot ('../build/package-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Scripts') | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../build/Data/Magelight') -Destination $stage -Recurse
-foreach ($name in @('LP_S0_PlayerAlias', 'LP_FamilyPacks', 'LP_FamilyState', 'LP_HouseholdRights', 'LP_FamilyBridge', 'LP_WritingQuest', 'LP_Bonds', 'LP_Relationships')) {
+foreach ($name in @('LP_S0_PlayerAlias', 'LP_FamilyPacks', 'LP_FamilyState', 'LP_HouseholdRights', 'LP_FamilyBridge', 'LP_WritingQuest', 'LP_Bonds', 'LP_Relationships', 'LP_FirstEcho')) {
     Copy-Item -LiteralPath (Join-Path $pexDirectory "$name.pex") -Destination (Join-Path $stage "Scripts/$name.pex") -Force
 }
 $familyDirectory = Join-Path $stage 'SKSE/Plugins/StorageUtilData/LivingPast/Families'

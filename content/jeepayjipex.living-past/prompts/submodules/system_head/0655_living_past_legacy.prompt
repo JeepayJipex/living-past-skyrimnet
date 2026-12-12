@@ -1,31 +1,120 @@
-{# Speaker dialogue and NPC Thoughts. Warmup and player thoughts use stable_split. #}
-{% set legacyDialogue = render_mode == "full" and default(task_at_end, false) %}
-{% set legacyThoughts = render_mode == "thoughts" and not default(stable_split, false) and exists("promptForThoughts") %}
-{% if (legacyDialogue or legacyThoughts) and not exists("stealthHiddenPlayer") and not default(suppress_host_persona, false) %}
-{% if exists("npc") and existsIn(npc, "UUID") and exists("player") and existsIn(player, "UUID") %}
-{% if npc.UUID != 0 and player.UUID != 0 and npc.UUID != player.UUID and not is_player(npc.UUID) %}
-{% if legacyThoughts or (exists("responseTarget") and responseTarget and existsIn(responseTarget, "UUID") and responseTarget.UUID != 0 and responseTarget.UUID != npc.UUID) %}
-{% set legacyRevision = papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", 0) %}
-{% if legacyRevision > 0 %}
-{% set legacySlot = "2" %}
-{% if odd(legacyRevision) %}{% set legacySlot = "1" %}{% endif %}
-{% set legacyAudiences = papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Audiences" + legacySlot, -1) %}
-{% if legacyAudiences >= 0 and legacyAudiences <= 3 %}
-{% set legacyView = 0 %}
-{% if odd(legacyAudiences) and is_in_faction(npc.UUID, "CompanionsFaction") %}{% set legacyView = 1 %}{% endif %}
-{% if legacyAudiences >= 2 and is_in_faction(npc.UUID, "CompanionsCircle") %}{% set legacyView = legacyView + 2 %}{% endif %}
-{% set legacySnapshot = papyrus_util("GetStringList", player.UUID, "LivingPast.Legacy.View" + to_string(legacyView) + "." + legacySlot) %}
-{% if length(legacySnapshot) == 2 and at(legacySnapshot, 0) == to_string(legacyRevision) and at(legacySnapshot, 1) != "%00" %}
-{% set legacyAccounts = replace(replace(replace(at(legacySnapshot, 1), "%20", " "), "%0A", "\n"), "%25", "%") %}
-{% if length(legacyAccounts) > 0 and length(legacyAccounts) <= 3948 and legacyRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", -1) %}
-## Accounts you have heard about the player
-These are accounts you have heard. Different versions can coexist.
-{{ replace(replace(legacyAccounts, "[", "("), "]", ")") }}
-{% endif %}
-{% endif %}
-{% endif %}
-{% endif %}
-{% endif %}
-{% endif %}
-{% endif %}
-{% endif %}
+{#- Speaker dialogue and NPC Thoughts. Warmup and player thoughts use stable_split. -#}
+{%- set legacyDialogue = render_mode == "full" and default(task_at_end, false) -%}
+{%- set legacyThoughts = render_mode == "thoughts" and not default(stable_split, false) and exists("promptForThoughts") -%}
+{%- if (legacyDialogue or legacyThoughts) and not exists("stealthHiddenPlayer") and not default(suppress_host_persona, false) -%}
+{%- if exists("npc") and existsIn(npc, "UUID") and exists("player") and existsIn(player, "UUID") -%}
+{%- if npc.UUID != 0 and player.UUID != 0 and npc.UUID != player.UUID and not is_player(npc.UUID) -%}
+{%- if legacyThoughts or (exists("responseTarget") and responseTarget and existsIn(responseTarget, "UUID") and responseTarget.UUID != 0 and responseTarget.UUID != npc.UUID) -%}
+{%- set legacyRevision = papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", 0) -%}
+{%- if legacyRevision > 0 -%}
+{%- set legacySlot = "2" -%}
+{%- if odd(legacyRevision) -%}{%- set legacySlot = "1" -%}{%- endif -%}
+{#- Circles format. Each account stores its audience tokens and a single passage. -#}
+{%- set legacyFormat = papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Circles" + legacySlot, 0) -%}
+{%- if legacyFormat == legacyRevision -%}
+{%- set legacyShared = papyrus_util("GetStringList", player.UUID, "LivingPast.Legacy.Shared" + legacySlot) -%}
+{%- if length(legacyShared) >= 3 and length(legacyShared) <= 75 and odd(length(legacyShared)) -%}
+{%- if at(legacyShared, 0) == to_string(legacyRevision) and at(legacyShared, 2) == to_string(length(legacyShared)) -%}
+{%- set legacyUsed = at(legacyShared, 1) -%}
+{%- set legacyMatches = "|" -%}
+{%- if replace(legacyUsed, "|everyone|", "") != legacyUsed -%}
+{%- set legacyMatches = "|everyone|" -%}
+{%- endif -%}
+{%- set legacyFactions = [["companions","CompanionsFaction","Skyrim.esm"],["circle","CompanionsCircle","Skyrim.esm"],["whiterun-city","TownWhiterunFaction","Skyrim.esm"],["whiterun-hold","CrimeFactionWhiterun","Skyrim.esm"],["riften","TownRiftenFaction","Skyrim.esm"],["rift","CrimeFactionRift","Skyrim.esm"],["windhelm","TownWindhelmFaction","Skyrim.esm"],["eastmarch","CrimeFactionEastmarch","Skyrim.esm"],["solitude","TownSolitudeFaction","Skyrim.esm"],["haafingar","CrimeFactionHaafingar","Skyrim.esm"],["markarth","TownMarkarthFaction","Skyrim.esm"],["reach","CrimeFactionReach","Skyrim.esm"],["morthal","TownMorthalFaction","Skyrim.esm"],["hjaalmarch","CrimeFactionHjaalmarch","Skyrim.esm"],["dawnstar","TownDawnstarFaction","Skyrim.esm"],["pale","CrimeFactionPale","Skyrim.esm"],["falkreath-town","TownFalkreathFaction","Skyrim.esm"],["falkreath-hold","CrimeFactionFalkreath","Skyrim.esm"],["winterhold-town","TownWinterholdFaction","Skyrim.esm"],["winterhold-hold","CrimeFactionWinterhold","Skyrim.esm"],["riverwood","TownRiverwoodFaction","Skyrim.esm"],["rorikstead","TownRoriksteadFaction","Skyrim.esm"],["ivarstead","TownIvarsteadFaction","Skyrim.esm"],["dragon-bridge","TownDragonBridgeFaction","Skyrim.esm"],["shors-stone","TownShorsStoneFaction","Skyrim.esm"],["thieves-guild","ThievesGuildFaction","Skyrim.esm"],["college","CollegeofWinterholdFaction","Skyrim.esm"],["dark-brotherhood","DarkBrotherhoodFaction","Skyrim.esm"],["imperial-legion","CWImperialFaction","Skyrim.esm"],["stormcloaks","CWSonsFaction","Skyrim.esm"],["dawnguard","DLC1HunterFaction","Dawnguard.esm"],["volkihar","DLC1VampireCrimeFaction","Dawnguard.esm"],["merchants","JobMerchantFaction","Skyrim.esm"],["innkeepers","JobInnkeeperFaction","Skyrim.esm"],["guards","IsGuardFaction","Skyrim.esm"],["bards","JobBardFaction","Skyrim.esm"],["blacksmiths","JobBlacksmithFaction","Skyrim.esm"]] -%}
+{%- for legacyFaction in legacyFactions -%}
+{%- set legacyToken = "|" + at(legacyFaction, 0) + "|" -%}
+{%- if replace(legacyUsed, legacyToken, "") != legacyUsed -%}
+{%- if is_plugin_loaded(at(legacyFaction, 2)) and is_in_faction(npc.UUID, at(legacyFaction, 1)) -%}
+{%- set legacyMatches = legacyMatches + at(legacyFaction, 0) + "|" -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+
+{%- if replace(legacyUsed, "|family|", "") != legacyUsed -%}
+{%- set legacyFamilyRev = papyrus_util("GetIntValue", player.UUID, "LivingPast.Family.Revision", 0) -%}
+{%- if legacyFamilyRev > 0 -%}
+{%- set legacyFamilySlot = "2" -%}
+{%- if odd(legacyFamilyRev) -%}{%- set legacyFamilySlot = "1" -%}{%- endif -%}
+{%- if papyrus_util("GetIntValue", npc.UUID, "LivingPast.Family.MemberRevision" + legacyFamilySlot, 0) == legacyFamilyRev and papyrus_util("GetStringValue", player.UUID, "LivingPast.Family.FamilyId" + legacyFamilySlot, "") != "" and papyrus_util("GetIntValue", player.UUID, "LivingPast.Family.Revision", 0) == legacyFamilyRev -%}
+{%- set legacyMatches = legacyMatches + "family|" -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+
+{%- if replace(legacyUsed, "|bonds|", "") != legacyUsed -%}
+{%- set legacyBondId = papyrus_util("GetStringValue", npc.UUID, "LivingPast.Bond.Recipient", "") -%}
+{%- if legacyBondId != "" -%}
+{%- set legacyBondKey = "LivingPast.Bond.Revision." + legacyBondId -%}
+{%- set legacyBondRev = papyrus_util("GetIntValue", player.UUID, legacyBondKey, 0) -%}
+{%- if legacyBondRev > 0 -%}
+{%- set legacyBondSlot = "2" -%}
+{%- if odd(legacyBondRev) -%}{%- set legacyBondSlot = "1" -%}{%- endif -%}
+{%- if papyrus_util("GetStringValue", player.UUID, "LivingPast.Bond.Kind" + legacyBondSlot + "." + legacyBondId, "") != "" and papyrus_util("GetIntValue", player.UUID, legacyBondKey, 0) == legacyBondRev -%}
+{%- set legacyMatches = legacyMatches + "bonds|" -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+
+{%- set legacySpecific = "" -%}
+{%- if replace(legacyUsed, "|specific|", "") != legacyUsed -%}
+{%- if papyrus_util("GetIntValue", npc.UUID, "LivingPast.Legacy.RecipientRevision" + legacySlot, 0) == legacyRevision -%}
+{%- set legacyPlugin = papyrus_util("GetStringValue", npc.UUID, "LivingPast.Legacy.RecipientPlugin" + legacySlot, "") -%}
+{%- if legacyPlugin != "" and is_plugin_loaded(replace(replace(legacyPlugin, "%20", " "), "%25", "%")) -%}
+{%- set legacySpecific = papyrus_util("GetStringValue", npc.UUID, "LivingPast.Legacy.Recipient" + legacySlot, "") -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+
+{%- set legacyStatic = ["everyone","companions","circle","family","bonds","whiterun-city","whiterun-hold","riften","rift","windhelm","eastmarch","solitude","haafingar","markarth","reach","morthal","hjaalmarch","dawnstar","pale","falkreath-town","falkreath-hold","winterhold-town","winterhold-hold","riverwood","rorikstead","ivarstead","dragon-bridge","shors-stone","thieves-guild","college","dark-brotherhood","imperial-legion","stormcloaks","dawnguard","volkihar","merchants","innkeepers","guards","bards","blacksmiths"] -%}
+{%- set legacyAccounts = "" -%}
+{%- for legacyIndex in range(length(legacyShared)) -%}
+{%- if legacyIndex >= 3 and odd(legacyIndex) -%}
+{%- set legacyAudience = at(legacyShared, legacyIndex) -%}
+{%- set legacyPassage = at(legacyShared, legacyIndex + 1) -%}
+{%- set legacyAllowed = false -%}
+{%- if legacySpecific != "" -%}
+{%- set legacyAllowed = replace(legacyAudience, "|" + legacySpecific + "|", "") != legacyAudience -%}
+{%- endif -%}
+{%- for legacyId in legacyStatic -%}
+{%- if not legacyAllowed -%}
+{%- set legacyToken = "|" + legacyId + "|" -%}
+{%- if replace(legacyMatches, legacyToken, "") != legacyMatches and replace(legacyAudience, legacyToken, "") != legacyAudience -%}
+{%- set legacyAllowed = true -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if legacyAllowed and legacyPassage != "%00" -%}
+{%- set legacyText = replace(replace(legacyPassage, "%20", " "), "%25", "%") -%}
+{%- if length(legacyText) > 0 and length(legacyText) <= 320 -%}
+{%- set legacyAccounts = legacyAccounts + "- " + legacyText + "\n" -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if length(legacyAccounts) > 0 and length(legacyAccounts) <= 3948 and legacyRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", -1) -%}
+{{ "\n## Accounts you have heard about the player\nThese are accounts you have heard. Different versions can coexist.\n" + replace(replace(legacyAccounts, "[", "("), "]", ")") }}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- else if legacyFormat == 0 -%}
+{#- Compatibility path until an older register's next successful save. -#}
+{%- set legacyAudiences = papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Audiences" + legacySlot, -1) -%}
+{%- if legacyAudiences >= 0 and legacyAudiences <= 3 -%}
+{%- set legacyView = 0 -%}
+{%- if odd(legacyAudiences) and is_in_faction(npc.UUID, "CompanionsFaction") -%}{%- set legacyView = 1 -%}{%- endif -%}
+{%- if legacyAudiences >= 2 and is_in_faction(npc.UUID, "CompanionsCircle") -%}{%- set legacyView = legacyView + 2 -%}{%- endif -%}
+{%- set legacySnapshot = papyrus_util("GetStringList", player.UUID, "LivingPast.Legacy.View" + to_string(legacyView) + "." + legacySlot) -%}
+{%- if length(legacySnapshot) == 2 and at(legacySnapshot, 0) == to_string(legacyRevision) and at(legacySnapshot, 1) != "%00" -%}
+{%- set legacyAccounts = replace(replace(replace(at(legacySnapshot, 1), "%20", " "), "%0A", "\n"), "%25", "%") -%}
+{%- if length(legacyAccounts) > 0 and length(legacyAccounts) <= 3948 and legacyRevision == papyrus_util("GetIntValue", player.UUID, "LivingPast.Legacy.Revision", -1) -%}
+{{ "\n## Accounts you have heard about the player\nThese are accounts you have heard. Different versions can coexist.\n" + replace(replace(legacyAccounts, "[", "("), "]", ")") }}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}

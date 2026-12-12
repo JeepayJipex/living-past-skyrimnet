@@ -1,24 +1,13 @@
+import { audienceField, isSpecific, type AudienceId } from './legacy-audiences.ts';
+import { BondClient } from './bond-client.ts';
 import { decodeFields, type FamilyClient } from './family-client.ts';
 import { bytes } from './protocol.ts';
 
-export const audiences = [
-  { id: 'everyone', title: 'Everyone' },
-  { id: 'companions', title: 'The Companions' },
-  { id: 'circle', title: 'The Circle' },
-] as const;
-
 export const limits = { events: 12, accounts: 3, title: 96, truth: 2048, account: 320 };
-export type AudienceId = typeof audiences[number]['id'];
 export type Account = { audienceIds: AudienceId[]; text: string };
 export type LegacyEvent = { id: string; title: string; truth: string; accounts: Account[] };
 export type EventSummary = { id: string; title: string; count: number };
-function audienceField(ids: string[]): string {
-  const selected = audiences.filter(audience => ids.includes(audience.id));
-  if (selected.length !== ids.length || !selected.length || (selected.length > 1 && ids.includes('everyone'))) {
-    throw new Error('Choose a supported audience. Everyone must stand alone.');
-  }
-  return selected.map(audience => audience.id).join(',');
-}
+export type AudienceContext = { family: boolean; place: string; region: string; bonds: boolean };
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -92,11 +81,15 @@ export class LegacyClient {
   }
 
   async read(id: string, expected: number): Promise<LegacyEvent> {
-    const response = decodeFields(await this.bridge.request('E', 'R' + id), 10);
-    const [head, actual, title, truth, ...rows] = response;
+    const privateFields = decodeFields(await this.bridge.request('E', 'R' + id), 4);
+    const publicFields = decodeFields(await this.bridge.request('E', 'A' + id), 8);
+    const [head, actual, title, truth] = privateFields;
+    const [sharedHead, sharedId, ...rows] = publicFields;
     const revision = revisionNumber(head);
     checkId(actual, revision);
-    if (revision !== expected || id !== actual || rows.length !== 6) throw new Error('The saved register changed. Reconnect to check your edits.');
+    if (revision !== expected || id !== actual || head !== sharedHead || id !== sharedId || privateFields.length !== 4 || rows.length !== 6) {
+      throw new Error('The saved register changed. Reconnect to check your edits.');
+    }
     const accounts: Account[] = [];
     let ended = false;
     for (let index = 0; index < rows.length; index += 2) {
@@ -104,16 +97,31 @@ export class LegacyClient {
       if (!field && !text) ended = true;
       else {
         // Papyrus can reuse the spelling of an already interned identifier.
-        const normalized = field.toLowerCase();
-        const ids = normalized.split(',');
-        if (ended || audienceField(ids) !== normalized) throw new Error('Invalid saved account.');
-        const audienceIds = audiences.filter(audience => ids.includes(audience.id)).map(audience => audience.id);
+        const legacyPair = field.toLowerCase() === 'companions,circle';
+        const ids = (legacyPair ? ['companions', 'circle'] : field.split('|')).map(id => isSpecific(id) ? id : id.toLowerCase());
+        if (ended) throw new Error('Invalid saved account.');
+        const audienceIds = audienceField(ids).split('|') as AudienceId[];
         accounts.push({ audienceIds, text });
       }
     }
     const event = { id, title, truth, accounts };
     eventPayload(revision, event);
     return event;
+  }
+
+  async context(): Promise<AudienceContext> {
+    const [family, place, region, bonds] = decodeFields(await this.bridge.request('E', 'G'), 4);
+    if (!/^[01]$/.test(bonds)) throw new Error('Could not read the audience suggestions.');
+    return { family: !!family, place, region, bonds: bonds === '1' };
+  }
+
+  characters(): BondClient {
+    return new BondClient(this.bridge, command => this.bridge.request('E', command === 'D' ? 'Q' : 'T' + command.slice(1)));
+  }
+
+  name(id: string): Promise<string> {
+    if (!isSpecific(id)) throw new Error('Invalid character reference.');
+    return this.bridge.request('E', 'N' + id);
   }
 
   async save(revision: number, event: LegacyEvent): Promise<string> {

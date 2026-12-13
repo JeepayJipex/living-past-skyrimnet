@@ -8,6 +8,13 @@ bool familyOperationBusy
 bool familyInitializing
 bool bondSession
 bool legacySession
+bool portableSession
+String portableSelection
+String portableRecord
+Int portableBondsAdded
+Int portableLegacyRevision
+Int portableLegacyCount
+String[] portableRows
 string legacyDraft
 string legacyOperationId
 bool openingJournal
@@ -28,6 +35,7 @@ Function Setup()
     familySequence = 0
     bondSession = False
     legacySession = False
+    ResetPortable()
     legacyDraft = ""
     openingJournal = False
     relationshipsLiveMode = False
@@ -38,6 +46,7 @@ Function Setup()
     RegisterForKey(210) ; Insert (DirectInput)
     RegisterForModEvent("Magelight_ViewDomReady", "OnLivingPastDomReady")
     RegisterForModEvent("Magelight_UIModeEntered", "OnLivingPastDomReady")
+    RegisterForModEvent("Magelight_UIModeExited", "OnPortableExited")
     RegisterForModEvent("Magelight_JS_lpEvent", "OnLivingPastEvent")
     RegisterForModEvent("Magelight_JS_lpClose", "OnLivingPastClose")
     RegisterForModEvent("LivingPast_WritingResponse", "OnWritingResponse")
@@ -121,6 +130,12 @@ Event OnLivingPastDomReady(string eventName, string strArg, float numArg, Form s
     EndIf
 EndEvent
 
+Event OnPortableExited(String eventName, String strArg, Float numArg, Form sender)
+    If portableSession && (numArg as Int) == viewId
+        ResetPortable()
+    EndIf
+EndEvent
+
 Event OnLivingPastEvent(string eventName, string frame, float numArg, Form sender)
     If (numArg as int) == viewId && StringUtil.Substring(frame, 0, 2) == "5|"
         FamilyEvent(frame)
@@ -135,6 +150,7 @@ Event OnLivingPastClose(string eventName, string strArg, float numArg, Form send
     familySequence = 0
     bondSession = False
     legacySession = False
+    ResetPortable()
     legacyDraft = ""
     openingTarget = None
     LP_WritingQuest writer = GetOwningQuest() as LP_WritingQuest
@@ -212,6 +228,15 @@ Function FamilyEvent(string frame)
             StorageUtil.UnsetStringValue(Game.GetPlayer(), LP_FamilyBridge.Temp("AIContext"))
             familyOperationBusy = False
         EndIf
+        ResetPortable()
+        portableSession = arg == "portable"
+        If portableSession
+            bondSession = False
+            legacySession = False
+            legacyDraft = ""
+            SendFamilyResponse(id, op, "S", "")
+            Return
+        EndIf
         bondSession = arg == "bonds"
         legacySession = arg == "legacy"
         legacyDraft = ""
@@ -231,6 +256,19 @@ Function FamilyEvent(string frame)
         familySequence = sequence
     Else
         SendFamilyResponse(id, op, "E", "BRIDGE_SESSION")
+        Return
+    EndIf
+    If portableSession || op == "C"
+        If !OwnsPortableSession(session)
+            SendFamilyResponse(id, op, "E", "BRIDGE_SESSION")
+            Return
+        EndIf
+        familyOperationBusy = True
+        String portableResult = RunPortable(op, arg, session)
+        familyOperationBusy = False
+        If familySession == session
+            SendFamilyResponse(id, op, StringUtil.Substring(portableResult, 0, 1), StringUtil.Substring(portableResult, 2))
+        EndIf
         Return
     EndIf
     If op == "E"
@@ -308,7 +346,7 @@ EndFunction
 
 Bool Function OwnsLegacySession(String session)
     Bool visible = Magelight.IsVisible(viewId)
-    Return visible && !familyInitializing && legacySession && familySession == session
+    Return visible && !familyInitializing && familySession == session && (legacySession || (portableSelection != "" && OwnsPortableSession(session)))
 EndFunction
 
 Function RunLegacyEvent(String id, String arg, String session, Int requestBytes)
@@ -359,6 +397,107 @@ Function RunLegacyEvent(String id, String arg, String session, Int requestBytes)
     If familySession == session
         SendFamilyResponse(id, "E", status, StringUtil.Substring(result, 2))
     EndIf
+EndFunction
+
+Function ResetPortable()
+    portableSession = False
+    portableSelection = ""
+    portableRecord = ""
+    portableBondsAdded = 0
+    portableLegacyRevision = 0
+    portableLegacyCount = 0
+    portableRows = None
+EndFunction
+
+Bool Function OwnsPortableSession(String session)
+    Return portableSession && !familyInitializing && familySession == session && Magelight.GetUIModeView() == viewId && Magelight.IsVisible(viewId)
+EndFunction
+
+String Function RunPortable(String op, String arg, String session)
+    Actor player = Game.GetPlayer()
+    If !player
+        Return "E|Player unavailable."
+    EndIf
+    String command = StringUtil.Substring(arg, 0, 1)
+    String value = StringUtil.Substring(arg, 1)
+
+    ; The portable session exposes only these read paths from existing chapters.
+    If op == "L" && portableSelection == ""
+        Return LP_FamilyBridge.Run(op, arg)
+    ElseIf op == "J" && portableSelection == ""
+        If command == "L" && value != "" && value == (value as Int) as String
+            Return LP_Bonds.ListBonds(player, value as Int)
+        ElseIf command == "R" && LP_Bonds.Revision(player, value) > 0
+            Return LP_Bonds.ReadBond(player, value)
+        EndIf
+    ElseIf op == "E" && portableSelection == ""
+        If command == "L" && value == ""
+            Return LP_Legacy.List(player)
+        ElseIf command == "R" || command == "A"
+            Return LP_Legacy.Read(player, value, command == "A")
+        EndIf
+    ElseIf op == "C"
+        If command == "I" && value == ""
+            Return "S|" + LP_Portable.JournalState(player)
+        ElseIf command == "P" && portableSelection == ""
+            Return "S|" + ((LP_Portable.FamilyFile(value) != "") as Int)
+        ElseIf command == "N" && portableSelection == ""
+            Return "S|" + ((LP_Legacy.SpecificId("@" + value) && LP_Bonds.Resolve(value) != None) as Int)
+        ElseIf command == "A" && portableSelection == ""
+            String selection = StringUtil.Substring(value, 0, 4)
+            If !LP_Portable.CanStart(player, selection) || StringUtil.Substring(value, 4) != LP_Portable.JournalState(player) || !OwnsPortableSession(session)
+                Return "E|The journal changed. Review the pasted chronicle again."
+            EndIf
+            portableLegacyRevision = LP_Portable.LegacyRevision(player)
+            portableSelection = selection
+            Return "S|"
+        ElseIf portableSelection != ""
+            If command == "B" && value == ""
+                portableRecord = ""
+                Return "S|"
+            ElseIf command == "D" && StringUtil.GetLength(portableRecord) + StringUtil.GetLength(value) <= 5211
+                portableRecord += value
+                Return "S|" + value
+            ElseIf command == "S"
+                String payload = portableRecord
+                portableRecord = ""
+                Return ApplyPortable(player, value, payload, session)
+            ElseIf command == "W" && value == "" && LP_Portable.Selected(portableSelection, 3) && portableRows
+                String result = LP_Portable.PublishLegacy(player, portableRows, portableLegacyCount, portableLegacyRevision, Self, session)
+                portableRows = None
+                portableLegacyCount = 0
+                Return result
+            EndIf
+        EndIf
+    EndIf
+    Return "E|This portable chronicle operation is unavailable."
+EndFunction
+
+String Function ApplyPortable(Actor player, String chapter, String payload, String session)
+    If !OwnsPortableSession(session)
+        Return "E|The journal session ended."
+    EndIf
+    If chapter == "C" && LP_Portable.Selected(portableSelection, 0)
+        Return LP_Portable.Character(player, payload, Self, session)
+    ElseIf chapter == "F" && LP_Portable.Selected(portableSelection, 1)
+        Return LP_Portable.Family(payload, Self, session)
+    ElseIf chapter == "J" && LP_Portable.Selected(portableSelection, 2)
+        String result = LP_Portable.Bond(player, payload, portableBondsAdded, Self, session)
+        If StringUtil.Substring(result, 0, 1) == "S" && OwnsPortableSession(session)
+            portableBondsAdded += 1
+        EndIf
+        Return result
+    ElseIf chapter == "L" && LP_Portable.Selected(portableSelection, 3)
+        If !portableRows
+            portableRows = Utility.CreateStringArray(109, "%00")
+        EndIf
+        If LP_Portable.StageEvent(portableRows, portableLegacyCount, portableLegacyRevision, payload)
+            portableLegacyCount += 1
+            Return "S|"
+        EndIf
+        Return "E|A Legacy event was invalid or its audience was unavailable."
+    EndIf
+    Return "E|This chapter was not selected for import."
 EndFunction
 
 Event OnWritingResponse(string requestId, string response, int success)

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { validateChronicle } from '../scripts/validate-chronicle.mjs';
+import { createChronicleValidator } from '../ui/portable-format.mjs';
 
 const read = path => readFile(new URL('../' + path, import.meta.url));
 const [minimum, example, schema, native, ui] = await Promise.all([
@@ -114,4 +115,12 @@ test('full bond index and chapter limits fit in the document including escaped t
   value.bonds.pop();
   value.character.profile += 'é';
   assert.throws(() => validateChronicle(encode(value)), /UTF-8 bytes|characters/);
+});
+
+test('the pasted-text validator and offline validator apply the same document contract', () => {
+  const pasted = createChronicleValidator(JSON.parse(schema));
+  const multiline = example.toString().replaceAll('\n', '\r\n');
+  assert.deepEqual(pasted(multiline), validateChronicle(Buffer.from(multiline)));
+  assert.throws(() => pasted(multiline + '\0'), /Invalid JSON|Unexpected/);
+  assert.throws(() => pasted(multiline + '\ud800'), /Unicode/);
 });

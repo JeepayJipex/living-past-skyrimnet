@@ -1,10 +1,21 @@
 # Portable Chronicle v1
 
-The Portable Chronicle format represents the four saved Living Past chapters in a UTF-8 JSON object. The in-game file actions are pending integration.
+The Portable Chronicle format represents the four saved Living Past chapters in a UTF-8 JSON object.
 
 - [JSON Schema](chronicle-v1.schema.json)
 - [Complete example](example.json)
 - [Minimal example](minimal.json)
+
+## Copy a chronicle between saves
+
+1. Open the journal with Insert and choose **Export chronicle** on the home screen.
+2. Select all and press Ctrl+C. Paste the JSON into a text editor or directly into the import dialog on another save.
+3. On the target save, save your game, then choose **Import chronicle**. Paste with Ctrl+V and select **Validate and review**.
+4. Check the chapters you want to add, then select **Import selected**. The report tells you which changes were confirmed. Check the journal and save the game again.
+
+Each chapter must be empty to receive imported data. A missing family pack or durable actor reference makes the affected chapter unavailable. Other ready chapters can still be selected. A disabled profile preference counts as saved data, even when its text is empty. If an import stops after writing some bonds, check My Bonds before continuing manually. The importer will preserve those bonds on a subsequent attempt.
+
+The journal validates the text it receives from paste. To create a file, save the copied text as UTF-8 in an editor. The saved chronicle in Skyrim belongs to the target save.
 
 ## Author a file
 
@@ -38,4 +49,12 @@ The schema checks the JSON structure. The command also rejects malformed UTF-8, 
 | Shared account text | 320 bytes |
 | All shared account text combined | 3,840 bytes |
 
-The format allows 128 bonds, 12 Legacy events, three accounts per event and four audiences per account. Target-game checks must still verify that packs and placed actor references resolve, that light-flagged plugins use an appropriate local FormID, and that selected chapters are empty.
+Family role and custom bond nature use single-line text. The format allows 128 bonds, 12 Legacy events, three accounts per event and four audiences per account. Target-game checks must still verify that packs and placed actor references resolve, that light-flagged plugins use an appropriate local FormID, and that selected chapters are empty.
+
+## In-game qualification
+
+Use two disposable saves with the same test package. The source should have a disabled profile, active family, at least one bond and a Legacy event with private truth and a specific audience. Include a non-ASCII character, a percent sign, quotes and a line break.
+
+- Export with Select all and Ctrl+C. Paste into an editor, run the validator and check the exported contents. Then paste into an empty or partially filled journal with Ctrl+V.
+- Select the eligible chapters and import. Reload the save and verify the four chapters, the disabled profile and recipient behavior. Try a filled chapter and a missing actor or family pack. Confirm the other selected chapters remain eligible.
+- Try a maximum-volume synthetic document with 128 distinct local references. Off-game fixtures exercise all 128 records and enforce the bridge frame limit. In Magelight, verify that the full document survives paste and that the review completes. References missing in the profile should be reported as unavailable.

@@ -2,6 +2,7 @@ import './style.css';
 import { FamilyView } from './family-view';
 import { BondView } from './bond-view';
 import { LegacyView } from './legacy-view';
+import { PortableView } from './portable-view';
 
 declare global { interface Window { magelight?: { send(channel: string, payload: string): void }; lpReceive?: (payload: string) => void; lpGameLoaded?: () => void; lpBridgeReady?: () => void; lpBridgePending?: () => void } }
 const status = document.querySelector<HTMLElement>('#status')!;
@@ -98,7 +99,18 @@ const legacy = new LegacyView(value => {
   updateStatus();
 }, confirm);
 
+const portable = new PortableView(loadHome);
+for (const mode of ['import', 'export'] as const) {
+  document.getElementById('portable-' + mode)?.addEventListener('click', () => {
+    if (!ready) { showBridgeStatus('The journal must be connected to Skyrim.'); return; }
+    if (!onHome || !canLeaveChapter()) return;
+    view.close();
+    portable.open(mode);
+  });
+}
+
 function canLeaveChapter(): boolean {
+  if (portable.active) return false;
   if (!view.bridgeBusy && !bonds.bridgeBusy && !legacy.bridgeBusy) return true;
   status.textContent = 'Finishing a journal request. Try again in a moment.';
   return false;
@@ -112,7 +124,8 @@ function openSection(): void {
 cancel.addEventListener('click', dismiss);
 accept.addEventListener('click', () => { const action = pending; dismiss(); action?.(); });
 window.lpReceive = frame => {
-  if (mode === 'bonds' && !onHome) bonds.receive(frame);
+  if (portable.active) portable.receive(frame);
+  else if (mode === 'bonds' && !onHome) bonds.receive(frame);
   else if (mode === 'legacy' && !onHome) legacy.receive(frame);
   else view.receive(frame);
 };
@@ -123,6 +136,7 @@ window.lpBridgeReady = () => {
   if (document.visibilityState === 'visible') { if (onHome) loadHome(); else openSection(); }
 };
 window.lpGameLoaded = () => {
+  portable.close(true);
   if (home) resetHomeSummary();
   ready = false;
   dismiss();
@@ -162,7 +176,7 @@ document.querySelector<HTMLButtonElement>('#close')!.addEventListener('click', (
   });
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { if (home) resetHomeSummary(); clearTimeout(connectionTimer); dismiss(); bonds.close(); legacy.close(); view.close(); }
+  if (document.visibilityState === 'hidden') { portable.close(true); if (home) resetHomeSummary(); clearTimeout(connectionTimer); dismiss(); bonds.close(); legacy.close(); view.close(); }
   else if (ready) { if (onHome) loadHome(); else openSection(); }
   else waitForBridge();
 });
@@ -191,6 +205,7 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (event.repeat || (event.key !== 'Escape' && event.key !== 'Insert')) return;
+  if (portable.close()) { event.preventDefault(); return; }
   for (const [dialogId, cancelId] of [['discard-confirmation', 'discard-cancel'], ['family-replace-confirm', 'family-replace-cancel'], ['family-deactivate-confirm', 'family-deactivate-cancel']] as const) {
     const dialog = document.getElementById(dialogId);
     if (dialog && !dialog.hidden) { document.getElementById(cancelId)?.click(); event.preventDefault(); return; }

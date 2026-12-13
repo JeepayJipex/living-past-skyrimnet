@@ -93,13 +93,13 @@ Function ClearStagedMembers(Actor player, Int slot) Global
     EndWhile
 EndFunction
 
-Bool Function Activate(String file, String familyId, String role, String history, String sharedPersonal, Int expectedRevision) Global
+Bool Function Activate(String file, String familyId, String role, String history, String sharedPersonal, Int expectedRevision, Bool portable = False, LP_S0_PlayerAlias journal = None, String session = "") Global
     Actor player = Game.GetPlayer()
     Int previous = Revision()
     If !player || previous != expectedRevision || previous >= 2147483646
         Return False
     EndIf
-    If !LP_FamilyPacks.ValidText(familyId, 96) || !LP_FamilyPacks.ValidText(role, 96) || StringUtil.GetLength(history) > 2048 || StringUtil.GetLength(sharedPersonal) > 2048
+    If !LP_FamilyPacks.ValidText(familyId, 96) || (!LP_FamilyPacks.ValidText(role, 96) && !(portable && role == "")) || StringUtil.GetLength(history) > 2048 || StringUtil.GetLength(sharedPersonal) > 2048
         Return False
     EndIf
     Int nextRevision = previous + 1
@@ -129,7 +129,7 @@ Bool Function Activate(String file, String familyId, String role, String history
         EndIf
         index += 1
     EndWhile
-    If Revision() != expectedRevision
+    If Revision() != expectedRevision || (portable && (!journal || !journal.OwnsPortableSession(session)))
         Return False
     EndIf
     StorageUtil.SetIntValue(player, "LivingPast.Family.Revision", nextRevision)
@@ -200,7 +200,7 @@ Bool Function HasPersonal() Global
     Return active > 0 && StorageUtil.GetStringValue(Game.GetPlayer(), "LivingPast.Personal.History" + active, "") != ""
 EndFunction
 
-Bool Function SavePersonal(String history, Int expectedRevision) Global
+Bool Function SavePersonal(String history, Int expectedRevision, LP_S0_PlayerAlias journal = None, String session = "") Global
     Actor player = Game.GetPlayer()
     Int previous = PersonalRevision()
     If !player || previous != expectedRevision || previous >= 2147483646 || StringUtil.GetLength(history) > 2048
@@ -209,7 +209,7 @@ Bool Function SavePersonal(String history, Int expectedRevision) Global
     Int nextRevision = previous + 1
     String field = "LivingPast.Personal.History" + Slot(nextRevision)
     StorageUtil.SetStringValue(player, field, Encode(history))
-    If !ExactText(Decode(StorageUtil.GetStringValue(player, field, "")), history) || PersonalRevision() != previous
+    If !ExactText(Decode(StorageUtil.GetStringValue(player, field, "")), history) || PersonalRevision() != previous || (journal && !journal.OwnsPortableSession(session))
         Return False
     EndIf
     StorageUtil.SetIntValue(player, "LivingPast.Personal.Revision", nextRevision)
@@ -227,7 +227,7 @@ String Function ReadProfile() Global
     Return Decode(StorageUtil.GetStringValue(Game.GetPlayer(), "LivingPast.Profile.Text" + active, ""))
 EndFunction
 
-Bool Function SaveProfile(String profile, Int expectedRevision) Global
+Bool Function SaveProfile(String profile, Int expectedRevision, LP_S0_PlayerAlias journal = None, String session = "") Global
     Actor player = Game.GetPlayer()
     Int previous = ProfileRevision()
     If !player || previous != expectedRevision || previous >= 2147483646 || StringUtil.GetLength(profile) > 2048
@@ -236,7 +236,7 @@ Bool Function SaveProfile(String profile, Int expectedRevision) Global
     Int nextRevision = previous + 1
     String field = "LivingPast.Profile.Text" + Slot(nextRevision)
     StorageUtil.SetStringValue(player, field, Encode(profile))
-    If !ExactText(Decode(StorageUtil.GetStringValue(player, field, "")), profile) || ProfileRevision() != previous
+    If !ExactText(Decode(StorageUtil.GetStringValue(player, field, "")), profile) || ProfileRevision() != previous || (journal && !journal.OwnsPortableSession(session))
         Return False
     EndIf
     StorageUtil.SetIntValue(player, "LivingPast.Profile.Revision", nextRevision)

@@ -64,7 +64,8 @@ function validateDocument(source, validateSchema) {
   checkText(doc.character.history, 'character.history', 2048, true);
   checkText(doc.character.profile, 'character.profile', 2048, true);
   if (doc.family) {
-    checkText(doc.family.role, 'family.role', 96);
+    const { role } = doc.family;
+    checkText(role, 'family.role', 96, false, role !== '');
     checkText(doc.family.history, 'family.history', 2048, true);
     checkText(doc.family.sharedPersonal, 'family.sharedPersonal', 2048, true);
   }

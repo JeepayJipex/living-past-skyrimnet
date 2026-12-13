@@ -49,12 +49,10 @@ The schema checks the JSON structure. The command also rejects malformed UTF-8, 
 | Shared account text | 320 bytes |
 | All shared account text combined | 3,840 bytes |
 
-Family role and custom bond nature use single-line text. The format allows 128 bonds, 12 Legacy events, three accounts per event and four audiences per account. Target-game checks must still verify that packs and placed actor references resolve, that light-flagged plugins use an appropriate local FormID, and that selected chapters are empty.
+Family role and custom bond nature use single-line text. A family role may be empty. A supplied role must contain a non-whitespace character, and its surrounding spaces are preserved. The format allows 128 bonds, 12 Legacy events, three accounts per event and four audiences per account. Target-game checks must still verify that packs and placed actor references resolve, that light-flagged plugins use an appropriate local FormID, and that selected chapters are empty.
 
-## In-game qualification
+## Verification
 
-Use two disposable saves with the same test package. The source should have a disabled profile, active family, at least one bond and a Legacy event with private truth and a specific audience. Include a non-ASCII character, a percent sign, quotes and a line break.
+The maintainer confirmed that copy and paste worked in Magelight and that a chronicle transferred between Skyrim saves. Chromium fixtures exercise 128 bonds, the bridge frame limit, stale previews and partial application. The maximum size accepted by the live Magelight clipboard and transfer path remains unmeasured.
 
-- Export with Select all and Ctrl+C. Paste into an editor, run the validator and check the exported contents. Then paste into an empty or partially filled journal with Ctrl+V.
-- Select the eligible chapters and import. Reload the save and verify the four chapters, the disabled profile and recipient behavior. Try a filled chapter and a missing actor or family pack. Confirm the other selected chapters remain eligible.
-- Try a maximum-volume synthetic document with 128 distinct local references. Off-game fixtures exercise all 128 records and enforce the bridge frame limit. In Magelight, verify that the full document survives paste and that the review completes. References missing in the profile should be reported as unavailable.
+To reproduce the ordinary workflow, use two disposable saves with the same test package and follow the copy and paste steps above. Include a non-ASCII character, a percent sign, quotes and a line break to check exact text. On the target save, check the selected chapters before and after reload.

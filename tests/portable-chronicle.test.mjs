@@ -124,3 +124,17 @@ test('the pasted-text validator and offline validator apply the same document co
   assert.throws(() => pasted(multiline + '\0'), /Invalid JSON|Unexpected/);
   assert.throws(() => pasted(multiline + '\ud800'), /Unicode/);
 });
+
+test('family role accepts empty text, rejects whitespace-only text and preserves surrounding spaces', () => {
+  const pasted = createChronicleValidator(JSON.parse(schema));
+  for (const role of ['', '  Estranged heir\u00a0']) {
+    const input = modified(doc => { doc.family.role = role; });
+    assert.equal(pasted(input.toString()).family.role, role);
+    assert.equal(validateChronicle(input).family.role, role);
+  }
+  for (const role of ['   ', '\u00a0\u2003']) {
+    const input = modified(doc => { doc.family.role = role; });
+    assert.throws(() => pasted(input.toString()), /family\.role requires text/);
+    assert.throws(() => validateChronicle(input), /family\.role requires text/);
+  }
+});

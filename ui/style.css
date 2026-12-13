@@ -1242,3 +1242,56 @@ body.legacy-active #bridge-wait { padding: 24px; }
 #legacy-audience-status { margin: 0; }
 #legacy-audience-results summary:focus-visible,
 .legacy-circle-option input:focus-visible { outline: 2px solid #e3c991; outline-offset: 2px; }
+
+.portable-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin: 1.15rem auto .5rem;
+}
+.portable-card {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  width: min(44rem, 94vw);
+  max-height: 90vh;
+}
+.portable-card h2, .portable-card p { margin: 0; }
+.portable-scroll {
+  overflow: auto;
+  min-height: 0;
+}
+.portable-scroll label { display: block; margin-top: .6rem; }
+#portable-json {
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+  font: .9rem/1.45 monospace;
+}
+.portable-reviewed #portable-json { height: 4.5rem; min-height: 4.5rem; }
+#portable-review label {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .5rem .65rem;
+  border: 1px solid #46504e;
+  border-radius: .3rem;
+}
+#portable-review input[type="checkbox"] {
+  appearance: auto;
+  flex: 0 0 1.05rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  min-height: 0;
+  padding: 0;
+  margin: .15rem 0 0;
+  accent-color: #b99a62;
+}
+#portable-review strong, #portable-review small { display: block; }
+#portable-review small { color: #d3ccbc; overflow-wrap: anywhere; }
+#portable-review p { margin: .55rem 0; }
+.portable-document-name { color: #e3c991; }
+#portable-feedback { min-height: 1.4em; overflow-wrap: anywhere; }
+.portable-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; }
+.portable-card button:disabled { color: #bdb8ae; background: #2b3333; opacity: 1; }

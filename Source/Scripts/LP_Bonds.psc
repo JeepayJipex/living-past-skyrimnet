@@ -144,7 +144,7 @@ Bool Function Stage(Actor player, String bondId, String field, String value) Glo
     Return LP_FamilyState.ExactText(LP_FamilyState.Decode(StorageUtil.GetStringValue(player, storageKey, "")), value)
 EndFunction
 
-String Function Commit(Actor player, String bondId, Int expected, String kind, String customNature, String history) Global
+String Function Commit(Actor player, String bondId, Int expected, String kind, String customNature, String history, LP_S0_PlayerAlias journal = None, String session = "") Global
     Int rev = Revision(player, bondId)
     If expected != rev
         Return "E|This bond changed. Reopen the journal to read the saved version."
@@ -180,6 +180,9 @@ String Function Commit(Actor player, String bondId, Int expected, String kind, S
     StorageUtil.SetStringValue(player, KeyFor(bondId, "Kind" + slot), kind)
     If Field(player, bondId, "Kind" + slot) != kind || !Stage(player, bondId, "Nature" + slot, nature) || !Stage(player, bondId, "History" + slot, history)
         Return "E|The bond could not be verified. Your previous bond is still saved."
+    EndIf
+    If journal && !journal.OwnsPortableSession(session)
+        Return "E|The journal session ended before publication."
     EndIf
     If rev <= 0 && !StorageUtil.StringListHas(player, IndexKey(), bondId)
         If StorageUtil.StringListAdd(player, IndexKey(), bondId, False) < 0

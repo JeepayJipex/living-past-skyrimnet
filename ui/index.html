@@ -24,7 +24,7 @@
           <span id="status" class="status" role="status">Opening chronicle</span
           ><button id="close" class="secondary" type="button">Close</button>
         </header>
-        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button><button class="chapter" id="chapter-bonds" type="button"><span class="chapter-art bonds-art"></span><span class="chapter-copy"><small>CHAPTER III</small><strong>Bonds of the Past</strong><span>Old friends, rivals and the memories you share.</span><em>Open your bonds <b>→</b></em></span></button><button class="chapter" id="chapter-legacy" type="button"><span class="chapter-art legacy-art"></span><span class="chapter-copy"><small>CHAPTER IV</small><strong>Echoes Across Skyrim</strong><span>Past events and the accounts people have heard.</span><em>Open My Legacy <b>→</b></em></span></button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
+        <section class="card"><div id="journal-home"><p class="eyebrow">THE CHRONICLE</p><h1>Before the adventure</h1><p class="home-intro">Your past is yours to write.</p><div class="chapter-grid"><button class="chapter" id="chapter-character" type="button"><span class="chapter-art wanderer"></span><span class="chapter-copy"><small>CHAPTER I</small><strong>Who I Was</strong><span>Your origins, ambitions and the memories that shaped you.</span><small id="home-character-state">Reading your chronicle…</small><em>Write your story <b>→</b></em></span></button><button class="chapter" id="chapter-family" type="button"><span class="chapter-art hearth"></span><span class="chapter-copy"><small>CHAPTER II</small><strong>Blood &amp; Belonging</strong><span>The people who raised you. The place you once called home.</span><small id="home-family-state">Reading your chronicle…</small><em>Explore your origins <b>→</b></em></span></button><button class="chapter" id="chapter-bonds" type="button"><span class="chapter-art bonds-art"></span><span class="chapter-copy"><small>CHAPTER III</small><strong>Bonds of the Past</strong><span>Old friends, rivals and the memories you share.</span><em>Open your bonds <b>→</b></em></span></button><button class="chapter" id="chapter-legacy" type="button"><span class="chapter-art legacy-art"></span><span class="chapter-copy"><small>CHAPTER IV</small><strong>Echoes Across Skyrim</strong><span>Past events and the accounts people have heard.</span><em>Open My Legacy <b>→</b></em></span></button></div><div class="portable-actions"><button type="button" class="secondary" id="portable-import">Import chronicle</button><button type="button" class="secondary" id="portable-export">Export chronicle</button></div><p class="home-footer">◇ &nbsp; Your chronicle · Current playthrough</p></div>
           <section id="bridge-wait" hidden>
             <h2>Living Past</h2>
             <p id="bridge-message" role="status">Connecting to Skyrim…</p>
@@ -694,6 +694,24 @@
             <button id="discard-cancel" class="secondary" type="button">
               Keep editing</button
             ><button id="discard-accept" type="button">Discard changes</button>
+          </div>
+        </div>
+      </div>
+      <div id="portable-dialog" class="confirmation" role="dialog" aria-modal="true" aria-labelledby="portable-title" hidden>
+        <div class="confirmation-card portable-card">
+          <h2 id="portable-title">Portable Chronicle</h2>
+          <div class="portable-scroll">
+            <p id="portable-help"></p>
+            <label for="portable-json">Chronicle JSON</label>
+            <textarea id="portable-json" rows="12" spellcheck="false" autocomplete="off"></textarea>
+            <div id="portable-review" hidden></div>
+          </div>
+          <p id="portable-feedback" role="status" aria-live="polite"></p>
+          <div class="portable-footer">
+            <button type="button" id="portable-close" class="secondary">Close</button>
+            <button type="button" id="portable-select" class="secondary" hidden>Select all</button>
+            <button type="button" id="portable-validate">Validate and review</button>
+            <button type="button" id="portable-apply" hidden disabled>Import selected</button>
           </div>
         </div>
       </div>

@@ -31,3 +31,7 @@ shared accounts other characters have heard. Save the event in the journal to
 apply it, then save Skyrim to carry it into the next session. See
 [The Legacy Register](docs/LEGACY_REGISTER.md) for audiences, limits and
 in-game checks.
+
+## The Portable Chronicle
+
+Copy the four saved chapters as standard JSON from the journal home screen. Paste a chronicle to review which chapters can be added to your current save. See the [player and author guide](docs/portable-chronicle/README.md).

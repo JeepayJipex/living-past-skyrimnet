@@ -11,7 +11,7 @@ class Element {
 }
 function setup() {
   const elements = Object.fromEntries(['status','bridge-wait','bridge-message','discard-confirmation','discard-cancel','discard-accept','family-open','personal-open','bonds-open','legacy-open','close'].map(id => [id, new Element()]));
-  const document = {body: new Element(), visibilityState: 'visible', listeners: {}, querySelectorAll: () => [], querySelector: id => elements[id.slice(1)], addEventListener(name, callback) { this.listeners[name] = callback; }};
+  const document = {body: new Element(), visibilityState: 'visible', listeners: {}, querySelectorAll: () => [], querySelector: id => elements[id.slice(1)], getElementById: id => elements[id], addEventListener(name, callback) { this.listeners[name] = callback; }};
   const calls = []; const timers = []; let markDirty;
   let family, bonds, legacy, markLegacyDirty;
   class FamilyView {
@@ -36,9 +36,10 @@ function setup() {
     close() {}
     receive(frame) { calls.push(['legacy-receive', frame]); this.bridgeBusy = false; }
   }
+  class PortableView { active = false; close() { return false; } }
   const window = {magelight: {send(...args) { calls.push(['send',...args]); }}};
   const source = readFileSync(new URL('../ui/main.ts', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm,'').replace(/declare global \{[^\n]+\}\s*/,'');
-  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, BondView, LegacyView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
+  runInNewContext(stripTypeScriptTypes(source), {document, window, FamilyView, BondView, LegacyView, PortableView, setTimeout: (_callback, delay) => timers.push(delay), clearTimeout: () => {}});
   return {elements, document, window, calls, timers, family, bonds, legacy, markLegacyDirty, markDirty: value => markDirty(value)};
 }
 test('waits for the bridge and opens families after the ready callback', () => {

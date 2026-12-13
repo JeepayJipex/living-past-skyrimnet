@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "name": "The Battle-Born Heir",
+  "character": {
+    "history": "I left Whiterun five years ago.\nI still remember the smell of rain on the cobbles.",
+    "profile": "A mercenary with a soft spot for Whiterun.",
+    "profileEnabled": false
+  },
+  "family": {
+    "packId": "jeepayjipex.battle-born",
+    "role": "Estranged heir",
+    "history": "I left the family after a dispute.",
+    "sharedPersonal": "I still write to my cousins."
+  },
+  "bonds": [
+    {
+      "actor": {
+        "plugin": "Skyrim.esm",
+        "localFormId": 108186
+      },
+      "name": "Ysolda",
+      "kind": "custom",
+      "nature": "Trusted correspondent",
+      "history": "She wrote, “Keep 10% for winter.”\nI kept her letter."
+    }
+  ],
+  "legacy": [
+    {
+      "title": "Leaving Whiterun",
+      "truth": "I left after a family dispute, with half a purse and a letter.",
+      "accounts": [
+        {
+          "text": "I left town to seek a trade.",
+          "audienceIds": [
+            "whiterun-city",
+            "@108186:Skyrim.esm"
+          ]
+        }
+      ]
+    }
+  ]
+}

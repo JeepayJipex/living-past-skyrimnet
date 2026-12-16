@@ -5,7 +5,30 @@
   "description": "Taarie and Endarie are siblings with ties to Solitude.",
   "location": "Solitude",
   "home": {
-    "name": "Radiant Raiment"
+    "name": "Radiant Raiment",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791539
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92794
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 791537
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 92687
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 92794
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

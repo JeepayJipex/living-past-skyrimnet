@@ -20,6 +20,14 @@
         "formId": 94363
       },
       "rank": 0
+    },
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 1076771
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 94363
     }
   },
   "requiredPlugins": [

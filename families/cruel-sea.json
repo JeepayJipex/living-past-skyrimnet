@@ -5,7 +5,30 @@
   "description": "Torsten Cruel-Sea, Hillevi Cruel-Sea, and Grimvar Cruel-Sea are part of a family associated with Windhelm.",
   "location": "Windhelm",
   "home": {
-    "name": "House of Clan Cruel-Sea"
+    "name": "House of Clan Cruel-Sea",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 641130
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92300
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 286562
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 92029
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 92300
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

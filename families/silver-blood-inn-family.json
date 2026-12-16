@@ -5,7 +5,22 @@
   "description": "Frabbi, Hroki, Hreinn, and Kleppr are part of a family associated with Markarth.",
   "location": "Markarth",
   "home": {
-    "name": "Silver-Blood Inn"
+    "name": "Silver-Blood Inn",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 415343
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 93694
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 496548
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

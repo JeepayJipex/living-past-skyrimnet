@@ -5,7 +5,15 @@
   "description": "Hilde and Sven are part of a family associated with Riverwood.",
   "location": "Riverwood",
   "home": {
-    "name": "Sven and Hilde's House"
+    "name": "Sven and Hilde's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 223809
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 117679
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

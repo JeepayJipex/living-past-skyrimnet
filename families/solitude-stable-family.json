@@ -5,7 +5,22 @@
   "description": "Fridrika, Horm, and Geimund are part of a family associated with Solitude Stables.",
   "location": "Solitude Stables",
   "home": {
-    "name": "Solitude Stables"
+    "name": "Solitude Stables",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 791543
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 459881
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 461779
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

@@ -5,7 +5,30 @@
   "description": "Beirand, Kayd, and Sayma are part of a family associated with Solitude.",
   "location": "Solitude",
   "home": {
-    "name": "Bits and Pieces"
+    "name": "Bits and Pieces",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791500
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92792
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 791498
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 92688
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 92792
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

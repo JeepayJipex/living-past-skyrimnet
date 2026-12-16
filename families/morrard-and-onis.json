@@ -5,7 +5,30 @@
   "description": "Angeline Morrard and Vivienne Onis are part of a family associated with Solitude.",
   "location": "Solitude",
   "home": {
-    "name": "Angeline's Aromatics"
+    "name": "Angeline's Aromatics",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791494
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92776
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 791492
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 92689
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 92776
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

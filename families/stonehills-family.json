@@ -5,7 +5,26 @@
   "description": "Pactur, Sirgar, and Sorli the Builder are part of a family associated with Stonehills.",
   "location": "Stonehills",
   "home": {
-    "name": "Sorli's House"
+    "name": "Sorli's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 647842
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 96231
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 647836
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 79917
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

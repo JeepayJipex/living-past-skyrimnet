@@ -5,7 +5,26 @@
   "description": "Thonnir and Virkmund are part of a family associated with Morthal.",
   "location": "Morthal",
   "home": {
-    "name": "Thonnir's House"
+    "name": "Thonnir's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 647833
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 96187
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 647831
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80074
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

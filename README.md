@@ -14,7 +14,7 @@ Install the MO2 archive with SKSE, PapyrusUtil, Magelight 1.8.0 and SkyrimNet 1.
 
 ## Roots of Skyrim
 
-With an active Battle-Born or Gray-Mane origin, open **My Family → Members & home** to claim household rights separately from the house key. Skyrim applies the household faction's ownership rules. Save the game after claiming or relinquishing rights. For record evidence, compatibility limits and in-game checks, see [Household rights](docs/HOUSEHOLD_RIGHTS.md).
+With an active supported origin, open **My Family → Members & home** to request keys or claim family rights. Skyrim applies the approved family factions’ ownership rules to homes, shops, farms and other family properties. Save the game after claiming or relinquishing rights. See [Family property coverage](docs/HOUSEHOLD_COVERAGE.md) and [Family rights](docs/HOUSEHOLD_RIGHTS.md).
 
 ## Bonds of the Past
 

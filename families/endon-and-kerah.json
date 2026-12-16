@@ -5,7 +5,30 @@
   "description": "Kerah, Adara, and Endon are part of a family associated with Markarth.",
   "location": "Markarth",
   "home": {
-    "name": "Endon's House"
+    "name": "Endon's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415346
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 483484
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 415345
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 93693
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 483484
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

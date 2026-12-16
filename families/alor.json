@@ -5,7 +5,30 @@
   "description": "Fethis Alor and Dreyla Alor are a married pair associated with Raven Rock.",
   "location": "Raven Rock",
   "home": {
-    "name": "Alor House"
+    "name": "Alor House",
+    "key": {
+      "plugin": "Dragonborn.esm",
+      "formId": 99411
+    },
+    "door": {
+      "plugin": "Dragonborn.esm",
+      "formId": 98089
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Dragonborn.esm",
+        "formId": 99517
+      },
+      "cell": {
+        "plugin": "Dragonborn.esm",
+        "formId": 97983
+      },
+      "witness": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98089
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Dragonborn.esm"

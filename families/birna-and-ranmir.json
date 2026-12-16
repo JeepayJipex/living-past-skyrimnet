@@ -5,7 +5,26 @@
   "description": "Birna and Ranmir are siblings with ties to Winterhold.",
   "location": "Winterhold",
   "home": {
-    "name": "Birna's Oddments"
+    "name": "Birna's Oddments",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 647823
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 96247
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 647821
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 79891
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

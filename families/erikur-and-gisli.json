@@ -5,7 +5,15 @@
   "description": "Gisli and Erikur are siblings with ties to Solitude.",
   "location": "Solitude",
   "home": {
-    "name": "Erikur's House"
+    "name": "Erikur's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791521
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 389567
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

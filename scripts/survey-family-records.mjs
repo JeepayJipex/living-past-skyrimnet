@@ -7,9 +7,10 @@ const tags = new Set(['RELA', 'NPC_', 'ACHR', 'CELL', 'LCTN', 'FACT', 'ASTP', 'R
 const records = new Map();
 const housing = process.argv[3] === '--housing';
 const conditions = new Map();
+const topics = new Map();
 const unresolved = new Set();
 const pluginNames = new Map(masters.map(plugin => [plugin.toLowerCase(), plugin]));
-if (housing) for (const tag of ['DOOR', 'CONT', 'FURN', 'FLST', 'QUST', 'INFO', 'PACK', 'DIAL', 'PERK']) tags.add(tag);
+if (housing) for (const tag of ['DOOR', 'CONT', 'FURN', 'MISC', 'ALCH', 'INGR', 'BOOK', 'ARMO', 'FLST', 'QUST', 'INFO', 'PACK', 'DIAL', 'PERK']) tags.add(tag);
 const id = value => value.toString(16).padStart(6, '0');
 
 function subrecords(buffer) {
@@ -54,7 +55,7 @@ function readPlugin(path) {
       if (next <= offset || next > end) throw new Error('Invalid record bounds in ' + plugin);
       if (tag === 'GRUP') {
         const type = data.readInt32LE(offset + 12);
-        const context = [1, 6, 8, 9, 10].includes(type)
+        const context = [1, 6, 8, 9, 10].includes(type) || (housing && type === 7)
           ? [...parents, [type, formId(data.readUInt32LE(offset + 8), housing)]] : parents;
         visit(offset + 24, next, context);
       } else if (tags.has(tag)) {
@@ -73,12 +74,14 @@ function readPlugin(path) {
         const full = get('FULL');
         const record = { tag, key, plugin, editor, name: full?.length === 4 && (data.readUInt32LE(8) & 0x80) ? full.readUInt32LE(0) : full?.toString('utf8').replace(/\0$/, ''), flags, parents };
         if (housing && ['QUST', 'INFO', 'PACK', 'DIAL', 'PERK'].includes(tag)) {
+          if (tag === 'DIAL') topics.set(key, { editor, quest: form('QNAM') });
           const uses = (fields.get('CTDA') ?? []).filter(bytes => bytes.length >= 20).flatMap(bytes => {
             const fn = bytes.readUInt16LE(8);
+            const runOn = bytes.length >= 24 ? bytes.readUInt32LE(20) : null;
             return [12, 16].map(offset => bytes.readUInt32LE(offset))
-              .filter(raw => raw && raw >>> 24 < owners.length).map(raw => [formId(raw), fn]);
+              .filter(raw => raw && raw >>> 24 < owners.length).map(raw => [formId(raw), fn, runOn]);
           });
-          if (uses.length || conditions.has(key)) conditions.set(key, { tag, key, plugin, editor, flags, uses });
+          if (uses.length || tag === 'QUST' || conditions.has(key)) conditions.set(key, { tag, key, plugin, editor, flags, uses, topic: parents.findLast(([type]) => type === 7)?.[1] });
           offset = next;
           continue;
         }
@@ -115,6 +118,8 @@ function readPlugin(path) {
           record.factionFlags = get('DATA')?.length >= 4 ? get('DATA').readUInt32LE(0) : null;
           record.ranks = (fields.get('RNAM') ?? []).map(bytes => bytes.readInt32LE(0));
           if (housing) record.special = ['XNAM', 'VEND', 'VENC', 'PLVD', 'JAIL', 'CRGR', 'CRVE', 'CRVO', 'CRPT'].filter(name => fields.has(name));
+          if (housing) record.relations = (fields.get('XNAM') ?? []).filter(bytes => bytes.length >= 12)
+            .map(bytes => ({ target: formId(bytes.readUInt32LE(0), true), modifier: bytes.readInt32LE(4), reaction: bytes.readUInt32LE(8) }));
         } else if (tag === 'FLST') {
           record.items = (fields.get('LNAM') ?? []).map(bytes => formId(bytes.readUInt32LE(0), true));
         }
@@ -187,6 +192,7 @@ if (housing) {
   const usesByFaction = new Map();
   const listsByFaction = new Map();
   const scopes = new Map();
+  const outsideInterior = new Map();
   for (const list of live.filter(record => record.tag === 'FLST')) {
     for (const key of list.items) {
       if (records.get(key)?.tag !== 'FACT') continue;
@@ -198,12 +204,23 @@ if (housing) {
     const cell = cellKey(ref);
     const counts = scopes.get(ref.owner) ?? scopes.set(ref.owner, new Map()).get(ref.owner);
     counts.set(cell, (counts.get(cell) ?? 0) + 1);
+    const parent = records.get(cell);
+    if (parent?.interior && parent.owner !== ref.owner) {
+      (outsideInterior.get(ref.owner) ?? outsideInterior.set(ref.owner, []).get(ref.owner)).push({
+        key: ref.key, plugin: ref.plugin, editor: ref.editor, base: ref.base, baseEditor: records.get(ref.base)?.editor,
+        cell: parent.key, cellEditor: parent.editor, flags: ref.flags, enableParent: ref.enableParent,
+      });
+    }
   }
   for (const condition of conditions.values()) {
     if (condition.flags & 0x20) continue;
-    for (const [key, fn] of condition.uses) {
+    for (const [key, fn, runOn] of condition.uses) {
       if (records.get(key)?.tag !== 'FACT') continue;
-      (usesByFaction.get(key) ?? usesByFaction.set(key, []).get(key)).push({ key: condition.key, plugin: condition.plugin, tag: condition.tag, editor: condition.editor, fn });
+      const topic = topics.get(condition.topic);
+      (usesByFaction.get(key) ?? usesByFaction.set(key, []).get(key)).push({
+        key: condition.key, plugin: condition.plugin, tag: condition.tag, editor: condition.editor, fn, runOn,
+        topic: condition.topic, quest: topic?.quest, questEditor: conditions.get(topic?.quest)?.editor,
+      });
     }
   }
   const ownerFactions = live.filter(record => record.tag === 'FACT' && record.factionFlags & 0x8000);
@@ -225,6 +242,7 @@ if (housing) {
       conditions: usesByFaction.get(faction.key) ?? [],
       lists: listsByFaction.get(faction.key) ?? [],
       explicitOwnership: [...(scopes.get(faction.key) ?? [])],
+      outsideInterior: outsideInterior.get(faction.key) ?? [],
     })),
   }));
 } else {

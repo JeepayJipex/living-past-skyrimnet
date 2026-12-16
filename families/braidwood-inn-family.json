@@ -5,7 +5,18 @@
   "description": "Kjeld, Kjeld the Younger, and Iddra are part of a family associated with Kynesgrove.",
   "location": "Kynesgrove",
   "home": {
-    "name": "Braidwood Inn"
+    "name": "Braidwood Inn",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 563575
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80135
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

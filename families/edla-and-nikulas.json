@@ -13,6 +13,17 @@
     "door": {
       "plugin": "Dragonborn.esm",
       "formId": 102233
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102332
+      },
+      "cell": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102218
+      },
+      "rank": 0
     }
   },
   "requiredPlugins": [

@@ -63,6 +63,22 @@ test('cancelling an active writing request ignores its late callback and keeps t
 
 const framed = value => Buffer.byteLength(value) + ':' + value;
 const pageReply = (start, end, rows) => framed(String(end)) + rows.slice(start,end).map(row=>framed(row.map(framed).join(''))).join('');
+test('family details carry unavailable and unverified key statuses through the bridge', async () => {
+  let status = '0';
+  const client = new FamilyClient('0123456789abcdef', frame => {
+    const [, id] = frame.split('|');
+    const payload = ['test.family', 'Description', 'Home', status, '1', '1|Relative'].map(framed).join('');
+    queueMicrotask(() => client.receive(`5|${id}|V|S|${String(Buffer.byteLength(payload)).padStart(4, '0')}|${payload}`));
+  });
+  for (const value of ['0', '1', '2', '3', '4', '5']) {
+    status = value;
+    assert.equal((await client.familyDetails(0)).keyStatus, value);
+  }
+  status = '6';
+  await assert.rejects(client.familyDetails(0), /Invalid family details/);
+  client.close();
+});
+
 test('paged catalog preserves 100 UTF-8 entries with bounded replies and rejects skipped indices', async () => {
   const rows = Array.from({length:100},(_,index)=>[String(index),'author.house-'+index,'Famille é '+index,'Vallée','sun','gold','Hjaalmarch','Household','A | B: home','community']);
   let requests=0;

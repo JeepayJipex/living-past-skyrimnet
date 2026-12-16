@@ -29,16 +29,33 @@ String Function FrameField(String value) Global
 EndFunction
 
 String Function KeyStatus(Actor player, String file) Global
-    Key houseKey = LP_FamilyPacks.VerifiedKey(file)
-    If !houseKey
+    Key houseKey = LP_FamilyPacks.AvailableKey(file)
+    Int[] additional = LP_FamilyPacks.AdditionalOfficialKey(JsonUtil.GetPathStringValue(file, "........id", ""))
+    Key extraKey = LP_FamilyPacks.AvailableAdditionalKey(file, additional)
+    If !houseKey && !extraKey
         If JsonUtil.CanResolvePath(file, "........home.key")
             Return "3"
         EndIf
         Return "0"
-    ElseIf player.GetItemCount(houseKey) > 0
-        Return "2"
     EndIf
-    Return "1"
+    Int status = 1
+    If !LP_FamilyPacks.DoorMatchesKey(file, houseKey) || (additional && !LP_FamilyPacks.DoorPairMatchesKey(additional, extraKey))
+        status = 4
+    EndIf
+    If (!houseKey || player.GetItemCount(houseKey) > 0) && (!extraKey || player.GetItemCount(extraKey) > 0)
+        status += 1
+    EndIf
+    Return status as String
+EndFunction
+
+Bool Function GiveKey(Actor player, Key houseKey) Global
+    If !houseKey
+        Return True
+    EndIf
+    If player.GetItemCount(houseKey) == 0
+        player.AddItem(houseKey, 1, True)
+    EndIf
+    Return player.GetItemCount(houseKey) > 0
 EndFunction
 
 String Function RightsOperation(Actor player, String arg) Global
@@ -383,17 +400,16 @@ String Function Run(String op, String arg) Global
         If file == "" || LP_FamilyState.Read("FamilyId") != JsonUtil.GetPathStringValue(file, "........id", "")
             Return "E|Activate this family first"
         EndIf
-        Key houseKey = LP_FamilyPacks.VerifiedKey(file)
-        If !houseKey
-            Return "E|House key is unavailable"
+        Key houseKey = LP_FamilyPacks.AvailableKey(file)
+        Int[] additional = LP_FamilyPacks.AdditionalOfficialKey(JsonUtil.GetPathStringValue(file, "........id", ""))
+        Key extraKey = LP_FamilyPacks.AvailableAdditionalKey(file, additional)
+        If !houseKey && !extraKey
+            Return "E|No family key is available"
         EndIf
-        If player.GetItemCount(houseKey) == 0
-            player.AddItem(houseKey, 1, True)
+        If GiveKey(player, houseKey) && GiveKey(player, extraKey)
+            Return "S|" + KeyStatus(player, file)
         EndIf
-        If player.GetItemCount(houseKey) > 0
-            Return "S|House key received"
-        EndIf
-        Return "E|Could not deliver the house key"
+        Return "E|Could not deliver every available family key. Request again to retry."
     EndIf
     Return "E|Unknown request"
 EndFunction

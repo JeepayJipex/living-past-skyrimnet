@@ -5,7 +5,22 @@
   "description": "Grosta and Gralnach are part of a family associated with Heartwood Mill.",
   "location": "Heartwood Mill",
   "home": {
-    "name": "Heartwood Mill"
+    "name": "Heartwood Mill",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 441265
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 90622
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 91138
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

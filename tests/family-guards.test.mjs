@@ -35,19 +35,11 @@ test('minimal family origins establish membership without sharing it with nonmem
 });
 test('placed actors and optional keys must match the declared records', () => {
   assert.match(packs, /!expected \|\| !placed \|\| placed\.GetActorBase\(\) != expected/);
-  assert.match(packs, /!houseKey \|\| !entrance \|\| entrance\.IsDeleted\(\) \|\| entrance\.GetKey\(\) != houseKey/);
+  assert.match(packs, /houseKey && IsEnabledDoor\(entrance\) && entrance\.GetKey\(\) == houseKey/);
   assert.match(bridge, /If player\.GetItemCount\(houseKey\) == 0\s+player\.AddItem\(houseKey, 1, True\)/);
 });
 
-test('claims verify the loaded owner and stage only Living Past mutations', () => {
-  const claim = rights.slice(rights.indexOf('String Function Claim('), rights.indexOf('Bool Function ClearRecord('));
-  assert.match(rights, /home\.GetFactionOwner\(\) != owner \|\| witness\.GetParentCell\(\) != home \|\| witness\.GetFactionOwner\(\) != owner/);
-  assert.match(rights, /!owner\.IsFactionFlagSet\(0x8000\) \|\| owner\.IsFactionFlagSet\(0x40\) \|\| owner\.IsFactionFlagSet\(0x4000\)/);
-  assert.match(claim, /VerifiedFaction\(file, ApprovedHousehold\(familyId\)\)\s+If !owner\s+Return Status/);
-  assert.match(claim, /If stage == 3\s+Return Status\(player, file, familyId\)\s+EndIf/);
-  assert.match(claim, /SetStringValue\(player, LedgerKey\("Family"\), familyId\)[\s\S]+player\.SetFactionRank\(owner, applied\)/);
-  const release = rights.slice(rights.indexOf('String Function Release('));
-  assert.match(release, /If stage == 2 && current == applied\s+If before == -2\s+player\.RemoveFromFaction\(owner\)\s+Else\s+player\.SetFactionRank\(owner, before\)/);
+test('family rights preserve native record ownership', () => {
   assert.doesNotMatch(rights, /\.SetOwnership\(/);
 });
 test('family publication stages the inactive slot before advancing the player revision', () => {

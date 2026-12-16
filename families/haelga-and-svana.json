@@ -5,7 +5,22 @@
   "description": "Haelga and Svana Far-Shield are part of a family associated with Riften.",
   "location": "Riften",
   "home": {
-    "name": "Haelga's Bunkhouse"
+    "name": "Haelga's Bunkhouse",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 664857
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 93140
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 93406
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

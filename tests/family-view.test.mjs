@@ -30,7 +30,7 @@ function setup(initial = {}) {
     close() { this.closed = true; }
     receive() {}
     async read(field) { state.calls.push('read:' + field); return ({FamilyId: state.active, Role: state.role, History: state.history, SharedPersonal: state.shared, Personal: state.personal, Profile: state.profile})[field]; }
-    async familyDetails(index) { state.calls.push('details'); this.selected = index === 'active' ? familyIds.indexOf(state.active) : index; const id = familyIds[this.selected]; return {id, description:'A family ' + id, home:'House', keyStatus:state.hasKey ? '2' : '1', members:['Relative ' + id]}; }
+    async familyDetails(index) { state.calls.push('details'); this.selected = index === 'active' ? familyIds.indexOf(state.active) : index; const id = familyIds[this.selected]; return {id, description:'A family ' + id, home:'House', keyStatus:state.keyStatus ?? (state.hasKey ? '2' : '1'), members:['Relative ' + id]}; }
     async familyPage(cursor) {
       state.calls.push('summary');
       state.cursors ??= [];
@@ -146,6 +146,44 @@ test('household rights are explicit, independent of the key, and release preserv
   await tick();
   assert.match(v.el('household-feedback').textContent, /membership was preserved/);
   assert.deepEqual(v.state.rightsRequests, ['claim|3|test.family', 'release|3|test.family']);
+});
+
+test('an existing membership still needs confirmation and a received key cannot be requested again', async () => {
+  const v = setup({active: 'test.family', hasKey: true, rightsStatus: 'available-existing', claimStatus: 'existing', releaseResult: 'preserved'});
+  await v.view.open('families');
+  v.el('families').children[0].fire('click');
+  await tick();
+  assert.match(v.el('household-status').textContent, /existing membership will be preserved/);
+  assert.equal(v.el('family-key-received').hidden, false);
+  assert.equal(v.el('family-key').hidden, true);
+  assert.deepEqual(v.state.rightsRequests, undefined);
+  v.el('household-action').fire('click');
+  v.el('household-accept').fire('click');
+  await tick();
+  assert.equal(v.el('household-status').textContent, 'Active · existing membership');
+  v.el('household-action').fire('click');
+  v.el('household-accept').fire('click');
+  await tick();
+  assert.match(v.el('household-feedback').textContent, /membership was preserved/);
+  assert.equal(v.el('family-key-received').hidden, false);
+});
+
+test('household and key availability describe independent failures', async () => {
+  for (const [status, keyStatus, rightsMessage, keyMessage] of [
+    ['unsupported', '1', /have not been approved/, null],
+    ['no-home', '0', /no verified family home/, /no verified key/],
+    ['incompatible', '3', /loaded records differ/, /loaded door and key/],
+  ]) {
+    const v = setup({active: 'test.family', keyStatus, rightsStatus: status});
+    await v.view.open('families');
+    v.el('families').children[0].fire('click');
+    await tick();
+    assert.match(v.el('household-status').textContent, rightsMessage);
+    assert.equal(v.el('household-action').hidden, true);
+    assert.equal(v.el('family-key').hidden, keyStatus !== '1');
+    assert.equal(v.el('family-key-unavailable').hidden, !keyMessage);
+    if (keyMessage) assert.match(v.el('family-key-unavailable').textContent, keyMessage);
+  }
 });
 
 test('switches households with an empty new history and keeps the original key', async () => {

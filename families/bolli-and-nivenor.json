@@ -5,7 +5,15 @@
   "description": "Bolli and Nivenor are a married pair associated with Riften.",
   "location": "Riften",
   "home": {
-    "name": "Bolli's House"
+    "name": "Bolli's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 1040054
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 93374
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

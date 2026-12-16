@@ -9,16 +9,57 @@ String Function RecordedFamily(Actor player) Global
     Return StorageUtil.GetStringValue(player, LedgerKey("Family"), "")
 EndFunction
 
-Bool Function Matches(String file, String path, Int formId) Global
+Bool Function Matches(String file, String path, String plugin, Int formId) Global
     String pluginPath = path + "........plugin"
     String idPath = path + "........formId"
-    Return JsonUtil.IsPathObject(file, path) && JsonUtil.IsPathString(file, pluginPath) && JsonUtil.GetPathStringValue(file, pluginPath, "") == "Skyrim.esm" && JsonUtil.IsPathNumber(file, idPath) && JsonUtil.GetPathIntValue(file, idPath, 0) == formId && JsonUtil.GetPathFloatValue(file, idPath, 0.0) == formId as Float
+    Return JsonUtil.IsPathObject(file, path) && JsonUtil.IsPathString(file, pluginPath) && JsonUtil.GetPathStringValue(file, pluginPath, "") == plugin && JsonUtil.IsPathNumber(file, idPath) && JsonUtil.GetPathIntValue(file, idPath, 0) == formId && JsonUtil.GetPathFloatValue(file, idPath, 0.0) == formId as Float
 EndFunction
 
-Faction Function VerifiedFaction(String file, String familyId) Global
+Int[] Function Household(Int factionId, Int cellId, Int witnessId, Bool dragonborn = False) Global
+    Int[] records = new Int[4]
+    records[0] = factionId
+    records[1] = cellId
+    records[2] = witnessId
+    records[3] = dragonborn as Int
+    Return records
+EndFunction
+
+Int[] Function ApprovedHousehold(String familyId) Global
+    ; Review each tuple against docs/HOUSEHOLD_COVERAGE.md before adding it.
+    If familyId == "jeepayjipex.ainethachs-family"
+        Return Household(0x0F13D9, 0x0139D1, 0x0E3472)
+    ElseIf familyId == "jeepayjipex.alor"
+        Return Household(0x0184BD, 0x017EBF, 0x017F29, True)
+    ElseIf familyId == "jeepayjipex.battle-born"
+        Return Household(0x093B1B, 0x0165AF, 0x016647)
+    ElseIf familyId == "jeepayjipex.caerellius-and-velothi"
+        Return Household(0x018424, 0x017EC2, 0x017F0B, True)
+    ElseIf familyId == "jeepayjipex.cruel-sea"
+        Return Household(0x045F62, 0x01677D, 0x01688C)
+    ElseIf familyId == "jeepayjipex.fellstar-farm-family"
+        Return Household(0x084409, 0x013A48, 0x01709B)
+    ElseIf familyId == "jeepayjipex.gray-mane"
+        Return Household(0x093B1C, 0x0165B2, 0x016617)
+    ElseIf familyId == "jeepayjipex.ienth"
+        Return Household(0x018426, 0x018277, 0x018296, True)
+    ElseIf familyId == "jeepayjipex.llanith"
+        Return Household(0x06BBB3, 0x0161F3, 0x0164AA)
+    ElseIf familyId == "jeepayjipex.lylvieve"
+        Return Household(0x0B8763, 0x013A7E, 0x013DD2)
+    ElseIf familyId == "jeepayjipex.oslaf-and-finna"
+        Return Household(0x018F9B, 0x018F47, 0x018F79, True)
+    ElseIf familyId == "jeepayjipex.rustleif-and-seren"
+        Return Household(0x09DA3C, 0x013A83, 0x013D01)
+    ElseIf familyId == "jeepayjipex.snow-shod"
+        Return Household(0x0A251C, 0x016BDE, 0x016C3E)
+    EndIf
+    Return None
+EndFunction
+
+Faction Function VerifiedFaction(String file, Int[] records) Global
     String path = "........home.rights"
     String rankPath = path + "........rank"
-    If file == "" || familyId == "" || !JsonUtil.IsPathObject(file, path) || !JsonUtil.IsPathNumber(file, rankPath) || JsonUtil.GetPathFloatValue(file, rankPath, -1.0) != 0.0
+    If file == "" || !records || !JsonUtil.IsPathObject(file, path) || !JsonUtil.IsPathNumber(file, rankPath) || JsonUtil.GetPathFloatValue(file, rankPath, -1.0) != 0.0
         Return None
     EndIf
     String[] fields = JsonUtil.PathMembers(file, path)
@@ -26,30 +67,18 @@ Faction Function VerifiedFaction(String file, String familyId) Global
         Return None
     EndIf
 
-    ; Review each tuple against record ownership and faction usage before adding it.
-    Int factionId = 0x093B1B
-    Int cellId = 0x0165AF
-    Int witnessId = 0x016647
-    If familyId == "jeepayjipex.gray-mane"
-        factionId = 0x093B1C
-        cellId = 0x0165B2
-        witnessId = 0x016617
-    ElseIf familyId == "jeepayjipex.fellstar-farm-family"
-        ; IvarsteadFellstarFarmFaction, Fellstar Farm interior and owned persistent interior door.
-        factionId = 0x084409
-        cellId = 0x013A48
-        witnessId = 0x01709B
-    ElseIf familyId != "jeepayjipex.battle-born"
-        Return None
+    String plugin = "Skyrim.esm"
+    If records[3] == 1
+        plugin = "Dragonborn.esm"
     EndIf
-    If !Matches(file, path + "........faction", factionId) || !Matches(file, path + "........cell", cellId) || !Matches(file, path + "........witness", witnessId)
+    If !Matches(file, path + "........faction", plugin, records[0]) || !Matches(file, path + "........cell", plugin, records[1]) || !Matches(file, path + "........witness", plugin, records[2])
         Return None
     EndIf
 
-    Faction owner = Game.GetFormFromFile(factionId, "Skyrim.esm") as Faction
-    Cell home = Game.GetFormFromFile(cellId, "Skyrim.esm") as Cell
-    ObjectReference witness = Game.GetFormFromFile(witnessId, "Skyrim.esm") as ObjectReference
-    If !owner || !home || !witness || !home.IsInterior() || home.GetFactionOwner() != owner || witness.GetParentCell() != home || witness.GetFactionOwner() != owner
+    Faction owner = Game.GetFormFromFile(records[0], plugin) as Faction
+    Cell home = Game.GetFormFromFile(records[1], plugin) as Cell
+    ObjectReference witness = Game.GetFormFromFile(records[2], plugin) as ObjectReference
+    If !owner || !home || !witness || witness.IsDeleted() || !home.IsInterior() || home.GetFactionOwner() != owner || witness.GetParentCell() != home || witness.GetFactionOwner() != owner
         Return None
     EndIf
     ; IsFactionFlagSet reads TESFaction's raw flags (Can Be Owner, Track Crime, Vendor).
@@ -61,12 +90,20 @@ EndFunction
 
 String Function Status(Actor player, String file, String familyId) Global
     String recorded = RecordedFamily(player)
-    Faction owner = VerifiedFaction(file, familyId)
+    Int[] records = ApprovedHousehold(familyId)
+    Faction owner = VerifiedFaction(file, records)
     If recorded == ""
         If owner
+            If player.GetFactionRank(owner) >= 0
+                Return "available-existing"
+            EndIf
             Return "available"
+        ElseIf records
+            Return "incompatible"
+        ElseIf JsonUtil.GetPathStringValue(file, "........home.name", "") == "No single residence recorded"
+            Return "no-home"
         EndIf
-        Return "unavailable"
+        Return "unsupported"
     ElseIf recorded != familyId
         Return "blocked"
     EndIf
@@ -91,9 +128,9 @@ String Function Claim(Actor player, String file, String familyId) Global
     If RecordedFamily(player) != ""
         Return Status(player, file, familyId)
     EndIf
-    Faction owner = VerifiedFaction(file, familyId)
+    Faction owner = VerifiedFaction(file, ApprovedHousehold(familyId))
     If !owner
-        Return "unavailable"
+        Return Status(player, file, familyId)
     EndIf
 
     Int before = player.GetFactionRank(owner)

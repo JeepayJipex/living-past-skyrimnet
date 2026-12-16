@@ -164,7 +164,7 @@ EndFunction
 Key Function VerifiedKey(String file) Global
     Key houseKey = Resolve(file, "........home.key") as Key
     ObjectReference entrance = Resolve(file, "........home.door") as ObjectReference
-    If !houseKey || !entrance || entrance.GetKey() != houseKey
+    If !houseKey || !entrance || entrance.IsDeleted() || entrance.GetKey() != houseKey
         Return None
     EndIf
     Return houseKey

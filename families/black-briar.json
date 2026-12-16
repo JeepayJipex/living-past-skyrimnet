@@ -5,7 +5,15 @@
   "description": "Ingun Black-Briar, Sibbi Black-Briar, Hemming Black-Briar, and Maven Black-Briar are part of a family associated with Riften.",
   "location": "Riften",
   "home": {
-    "name": "Black-Briar Manor"
+    "name": "Black-Briar Manor",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 1040055
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 1067944
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

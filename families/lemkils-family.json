@@ -5,7 +5,15 @@
   "description": "Lemkil, Sissel, and Britte are part of a family associated with Rorikstead.",
   "location": "Rorikstead",
   "home": {
-    "name": "Lemkil's Farmhouse"
+    "name": "Lemkil's Farmhouse",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 647475
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 96205
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

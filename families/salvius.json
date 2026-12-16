@@ -5,7 +5,15 @@
   "description": "Rogatus Salvius, Leontius Salvius, and Vigdis Salvius are part of a family associated with Salvius Farm.",
   "location": "Salvius Farm",
   "home": {
-    "name": "Salvius Farmhouse"
+    "name": "Salvius Farmhouse",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415329
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91402
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

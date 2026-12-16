@@ -5,7 +5,15 @@
   "description": "Torbjorn Shatter-Shield, Nilsine Shatter-Shield, and Tova Shatter-Shield are part of a family associated with Windhelm.",
   "location": "Windhelm",
   "home": {
-    "name": "House of Clan Shatter-Shield"
+    "name": "House of Clan Shatter-Shield",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 641132
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92270
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

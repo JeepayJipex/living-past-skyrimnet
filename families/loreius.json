@@ -5,7 +5,15 @@
   "description": "Curwe and Vantus Loreius are a married pair associated with Loreius Farm.",
   "location": "Loreius Farm",
   "home": {
-    "name": "Loreius Farmhouse"
+    "name": "Loreius Farmhouse",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415313
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91290
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

@@ -5,7 +5,15 @@
   "description": "Dorthe, Hadvar, Sigrid, and Alvor are part of a family associated with Riverwood.",
   "location": "Riverwood",
   "home": {
-    "name": "Alvor and Sigrid's House"
+    "name": "Alvor and Sigrid's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 223805
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 78843
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

@@ -5,7 +5,15 @@
   "description": "Lucan Valerius and Camilla Valerius are siblings with ties to Riverwood.",
   "location": "Riverwood",
   "home": {
-    "name": "Riverwood Trader"
+    "name": "Riverwood Trader",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 223807
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 462440
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

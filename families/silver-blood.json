@@ -5,7 +5,15 @@
   "description": "Thongvor Silver-Blood, Betrid Silver-Blood, and Thonar Silver-Blood are part of a family associated with Markarth.",
   "location": "Markarth",
   "home": {
-    "name": "Treasury House"
+    "name": "Treasury House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415340
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 498418
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

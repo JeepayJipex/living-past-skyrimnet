@@ -5,7 +5,15 @@
   "description": "Skulvar Sable-Hilt and Jervar are part of a family associated with Whiterun Stables.",
   "location": "Whiterun Stables",
   "home": {
-    "name": "Whiterun Stables"
+    "name": "Whiterun Stables",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 604943
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91945
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

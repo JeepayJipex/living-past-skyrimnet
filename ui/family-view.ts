@@ -11,9 +11,13 @@ const element = <T extends HTMLElement>(id: string): T => document.querySelector
 type Family = FamilySummary;
 const rightsLabels: Readonly<Record<string, string>> = {
   available: 'Available',
+  'available-existing': 'Available · existing membership will be preserved',
   active: 'Active',
   existing: 'Active · existing membership',
   unavailable: 'Unavailable',
+  'no-home': 'Unavailable · no verified family home',
+  unsupported: 'Unavailable · household rights have not been approved for this home',
+  incompatible: 'Unavailable · the family pack or loaded records differ from the approved home',
   blocked: 'Unavailable · relinquish rights from the previous household first',
   changed: 'Changed outside Living Past',
   partial: 'Needs attention · the saved change could not be verified',
@@ -591,15 +595,20 @@ export class FamilyView {
   }
   private renderKey(status: string): void {
     const active = this.selected?.id === this.activeId;
-    element('family-key-row').hidden = !active || (status !== '1' && status !== '2');
+    element('family-key-row').hidden = !active || !['0', '1', '2', '3'].includes(status);
     this.key.hidden = !active || status !== '1';
     element('family-key-received').hidden = !active || status !== '2';
+    const unavailable = element('family-key-unavailable');
+    unavailable.hidden = !active || (status !== '0' && status !== '3');
+    unavailable.textContent = status === '3'
+      ? 'Unavailable · the loaded door and key could not be verified'
+      : 'Unavailable · no verified key for this origin';
   }
   private renderRights(status: string): void {
     const action = element<HTMLButtonElement>('household-action');
     element('household-confirm').hidden = true;
     element('household-status').textContent = Object.hasOwn(rightsLabels, status) ? rightsLabels[status] : rightsLabels.error;
-    this.rightsAction = status === 'available' ? 'claim' : undefined;
+    this.rightsAction = ['available', 'available-existing'].includes(status) ? 'claim' : undefined;
     if (['active', 'existing', 'changed', 'partial'].includes(status) && this.recordedRightsFamily === this.selected?.id) this.rightsAction = 'release';
     action.hidden = !this.rightsAction;
     action.textContent = this.rightsAction === 'claim' ? 'Claim household rights' : 'Relinquish household rights';

@@ -5,7 +5,15 @@
   "description": "Enmon and Mena are a married pair associated with Karthwasten.",
   "location": "Karthwasten",
   "home": {
-    "name": "Enmon's House"
+    "name": "Enmon's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415326
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 930705
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

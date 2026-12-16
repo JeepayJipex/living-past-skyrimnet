@@ -12,6 +12,28 @@ test('shipped families satisfy the author format', async () => {
   assert.equal(new Set(results.map(result => result.pack.catalog.region)).size, 11);
   assert.deepEqual(results.flatMap(result => result.errors), []);
 });
+
+test('official rights match the compiled allowlist and every pack has a coverage entry', async () => {
+  const results = await validateDirectory(fileURLToPath(new URL('../families', import.meta.url)));
+  const source = await readFile(new URL('../Source/Scripts/LP_HouseholdRights.psc', import.meta.url), 'utf8');
+  const coverage = await readFile(new URL('../docs/HOUSEHOLD_COVERAGE.md', import.meta.url), 'utf8');
+  const entries = [...source.matchAll(/familyId == "([^"]+)"\s+Return Household\((0x[0-9A-F]+), (0x[0-9A-F]+), (0x[0-9A-F]+)(, True)?\)/g)];
+  const allowlist = new Map(entries.map(([, id, faction, cell, witness, dlc]) => {
+    const form = value => ({plugin: dlc ? 'Dragonborn.esm' : 'Skyrim.esm', formId: Number(value)});
+    return [id, {faction: form(faction), cell: form(cell), witness: form(witness), rank: 0}];
+  }));
+  assert.equal(allowlist.size, entries.length);
+  assert.equal(allowlist.size, results.filter(({pack}) => pack.home.rights).length);
+  const coverageRows = coverage.split('## Approved ownership witnesses')[0].split(/\r?\n/);
+  for (const {file, pack} of results) {
+    assert.deepEqual(pack.home.rights, allowlist.get(pack.id), pack.id);
+    const stem = file.replace(/\.json$/, '');
+    assert.equal(coverageRows.filter(row => row.startsWith('| `' + stem + '` |')).length, 1, stem);
+  }
+  assert.equal(allowlist.get('jeepayjipex.lylvieve').faction.formId, 0x0B8763);
+  assert.ok(allowlist.has('jeepayjipex.alor'));
+  assert.ok(!allowlist.has('jeepayjipex.atheron'));
+});
 test('version 1 accepts old packs and validates optional household rights', () => {
   const legacy = structuredClone(sample);
   delete legacy.home.rights;

@@ -5,7 +5,15 @@
   "description": "Snilling, Knud, and Katla are part of a family associated with Katla's Farm.",
   "location": "Katla's Farm",
   "home": {
-    "name": "Katla's Farm"
+    "name": "Katla's Farm",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 625533
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91234
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

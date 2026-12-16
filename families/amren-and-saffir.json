@@ -5,7 +5,15 @@
   "description": "Amren, Braith, and Saffir are part of a family associated with Whiterun.",
   "location": "Whiterun",
   "home": {
-    "name": "Amren's House"
+    "name": "Amren's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 604934
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91783
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

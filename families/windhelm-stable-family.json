@@ -5,7 +5,15 @@
   "description": "Arivanya and Ulundil are a married pair associated with Windhelm Stables.",
   "location": "Windhelm Stables",
   "home": {
-    "name": "Windhelm Stables"
+    "name": "Windhelm Stables",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 641136
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 928882
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

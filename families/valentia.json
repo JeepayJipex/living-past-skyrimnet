@@ -5,7 +5,15 @@
   "description": "Carlotta Valentia and Mila Valentia are part of a family associated with Whiterun.",
   "location": "Whiterun",
   "home": {
-    "name": "Carlotta Valentia's House"
+    "name": "Carlotta Valentia's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 604937
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 91687
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

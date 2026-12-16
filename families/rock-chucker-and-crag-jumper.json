@@ -5,7 +5,15 @@
   "description": "Annekke Crag-Jumper, Sylgja, and Verner Rock-Chucker are part of a family associated with Darkwater Crossing.",
   "location": "Darkwater Crossing",
   "home": {
-    "name": "Verner's House"
+    "name": "Verner's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 640765
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 80650
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

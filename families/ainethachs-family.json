@@ -5,7 +5,30 @@
   "description": "Ainethach, Rondach, and Voada are part of a family associated with Karthwasten.",
   "location": "Karthwasten",
   "home": {
-    "name": "Karthwasten Hall"
+    "name": "Karthwasten Hall",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415324
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 94413
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 988121
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80337
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 930930
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

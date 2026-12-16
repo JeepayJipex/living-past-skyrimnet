@@ -5,7 +5,15 @@
   "description": "Greta, Svari, and Addvar are part of a family associated with Solitude.",
   "location": "Solitude",
   "home": {
-    "name": "Addvar's House"
+    "name": "Addvar's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791491
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92826
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

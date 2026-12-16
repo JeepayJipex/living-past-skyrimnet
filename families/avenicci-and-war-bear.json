@@ -5,7 +5,15 @@
   "description": "Adrianne Avenicci, Ulfberth War-Bear, and Proventus Avenicci are part of a family associated with Whiterun.",
   "location": "Whiterun",
   "home": {
-    "name": "Warmaiden's"
+    "name": "Warmaiden's",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 604946
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 399388
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

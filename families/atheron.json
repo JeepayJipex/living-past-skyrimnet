@@ -5,7 +5,15 @@
   "description": "Aval Atheron, Faryl Atheron, and Suvaris Atheron are part of a family associated with Windhelm.",
   "location": "Windhelm",
   "home": {
-    "name": "Atheron Residence"
+    "name": "Atheron Residence",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 640986
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92222
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

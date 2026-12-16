@@ -5,7 +5,15 @@
   "description": "Edla and Nikulas are part of a family associated with Skaal Village.",
   "location": "Skaal Village",
   "home": {
-    "name": "Edla's House"
+    "name": "Edla's House",
+    "key": {
+      "plugin": "Dragonborn.esm",
+      "formId": 102331
+    },
+    "door": {
+      "plugin": "Dragonborn.esm",
+      "formId": 102233
+    }
   },
   "requiredPlugins": [
     "Dragonborn.esm"

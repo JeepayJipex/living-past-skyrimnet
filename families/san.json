@@ -5,7 +5,15 @@
   "description": "Octieve San and Evette San are part of a family associated with Solitude.",
   "location": "Solitude",
   "home": {
-    "name": "Evette San's House"
+    "name": "Evette San's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791524
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92906
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

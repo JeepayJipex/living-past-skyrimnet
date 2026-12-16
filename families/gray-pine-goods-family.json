@@ -5,7 +5,15 @@
   "description": "Solaf and Bolund are siblings with ties to Falkreath.",
   "location": "Falkreath",
   "home": {
-    "name": "Gray Pine Goods"
+    "name": "Gray Pine Goods",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791463
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 716111
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

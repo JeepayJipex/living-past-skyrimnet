@@ -31,6 +31,9 @@ EndFunction
 String Function KeyStatus(Actor player, String file) Global
     Key houseKey = LP_FamilyPacks.VerifiedKey(file)
     If !houseKey
+        If JsonUtil.CanResolvePath(file, "........home.key")
+            Return "3"
+        EndIf
         Return "0"
     ElseIf player.GetItemCount(houseKey) > 0
         Return "2"

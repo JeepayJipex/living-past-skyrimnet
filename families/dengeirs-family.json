@@ -5,7 +5,15 @@
   "description": "Thadgeir, Siddgeir, and Dengeir of Stuhn are part of a family associated with Falkreath.",
   "location": "Falkreath",
   "home": {
-    "name": "Dengeir's House"
+    "name": "Dengeir's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791461
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 82034
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

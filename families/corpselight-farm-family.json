@@ -5,7 +5,15 @@
   "description": "Indara Caerellia and Mathies are a married pair associated with Falkreath.",
   "location": "Falkreath",
   "home": {
-    "name": "Corpselight Farm"
+    "name": "Corpselight Farm",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 791445
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 82421
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

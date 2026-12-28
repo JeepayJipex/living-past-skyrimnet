@@ -5,7 +5,18 @@
   "description": "Sorex Vinius, Minette Vinius, Corpulus Vinius, and Faida are part of a family associated with Solitude.",
   "location": "Solitude",
   "home": {
-    "name": "The Winking Skeever"
+    "name": "The Winking Skeever",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 791555
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 92686
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

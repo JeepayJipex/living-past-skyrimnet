@@ -11,13 +11,18 @@ const element = <T extends HTMLElement>(id: string): T => document.querySelector
 type Family = FamilySummary;
 const rightsLabels: Readonly<Record<string, string>> = {
   available: 'Available',
+  'available-existing': 'Available · existing membership will be preserved',
   active: 'Active',
   existing: 'Active · existing membership',
   unavailable: 'Unavailable',
-  blocked: 'Unavailable · relinquish rights from the previous household first',
+  'no-home': 'Unavailable · no verified family property',
+  unsupported: 'Unavailable · family rights have not been approved for this property',
+  incompatible: 'Unavailable · the family pack or loaded records differ from the approved property',
+  blocked: 'Unavailable · relinquish rights from the previous family first',
   changed: 'Changed outside Living Past',
   partial: 'Needs attention · the saved change could not be verified',
-  error: 'Could not verify household rights',
+  upgrade: 'Additional properties available · relinquish and claim again to include them',
+  error: 'Could not verify family rights',
 };
 export class FamilyView {
   private client?: FamilyClient;
@@ -113,7 +118,7 @@ export class FamilyView {
     element('family-key').addEventListener('click', () => void this.deliverKey());
     element('household-action').addEventListener('click', () => {
       element('household-confirm-text').textContent = this.rightsAction === 'claim'
-        ? 'Claim household rights for this origin?'
+        ? 'Claim family rights for this origin?'
         : 'Relinquish the change recorded by Living Past?';
       element('household-confirm').hidden = false;
       element('household-accept').focus();
@@ -591,18 +596,24 @@ export class FamilyView {
   }
   private renderKey(status: string): void {
     const active = this.selected?.id === this.activeId;
-    element('family-key-row').hidden = !active || (status !== '1' && status !== '2');
-    this.key.hidden = !active || status !== '1';
-    element('family-key-received').hidden = !active || status !== '2';
+    const doorUnverified = status === '4' || status === '5';
+    element('family-key-row').hidden = !active || !['0', '1', '2', '3', '4', '5'].includes(status);
+    this.key.hidden = !active || (status !== '1' && status !== '4');
+    element('family-key-received').hidden = !active || (status !== '2' && status !== '5');
+    const unavailable = element('family-key-unavailable');
+    unavailable.hidden = !active || (status !== '0' && status !== '3' && !doorUnverified);
+    if (doorUnverified) unavailable.textContent = 'Official keys · some locks or key records could not be verified';
+    else if (status === '3') unavailable.textContent = 'Unavailable · the loaded door and key could not be verified';
+    else unavailable.textContent = 'Unavailable · no verified key for this origin';
   }
   private renderRights(status: string): void {
     const action = element<HTMLButtonElement>('household-action');
     element('household-confirm').hidden = true;
     element('household-status').textContent = Object.hasOwn(rightsLabels, status) ? rightsLabels[status] : rightsLabels.error;
-    this.rightsAction = status === 'available' ? 'claim' : undefined;
-    if (['active', 'existing', 'changed', 'partial'].includes(status) && this.recordedRightsFamily === this.selected?.id) this.rightsAction = 'release';
+    this.rightsAction = ['available', 'available-existing'].includes(status) ? 'claim' : undefined;
+    if (['active', 'existing', 'changed', 'partial', 'upgrade'].includes(status) && this.recordedRightsFamily === this.selected?.id) this.rightsAction = 'release';
     action.hidden = !this.rightsAction;
-    action.textContent = this.rightsAction === 'claim' ? 'Claim household rights' : 'Relinquish household rights';
+    action.textContent = this.rightsAction === 'claim' ? 'Claim family rights' : 'Relinquish family rights';
     element('household-save-reminder').hidden = !this.rightsAction;
   }
   private async refreshRights(client: FamilyClient, turn: number): Promise<string> {
@@ -619,8 +630,8 @@ export class FamilyView {
     this.activeWriting = undefined;
     if (previous !== next && this.recordedRightsFamily === previous && match[2] !== 'partial') this.recordedRightsFamily = '';
     this.renderSidebar();
-    if (match[2] === 'partial') return ' Previous household rights need attention. Open Browse families to retry.';
-    if (match[2] === 'preserved') return ' Existing or externally changed household membership was preserved.';
+    if (match[2] === 'partial') return ' Previous family rights need attention. Open Browse families to retry.';
+    if (match[2] === 'preserved') return ' Existing or externally changed family membership was preserved.';
     return '';
   }
   private async changeRights(action: 'claim' | 'release', familyId: string): Promise<void> {
@@ -645,9 +656,9 @@ export class FamilyView {
       }
       if (turn !== this.generation) return;
       const messages: Readonly<Record<string, string>> = {
-        active: 'Household rights claimed.',
+        active: 'Family rights claimed.',
         existing: 'Your existing membership was recorded.',
-        released: 'Household rights relinquished.',
+        released: 'Family rights relinquished.',
         preserved: 'Existing or externally changed membership was preserved.',
         partial: 'The change could not be verified. The record was retained.',
       };
@@ -787,8 +798,8 @@ export class FamilyView {
     try {
       const result = await client.request('Y');
       if (turn === this.generation) {
-        this.renderKey('2');
-        this.feedback.textContent = result;
+        this.renderKey(result);
+        this.feedback.textContent = 'Available family keys received.';
       }
     }
     catch (error) { if (turn === this.generation) this.feedback.textContent = String(error); }

@@ -5,7 +5,22 @@
   "description": "Thoring and Karita are part of a family associated with Dawnstar.",
   "location": "Dawnstar",
   "home": {
-    "name": "Windpeak Inn"
+    "name": "Windpeak Inn",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 645676
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80511
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 81217
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

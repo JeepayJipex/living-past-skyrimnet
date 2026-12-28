@@ -5,7 +5,22 @@
   "description": "Haran, Eirid, and Dagur are part of a family associated with Winterhold.",
   "location": "Winterhold",
   "home": {
-    "name": "The Frozen Hearth"
+    "name": "The Frozen Hearth",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 841368
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 79892
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 95647
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

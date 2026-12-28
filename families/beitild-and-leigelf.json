@@ -5,7 +5,15 @@
   "description": "Beitild and Leigelf are a married pair associated with Dawnstar.",
   "location": "Dawnstar",
   "home": {
-    "name": "No single residence recorded"
+    "name": "No single residence recorded",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 645677
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 80913
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

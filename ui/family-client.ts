@@ -112,7 +112,7 @@ export class FamilyClient {
   async familyDetails(index: number | 'active'): Promise<{id:string; description:string; home:string; keyStatus:string; members:string[]}> {
     const response = await this.request('V', String(index));
     const [id, description, home, key, count, ...members] = decodeFields(response, 21);
-    if (!id || !/^[012]$/.test(key) || !/^(?:[1-9]|1[0-6])$/.test(count) || Number(count) !== members.length || members.some(value => !/^[01]\|/.test(value))) throw new Error('Invalid family details');
+    if (!id || !/^[0-5]$/.test(key) || !/^(?:[1-9]|1[0-6])$/.test(count) || Number(count) !== members.length || members.some(value => !/^[01]\|/.test(value))) throw new Error('Invalid family details');
     return {id, description, home, keyStatus:key, members:members.map(value => value.slice(2) + (value.startsWith('1|') ? '' : ' · unavailable'))};
   }
   cancelWriting(): void {

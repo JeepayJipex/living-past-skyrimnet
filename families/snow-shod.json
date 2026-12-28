@@ -5,7 +5,30 @@
   "description": "Vulwulf Snow-Shod, Nura Snow-Shod, Asgeir Snow-Shod, and Unmid Snow-Shod are part of a family associated with Riften.",
   "location": "Riften",
   "home": {
-    "name": "House of Clan Snow-Shod"
+    "name": "House of Clan Snow-Shod",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 1040064
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 93246
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 664860
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 93150
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 93246
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

@@ -5,7 +5,30 @@
   "description": "Idesa Sadri and Revyn Sadri are siblings with ties to Windhelm.",
   "location": "Windhelm",
   "home": {
-    "name": "No single residence recorded"
+    "name": "No single residence recorded",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 641135
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 92206
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 286564
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 92034
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 92206
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

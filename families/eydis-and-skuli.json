@@ -5,7 +5,22 @@
   "description": "Eydis and Skuli are part of a family associated with Old Hroldan.",
   "location": "Old Hroldan",
   "home": {
-    "name": "Old Hroldan Inn"
+    "name": "Old Hroldan Inn",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 431558
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80062
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 95376
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

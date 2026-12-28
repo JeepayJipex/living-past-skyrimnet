@@ -5,7 +5,30 @@
   "description": "Olda, Lodvar, and Horgeir are part of a family associated with Dragon Bridge.",
   "location": "Dragon Bridge",
   "home": {
-    "name": "Horgeir's House"
+    "name": "Horgeir's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 755553
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 81697
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 755551
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80506
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 81697
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

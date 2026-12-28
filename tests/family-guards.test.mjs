@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 const prompt = readFileSync(new URL('../content/jeepayjipex.living-past/prompts/submodules/system_head/0652_living_past_family.prompt', import.meta.url), 'utf8');
 const packs = readFileSync(new URL('../Source/Scripts/LP_FamilyPacks.psc', import.meta.url), 'utf8');
 const state = readFileSync(new URL('../Source/Scripts/LP_FamilyState.psc', import.meta.url), 'utf8');
+const rights = readFileSync(new URL('../Source/Scripts/LP_HouseholdRights.psc', import.meta.url), 'utf8');
+const bridge = readFileSync(new URL('../Source/Scripts/LP_FamilyBridge.psc', import.meta.url), 'utf8');
 
 test('family projection is guarded by direct visible dialogue and the active player revision', () => {
   assert.match(prompt, /render_mode == "full"/);
@@ -33,7 +35,12 @@ test('minimal family origins establish membership without sharing it with nonmem
 });
 test('placed actors and optional keys must match the declared records', () => {
   assert.match(packs, /!expected \|\| !placed \|\| placed\.GetActorBase\(\) != expected/);
-  assert.match(packs, /!houseKey \|\| !entrance \|\| entrance\.GetKey\(\) != houseKey/);
+  assert.match(packs, /houseKey && IsEnabledDoor\(entrance\) && entrance\.GetKey\(\) == houseKey/);
+  assert.match(bridge, /If player\.GetItemCount\(houseKey\) == 0\s+player\.AddItem\(houseKey, 1, True\)/);
+});
+
+test('family rights preserve native record ownership', () => {
+  assert.doesNotMatch(rights, /\.SetOwnership\(/);
 });
 test('family publication stages the inactive slot before advancing the player revision', () => {
   const start = state.indexOf('Bool Function Activate(');

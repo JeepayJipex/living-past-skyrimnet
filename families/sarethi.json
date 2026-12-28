@@ -5,7 +5,22 @@
   "description": "Aduri Sarethi and Avrusa Sarethi are siblings with ties to Sarethi Farm.",
   "location": "Sarethi Farm",
   "home": {
-    "name": "Sarethi Farm"
+    "name": "Sarethi Farm",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 441284
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 90604
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 91404
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

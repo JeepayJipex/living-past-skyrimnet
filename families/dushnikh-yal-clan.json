@@ -5,7 +5,15 @@
   "description": "Gharol, Lash gra-Dushnikh, Ghorbash the Iron Hand, Nagrub, Umurn, Shel, Arob, Oglub, Murbul, Chief Burguk, and Lurbuk are part of a family associated with Dushnikh Yal.",
   "location": "Dushnikh Yal",
   "home": {
-    "name": "Burguk's Longhouse"
+    "name": "Burguk's Longhouse",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415338
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 104729
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

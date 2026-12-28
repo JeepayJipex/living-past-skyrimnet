@@ -5,7 +5,30 @@
   "description": "Crescius Caerellius and Aphia Velothi are a married pair associated with Raven Rock.",
   "location": "Raven Rock",
   "home": {
-    "name": "Crescius Caerellius's House"
+    "name": "Crescius Caerellius's House",
+    "key": {
+      "plugin": "Dragonborn.esm",
+      "formId": 99413
+    },
+    "door": {
+      "plugin": "Dragonborn.esm",
+      "formId": 98059
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Dragonborn.esm",
+        "formId": 99364
+      },
+      "cell": {
+        "plugin": "Dragonborn.esm",
+        "formId": 97986
+      },
+      "witness": {
+        "plugin": "Dragonborn.esm",
+        "formId": 98059
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Dragonborn.esm"

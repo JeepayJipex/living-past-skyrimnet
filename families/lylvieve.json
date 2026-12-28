@@ -5,7 +5,30 @@
   "description": "Julienne Lylvieve, Clinton Lylvieve, Azzada Lylvieve, and Michel Lylvieve are part of a family associated with Dragon Bridge.",
   "location": "Dragon Bridge",
   "home": {
-    "name": "Lylvieve Family's House"
+    "name": "Lylvieve Family's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 755556
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 81362
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 755555
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80510
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 81362
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

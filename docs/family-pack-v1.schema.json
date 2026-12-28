@@ -37,7 +37,7 @@
   "$defs": {
     "rights": {
       "type": "object",
-      "required": ["faction", "cell", "witness", "rank"],
+      "required": ["faction", "cell", "rank"],
       "additionalProperties": false,
       "properties": {
         "faction": {"$ref": "#/$defs/form"},

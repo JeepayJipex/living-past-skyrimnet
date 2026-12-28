@@ -12,11 +12,56 @@ test('shipped families satisfy the author format', async () => {
   assert.equal(new Set(results.map(result => result.pack.catalog.region)).size, 11);
   assert.deepEqual(results.flatMap(result => result.errors), []);
 });
+
+test('official rights match the compiled allowlist and every pack has a coverage entry', async () => {
+  const results = await validateDirectory(fileURLToPath(new URL('../families', import.meta.url)));
+  const source = await readFile(new URL('../Source/Scripts/LP_HouseholdRights.psc', import.meta.url), 'utf8');
+  const coverage = await readFile(new URL('../docs/HOUSEHOLD_COVERAGE.md', import.meta.url), 'utf8');
+  const properties = name => [...source.split('Function ' + name + '(')[1].split('EndFunction')[0]
+    .matchAll(/familyId == "([^"]+)"\s+Return PropertyRecords\((0x[0-9A-F]+), (0x[0-9A-F]+), (0x[0-9A-F]+|0), (0x[0-9A-F]+|0), (True|False), (True|False)\)/g)];
+  const entries = properties('ApprovedHousehold');
+  const allowlist = new Map(entries.map(([, id, faction, cell, witness, , , dlc]) => {
+    const form = value => ({plugin: dlc === 'True' ? 'Dragonborn.esm' : 'Skyrim.esm', formId: Number(value)});
+    return [id, {faction: form(faction), cell: form(cell), ...(witness === '0' ? {} : {witness: form(witness)}), rank: 0}];
+  }));
+  const keySource = await readFile(new URL('../Source/Scripts/LP_FamilyPacks.psc', import.meta.url), 'utf8');
+  const keyEntries = name => [...keySource.split('Function ' + name + '(')[1].split('EndFunction')[0]
+    .matchAll(/familyId == "([^"]+)"\s+Return KeyIdentity\((0x[0-9A-F]+), (0x[0-9A-F]+), (0x[0-9A-F]+)(, True)?\)/g)];
+  const keys = new Map(keyEntries('OfficialKey').map(([, id, key, door, pair, dlc]) => {
+    const form = value => ({plugin: dlc ? 'Dragonborn.esm' : 'Skyrim.esm', formId: Number(value)});
+    assert.notEqual(door, pair);
+    return [id, {key: form(key), door: form(door)}];
+  }));
+  for (const [, id, key] of keyEntries('AdditionalOfficialKey')) {
+    assert.ok(keys.has(id));
+    assert.notEqual(keys.get(id).key.formId, Number(key));
+  }
+  assert.equal(allowlist.size, entries.length);
+  assert.equal(allowlist.size, results.filter(({pack}) => pack.home.rights).length);
+  const coverageRows = coverage.split('## Approved ownership witnesses')[0].split(/\r?\n/);
+  for (const {file, pack} of results) {
+    assert.deepEqual(pack.home.rights, allowlist.get(pack.id), pack.id);
+    assert.deepEqual(pack.home.key, keys.get(pack.id)?.key, pack.id);
+    assert.deepEqual(pack.home.door, keys.get(pack.id)?.door, pack.id);
+    const stem = file.replace(/\.json$/, '');
+    assert.equal(coverageRows.filter(row => row.startsWith('| `' + stem + '` |')).length, 1, stem);
+  }
+  assert.equal(allowlist.get('jeepayjipex.lylvieve').faction.formId, 0x0B8763);
+  assert.ok(allowlist.has('jeepayjipex.alor'));
+  assert.ok(allowlist.has('jeepayjipex.atheron'));
+  assert.ok(allowlist.has('jeepayjipex.avenicci-and-war-bear'));
+  assert.ok(!allowlist.has('jeepayjipex.dragonsreach-family'));
+  assert.notEqual(properties('AdditionalProperty').find(([, id]) => id === 'jeepayjipex.black-briar')[2], entries.find(([, id]) => id === 'jeepayjipex.black-briar')[2]);
+  assert.notEqual(entries.find(([, id]) => id === 'jeepayjipex.shatter-shield')[5], '0');
+  assert.equal(entries.find(([, id]) => id === 'jeepayjipex.frostfruit-inn-family')[6], 'True');
+});
 test('version 1 accepts old packs and validates optional household rights', () => {
   const legacy = structuredClone(sample);
   delete legacy.home.rights;
   assert.deepEqual(validatePack(legacy), []);
   const rights = sample.home.rights;
+  const {witness, ...cellOnly} = rights;
+  assert.deepEqual(validatePack({...sample,home:{...sample.home,rights:cellOnly}}), []);
   for (const invalid of [
     null, [], {...rights, rank: -1}, {...rights, rank: 1}, {...rights, rank: '0'},
     {...rights, faction: {...rights.faction, formId: 0}},

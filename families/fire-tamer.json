@@ -5,7 +5,30 @@
   "description": "Balimund and Asbjorn Fire-Tamer are part of a family associated with Riften.",
   "location": "Riften",
   "home": {
-    "name": "Balimund's House"
+    "name": "Balimund's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 1040062
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 340103
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 664852
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 340097
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 340103
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

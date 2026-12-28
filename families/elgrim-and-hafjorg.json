@@ -5,7 +5,30 @@
   "description": "Elgrim and Hafjorg are a married pair associated with Riften.",
   "location": "Riften",
   "home": {
-    "name": "Elgrim's Elixirs"
+    "name": "Elgrim's Elixirs",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 1040058
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 93502
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 664856
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 93134
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 93502
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

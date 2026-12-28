@@ -84,7 +84,7 @@ try {
           if (op === 'V') {
             selected = arg === 'active' ? activeIndex : Number(arg);
             const pack = installed[selected];
-            reply = fields([pack.id, pack.description, pack.home.name, pack.home.key ? '1' : '0', String(pack.members.length), ...pack.members.map(actor => '1|' + actor.name)]);
+            reply = fields([pack.id, pack.description, pack.home.name, pack.home.key ? '4' : '0', String(pack.members.length), ...pack.members.map(actor => '1|' + actor.name)]);
           }
           if (op === 'G' && arg === 'name') reply = installed[selected].name;
           if (op === 'L') {
@@ -242,7 +242,9 @@ try {
     await page.waitForSelector('#family-editor:not([hidden])');
     if (await page.locator('#family-nav-origin').getAttribute('aria-current') !== 'page') throw new Error('Active origin link is not current');
     await page.getByRole('button',{name:'Members & home'}).click();
-    await page.getByRole('button',{name:'Claim household rights'}).waitFor();
+    await page.getByRole('button',{name:'Claim family rights'}).waitFor();
+    await page.getByRole('button',{name:'Request keys'}).waitFor();
+    await page.getByText('Official keys · some locks or key records could not be verified').waitFor();
     const save = page.getByRole('button', {name:'Save and activate'});
     await save.focus();
     if (!(await save.evaluate(button => {

@@ -42,8 +42,9 @@ export function validatePack(pack) {
   else if ((pack.home.key !== undefined || pack.home.door !== undefined) && (!identity(pack.home.key) || !identity(pack.home.door))) errors.push('home key and door must both be qualified forms');
   if (object(pack.home) && Object.hasOwn(pack.home, 'rights')) {
     const rights = pack.home.rights;
-    if (!object(rights) || Object.keys(rights).length !== 4 || !identity(rights.faction) || !identity(rights.cell) || !identity(rights.witness) || rights.rank !== 0) {
-      errors.push('home.rights requires qualified faction, cell and witness forms and rank 0');
+    if (!object(rights) || Object.keys(rights).some(field => !['faction', 'cell', 'witness', 'rank'].includes(field)) ||
+        !identity(rights.faction) || !identity(rights.cell) || ('witness' in rights && !identity(rights.witness)) || rights.rank !== 0) {
+      errors.push('home.rights requires qualified faction and cell forms, an optional qualified witness, and rank 0');
     }
   }
   return errors;

@@ -5,7 +5,30 @@
   "description": "Daighre and Erith are part of a family associated with Left Hand Mine.",
   "location": "Left Hand Mine",
   "home": {
-    "name": "Daighre's House"
+    "name": "Daighre's House",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415335
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 104852
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 415334
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 104670
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 104852
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

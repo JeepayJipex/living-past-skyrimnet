@@ -5,7 +5,22 @@
   "description": "Anoriath and Elrindir are siblings with ties to Whiterun.",
   "location": "Whiterun",
   "home": {
-    "name": "No single residence recorded"
+    "name": "No single residence recorded",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 839785
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 91575
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 91591
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

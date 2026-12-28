@@ -5,7 +5,15 @@
   "description": "Bothela and Odvan are part of a family associated with Markarth.",
   "location": "Markarth",
   "home": {
-    "name": "No single residence recorded"
+    "name": "No single residence recorded",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415352
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 93960
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

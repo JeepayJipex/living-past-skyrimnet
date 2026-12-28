@@ -5,7 +5,30 @@
   "description": "Finna, Aeta, and Oslaf are part of a family associated with Skaal Village.",
   "location": "Skaal Village",
   "home": {
-    "name": "Oslaf's House"
+    "name": "Oslaf's House",
+    "key": {
+      "plugin": "Dragonborn.esm",
+      "formId": 102303
+    },
+    "door": {
+      "plugin": "Dragonborn.esm",
+      "formId": 102266
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102299
+      },
+      "cell": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102215
+      },
+      "witness": {
+        "plugin": "Dragonborn.esm",
+        "formId": 102265
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Dragonborn.esm"

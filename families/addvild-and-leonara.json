@@ -5,7 +5,22 @@
   "description": "Addvild and Leonara Arius are a married pair associated with Snow-Shod Farm.",
   "location": "Snow-Shod Farm",
   "home": {
-    "name": "Snow-Shod Farm"
+    "name": "Snow-Shod Farm",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 441801
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 90602
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 91436
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

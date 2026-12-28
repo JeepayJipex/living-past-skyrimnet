@@ -5,7 +5,15 @@
   "description": "Bagrak, Olur, Borgakh the Steel Heart, Shuftharz, Sharamph, and Chief Larak are part of a family associated with Mor Khazgur.",
   "location": "Mor Khazgur",
   "home": {
-    "name": "Larak's Longhouse"
+    "name": "Larak's Longhouse",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 415337
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 374402
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

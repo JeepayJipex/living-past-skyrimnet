@@ -5,7 +5,22 @@
   "description": "Synda Llanith and Dravin Llanith are a married pair associated with Merryfair Farm.",
   "location": "Merryfair Farm",
   "home": {
-    "name": "Merryfair Farm"
+    "name": "Merryfair Farm",
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 441267
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 90611
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 91306
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"

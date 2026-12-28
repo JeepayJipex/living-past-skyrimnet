@@ -5,7 +5,30 @@
   "description": "Falion and Jonna are siblings with ties to Morthal.",
   "location": "Morthal",
   "home": {
-    "name": "No single residence recorded"
+    "name": "No single residence recorded",
+    "key": {
+      "plugin": "Skyrim.esm",
+      "formId": 647832
+    },
+    "door": {
+      "plugin": "Skyrim.esm",
+      "formId": 96185
+    },
+    "rights": {
+      "faction": {
+        "plugin": "Skyrim.esm",
+        "formId": 647829
+      },
+      "cell": {
+        "plugin": "Skyrim.esm",
+        "formId": 80080
+      },
+      "witness": {
+        "plugin": "Skyrim.esm",
+        "formId": 916830
+      },
+      "rank": 0
+    }
   },
   "requiredPlugins": [
     "Skyrim.esm"
